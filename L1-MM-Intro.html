@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1 MM Foundations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lesson handout students click through, clear and friendly
+   IDEA a cycle-maker's workshop manual: route of plants, parts lists, a glossary at the back
+   PICTURE the company's plants drawn as stops on a road with a rolling cycle; the org-structure explorer below
+   COLOUR white ground, cobalt frame-paint blue dominant, signal red accent, ink black
+   TYPE Barlow Condensed (jersey lettering) + Barlow
+   LAYOUT blue hero band; full-width bands, two columns above 900px, stacked below 600px; keyword card pops up at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121417,#eef0f2);--muted:light-dark(#545b67,#a7aeba);--blue:light-dark(#1747d1,#7b9dff);--hero:light-dark(#1747d1,#13245c);--red:light-dark(#d9362b,#ff6b5e);--tint:light-dark(#eef2fc,#161b27);--line:light-dark(#d5dae3,#2b313d);--ok:light-dark(#127a46,#4fd18e);--sun:light-dark(#fff4d6,#2a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(30px,4vw,42px)}
+h3{font-size:22px}
+p{margin:0 0 1em;max-width:70ch}
+ul,ol{padding-left:1.3em}
+a{color:var(--blue)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--tint)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;font-size:15px}
+nav a:hover,nav a.on{background:var(--blue);color:#fff}
+.hero{background:var(--hero);color:#fff;padding-bottom:0}
+.hero .wrap{display:grid;gap:12px}
+.hero p{color:#e3e9ff;font-size:18px}
+.lede{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero .seg .btn{border-color:#fff;color:#fff}
+.hero .seg .btn.on,.hero .seg .btn:hover{background:#fff;color:#1747d1}
+.fig{position:relative;min-height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Barlow,system-ui,sans-serif}
+.hero .fig{min-height:clamp(200px,26vw,270px);margin-top:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+button,select,input{font:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-weight:600;cursor:pointer}
+.btn.on,.btn:hover{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+/* keyword buttons */
+.kw{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;font-weight:600;text-decoration:underline dotted var(--blue) 2px;text-underline-offset:3px}
+.kw:hover{color:var(--blue)}
+.hero .kw{text-decoration-color:#fff}
+.hero .kw:hover{color:#fff;background:rgba(255,255,255,.15)}
+.explain{background:var(--sun);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.explain b:first-child{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px}
+#pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:18px 20px;box-shadow:0 12px 36px rgba(0,0,0,.22)}
+#pop[hidden]{display:none}
+#pop h3{font-size:28px;color:var(--blue);margin-right:44px}
+#pop .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.gl dt{font-weight:600;color:var(--muted);font-size:14px;margin-top:10px}
+.gl dd{margin:2px 0 0}
+/* grading */
+.row{display:grid;grid-template-columns:minmax(0,1fr) 9em 3.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row b{display:block}
+.row small{color:var(--muted);font-size:13px}
+.grp{font-family:"Barlow Condensed",sans-serif;font-size:20px;margin:14px 0 0;color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.dial{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(64px,9vw,96px);line-height:1;color:var(--blue);font-weight:700}
+.bar{height:22px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.warn{color:var(--red);font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+tr.cur td{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.scroll{overflow-x:auto}
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12em,100%),1fr));gap:12px}
+.road li{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.road li.now{border:2px solid var(--red)}
+.road b{font-family:"Barlow Condensed",sans-serif;font-size:20px;display:block}
+.erpfig{min-height:360px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h3{color:var(--blue)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 12px}
+.steps li button{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer;font-weight:600}
+.steps li button.on{border-color:var(--red);background:var(--red);color:#fff}
+.out{border-left:4px solid var(--red);padding:10px 16px;background:var(--bg);border-radius:0 10px 10px 0}
+.out p{margin:.3em 0}
+.timeline{list-style:none;margin:0;padding:0;border-left:3px solid var(--blue)}
+.timeline li{position:relative;padding:0 0 16px 22px}
+.timeline li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--blue)}
+.timeline b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.prod{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10em,100%),1fr));gap:10px}
+.prod div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.prod small{display:block;color:var(--muted);font-size:13px}
+.ex{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cols h3,.purch h3{font-size:17px;color:var(--muted);margin-bottom:8px}
+.node{display:block;width:100%;text-align:left;min-height:44px;margin-bottom:8px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.25}
+.node b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block}
+.node small{color:var(--muted);font-size:13px}
+.node.hi{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--bg))}
+.node.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.node.dim{opacity:.38}
+.purch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
+.detail{position:sticky;top:76px}
+.detail .code{font-family:"Barlow Condensed",sans-serif;font-size:44px;color:var(--red);line-height:1}
+.detail dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}
+.detail dt{color:var(--muted)}
+.detail dd{margin:0}
+kbd{font:600 14px ui-monospace,Menlo,monospace;background:var(--tint);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.scope{min-height:240px}
+.gsearch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.gsearch input{min-height:44px;font-size:16px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(19em,100%),1fr));gap:14px}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.gcard h3{color:var(--blue);margin-bottom:2px}
+.gcard p{margin:.4em 0;font-size:15.5px}
+.gcard .lbl{font-weight:600}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.q>p{font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14em,100%),1fr));gap:8px}
+.opts button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:15px}
+.score{position:sticky;top:70px;z-index:2;display:inline-flex;gap:10px;align-items:center;background:var(--blue);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600;margin-bottom:14px}
+footer{background:var(--hero);color:#e3e9ff;font-size:15px}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}.detail{position:static}.lede{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 3.5em}.row input{grid-column:1/-1;grid-row:2}.purch{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spin{animation:none!important}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <span class="tag" style="color:#cfd9ff">Materials Management · Lesson 1</span>
+    <div class="lede">
+      <div>
+        <h1>MM Lesson 1: ERP, Global Bike and the enterprise structure</h1>
+        <p>How this course runs and is graded, what <button class="kw" data-k="erp">ERP</button> is, the story of <button class="kw" data-k="gbi">Global Bike Inc.</button>, and the six <button class="kw" data-k="orgdata">organizational units</button> every purchase in SAP MM depends on. Each idea comes with an Indian example, and every <u style="text-decoration:underline dotted 2px">dotted word</u> opens a plain-language explanation when you click it.</p>
+      </div>
+      <div>
+        <p style="margin-bottom:8px">Show the example company as:</p>
+        <div class="seg" role="group" aria-label="Example company">
+          <button class="btn coBtn" data-co="in" type="button">Bharat Cycles (India)</button>
+          <button class="btn coBtn" data-co="gbi" type="button">Global Bike (in SAP)</button>
+        </div>
+      </div>
+    </div>
+    <div class="fig" id="heroFig" aria-label="The example company's plants drawn as stops along a road, with a cycle riding along it"><svg id="heroSvg" role="img"></svg></div>
+  </div>
+</header>
+
+<nav aria-label="Lesson sections"><div class="wrap">
+  <a href="#syllabus">1 · Syllabus</a><a href="#grading">2 · Grading</a><a href="#erp">3 · ERP basics</a><a href="#gbi">4 · GBI &amp; India</a><a href="#org">5 · Org structure</a><a href="#purch">6 · Purchasing scope</a><a href="#words">7 · Key words</a><a href="#quiz">8 · Quiz</a>
+</div></nav>
+
+<section class="band" id="syllabus"><div class="wrap">
+  <h2>The course follows one company as it buys, stores and pays</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In one line</b>MM (Materials Management) is the part of SAP that handles buying materials from suppliers, keeping them in stock, and passing the bills to accounts for payment.</div>
+      <p>Every lesson uses the same practice company, <button class="kw" data-k="gbi">Global Bike Inc. (GBI)</button>, inside a real <button class="kw" data-k="sap">SAP</button> system. You first understand the idea with an everyday Indian example, then see it in GBI, then do it yourself in SAP using your own user number. Exercises write it as <kbd>###</kbd>: if you are user 027, a material named <kbd>TYRE-###</kbd> becomes <kbd>TYRE-027</kbd>.</p>
+      <h3>By the end of the course you will be able to</h3>
+      <ul>
+        <li>Explain how an <button class="kw" data-k="erp">ERP</button> system links purchasing, stores and accounts.</li>
+        <li>Find your way around GBI's company structure in SAP.</li>
+        <li>Create <button class="kw" data-k="master">master data</button>: materials, suppliers and price records.</li>
+        <li>Run the whole <button class="kw" data-k="p2p">procure-to-pay</button> cycle and see how it changes stock and the accounts.</li>
+        <li>Use MRP to plan what to buy, and read the standard reports.</li>
+      </ul>
+      <h3>How each class works</h3>
+      <p>About 20 minutes on the concept, a guided SAP exercise, then a small case you solve with less help. Bring your SAP login and the exercise sheet to every class.</p>
+    </div>
+    <div>
+      <ol class="road" id="road"></ol>
+      <p class="note" style="margin-top:10px">Sample course plan. Your official syllabus has the real order and dates.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="grading"><div class="wrap">
+  <h2>How you are graded: internal marks plus the end-semester exam</h2>
+  <div class="explain"><b>How it works</b>Like most Indian universities, marks are split into <button class="kw" data-k="cia">internal assessment (CIA)</button>, earned through the semester, and the <button class="kw" data-k="ese">end-semester exam (ESE)</button>. Your total out of 100 becomes a letter grade and a <button class="kw" data-k="gp">grade point</button> on a 10-point scale, which feeds your SGPA and CGPA.</div>
+  <p>Move the sliders to enter the percentage you expect in each part. The page works out your marks and grade. The weights are a common 40 : 60 pattern; use your official syllabus's numbers if they differ.</p>
+  <div class="grid2">
+    <div class="panel"><div id="rows"></div>
+      <div class="seg" style="margin-top:14px">
+        <button class="btn" id="preset1" type="button">Regular, prepared student</button>
+        <button class="btn" id="preset2" type="button">Skipped SAP labs</button>
+        <button class="btn" id="reset" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="dial"><span class="big" id="total">0</span><span><b id="letter" style="font-size:28px">–</b><br><span class="note">marks out of 100</span></span></div>
+      <p id="split" style="margin:8px 0"></p>
+      <p class="warn" id="warn" hidden></p>
+      <div class="bar" id="stack" aria-label="Marks earned from each part"></div>
+      <div class="legend" id="legend"></div>
+      <h3 style="margin-top:22px">10-point grade scale (sample)</h3>
+      <div class="scroll"><table><thead><tr><th>Grade</th><th class="num">Marks</th><th class="num">Grade point</th><th>Meaning</th></tr></thead><tbody id="scale"></tbody></table></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h3>What each part asks of you</h3>
+    <div class="scroll"><table><thead><tr><th>Part</th><th class="num">Marks</th><th>What counts</th><th>Tip</th></tr></thead><tbody id="parts"></tbody></table></div>
+    <p class="note" style="margin:10px 0 0">SAP lab work is checked inside the system. If the document number is missing, the step did not happen. Attendance rules (often 75% minimum to sit the exam) are in your official syllabus.</p>
+  </div>
+</div></section>
+
+<section class="band" id="erp"><div class="wrap">
+  <h2>ERP replaces many separate registers with one shared database</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>ERP in plain words</b><button class="kw" data-k="erp">ERP (Enterprise Resource Planning)</button> is one software system that the whole company uses: purchase, stores, factory, sales and accounts all enter their work into the same <button class="kw" data-k="database">database</button>. When one team records something, every other team sees it straight away.</div>
+      <p>Picture a cycle factory in Ludhiana without ERP. Purchase keeps orders in Excel, the store keeper writes stock in a paper register, accounts uses Tally, and sales takes dealer orders on WhatsApp. To answer "how many tyres do we have and have we paid for them?" someone phones three people. Toggle the diagram to see the difference.</p>
+      <div class="seg" role="group" aria-label="Compare without and with ERP">
+        <button class="btn on" id="mSilo" type="button">Without ERP</button>
+        <button class="btn" id="mErp" type="button">With ERP</button>
+      </div>
+      <div class="out" id="erpTxt"></div>
+    </div>
+    <div class="fig erpfig" id="erpFig" aria-label="Diagram comparing separate department systems with one shared ERP database"><svg id="erpSvg" role="img"></svg></div>
+  </div>
+
+  <h3 style="margin-top:30px">SAP, the ERP you will use</h3>
+  <div class="cards">
+    <div class="card"><h3>SAP</h3><p>A German software company (Walldorf, founded 1972) and the world's best-known ERP. In India it is used by large companies in steel, automobiles, FMCG, pharma and banking, and by many government undertakings.</p></div>
+    <div class="card"><h3>S/4HANA</h3><p>SAP's current ERP. <b>HANA</b> is its in-memory database, which keeps data in RAM so reports run in seconds. Older systems were called R/3 and ECC.</p></div>
+    <div class="card"><h3>SAP GUI &amp; T-codes</h3><p>The desktop screen you log in to. You open a function by typing a <button class="kw" data-k="tcode">transaction code</button>, for example <kbd>ME21N</kbd> to create a purchase order.</p></div>
+    <div class="card"><h3>Fiori</h3><p>SAP's newer browser and mobile screens, built as simple tiles, one per task. Same data, friendlier look.</p></div>
+    <div class="card"><h3>Modules</h3><p>SAP is divided into areas called <button class="kw" data-k="module">modules</button>: MM (materials), SD (sales), PP (production), FI (financial accounting), CO (cost control). They share one database.</p></div>
+  </div>
+
+  <h3 style="margin-top:30px">Three kinds of data live in an ERP system</h3>
+  <div class="cards">
+    <div class="card"><h3>Organizational data</h3><p><button class="kw" data-k="orgdata">What it is:</button> the shape of the company: which legal companies exist, where the factories and godowns are, who buys. Set up once by consultants and rarely changed.</p><p class="note">India: company Bharat Cycles Ltd., factory in Ludhiana. GBI: company code US00, plant DL00.</p></div>
+    <div class="card"><h3>Master data</h3><p><button class="kw" data-k="master">What it is:</button> long-lasting records about things and partners: each material, each supplier, each customer. Created once, used again and again.</p><p class="note">India: material "Cycle tyre 26 inch", supplier "Punjab Tyre Works". GBI: material Deluxe Touring Bike.</p></div>
+    <div class="card"><h3>Transaction data</h3><p><button class="kw" data-k="trans">What it is:</button> a record of one business event, with a date, quantity, amount and document number. Every transaction points to org data and master data.</p><p class="note">India: PO 4500000123 for 500 tyres on 4 Dec. GBI: PO for 10 helmets to plant MI00.</p></div>
+  </div>
+
+  <h3 style="margin-top:30px">Follow one purchase and see which units it touches</h3>
+  <p>Bharat Cycles needs 500 tyres in its Ludhiana factory. Click each step of the <button class="kw" data-k="p2p">procure-to-pay</button> process.</p>
+  <ul class="steps" id="p2p"></ul>
+  <div class="out" id="p2pTxt"></div>
+</div></section>
+
+<section class="band alt" id="gbi"><div class="wrap">
+  <h2>Global Bike Inc. is the company you will run in SAP</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>Why a made-up company?</b>Real company data is confidential. <button class="kw" data-k="gbi">GBI</button> is a practice company built by SAP University Alliances with realistic suppliers, materials, customers and years of history, so you can practise safely.</div>
+      <p><b>The GBI story.</b> Two cycling enthusiasts, <b>John Davis</b> in the United States and <b>Peter Schwarz</b> in Germany, each ran a small bike business: one known for touring bikes, the other for off-road bikes. Instead of competing they merged into Global Bike Incorporated, with headquarters in Dallas and a German company in Heidelberg. Spreadsheets could no longer keep two countries in step, so GBI moved to SAP.</p>
+      <ol class="timeline" id="tl"></ol>
+      <h3 style="margin-top:16px">The same story, told in India</h3>
+      <p>To make it familiar, this page also uses <b>Bharat Cycles</b>, a made-up Indian twin of GBI. Arjun runs a cycle factory in Ludhiana, the city that makes most of India's bicycles. Meera runs a Pune workshop that builds sturdy gear cycles for export. They merge into a group with two legal companies: <b>Bharat Cycles Ltd.</b> (Ludhiana, selling across India) and <b>Bharat Cycles Exports Pvt. Ltd.</b> (Mumbai, shipping abroad). Just like GBI, they choose one SAP system to connect both.</p>
+    </div>
+    <div>
+      <h3>What both companies sell</h3>
+      <div class="prod" id="prod"></div>
+      <h3 style="margin-top:20px">Four material types you will meet</h3>
+      <ul>
+        <li><button class="kw" data-k="raw">Raw material</button>: bought and used to make something (steel tubes, tyres, chains).</li>
+        <li><button class="kw" data-k="semi">Semi-finished good</button>: made in-house but not ready to sell (a painted frame).</li>
+        <li><button class="kw" data-k="fin">Finished good</button>: made in-house and ready to sell (a complete cycle).</li>
+        <li><button class="kw" data-k="trad">Trading good</button>: bought and resold unchanged (helmets, bells, locks). These are the first things you will buy in SAP.</li>
+      </ul>
+      <h3 style="margin-top:16px">GBI and Bharat Cycles side by side</h3>
+      <div class="scroll"><table><thead><tr><th>Unit</th><th>GBI (in SAP)</th><th>Bharat Cycles (example)</th></tr></thead><tbody id="map"></tbody></table></div>
+      <p class="note" style="margin-top:8px">Bharat Cycles, its people, codes and suppliers are invented for teaching. GBI codes follow the GBI 3.x client; your system may differ slightly.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="org"><div class="wrap">
+  <h2>Six org units decide where every MM document belongs</h2>
+  <div class="explain"><b>The big idea</b>Before SAP can record a single purchase, it must know <i>which company</i> is buying, <i>which factory or warehouse</i> receives it, <i>which godown</i> it goes into, and <i>which purchase team and buyer</i> handles it. These are the <button class="kw" data-k="orgdata">organizational units</button>. Think of them as the postal address of every document.</div>
+  <div class="seg" role="group" aria-label="Example company">
+    <button class="btn coBtn" data-co="in" type="button">Bharat Cycles (India)</button>
+    <button class="btn coBtn" data-co="gbi" type="button">Global Bike (in SAP)</button>
+  </div>
+  <p>Click any box. Blue boxes are connected to it; the panel explains it in plain words with an everyday comparison.</p>
+  <div class="ex">
+    <div>
+      <div class="cols" id="cols"></div>
+      <div class="purch" id="purchCols"></div>
+    </div>
+    <aside class="panel detail" id="detail" aria-live="polite"></aside>
+  </div>
+  <h3 style="margin-top:30px">The rules to remember</h3>
+  <div class="scroll"><table><thead><tr><th>Unit</th><th>Everyday comparison</th><th>Key</th><th>Belongs to</th><th>Rule</th><th>SAP setup</th></tr></thead><tbody id="rules"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="purch"><div class="wrap">
+  <h2>A purchasing org can buy for one plant, one company or many</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b>The <button class="kw" data-k="porg">purchasing organization</button> is the purchase department that signs deals with suppliers. The company decides how far each department's authority reaches.</div>
+      <div class="seg" role="group" aria-label="Purchasing organization scope">
+        <button class="btn" data-s="cross" type="button">Cross-company</button>
+        <button class="btn on" data-s="company" type="button">Company-specific</button>
+        <button class="btn" data-s="plant" type="button">Plant-specific</button>
+      </div>
+      <div class="out" id="scopeTxt"></div>
+      <p style="margin-top:16px"><button class="kw" data-k="pgrp">Purchasing groups</button> sit beside this, not under it. A group is a buyer or a buying desk, for example Priya's desk that handles tyres and tubes (<kbd>P01</kbd>), or GBI's <kbd>N00</kbd> for North America. It is not attached to any company or plant, so the same buyer can work for any purchasing org.</p>
+    </div>
+    <div class="fig scope" id="scopeFig" aria-label="Diagram of which company codes and plants the purchasing organization covers"><svg id="scopeSvg" role="img"></svg></div>
+  </div>
+</div></section>
+
+<section class="band" id="words"><div class="wrap">
+  <h2>Every key word of this lesson, explained</h2>
+  <p>Each card gives the meaning in simple words, an Indian example, where you see it in GBI or SAP, and why it matters. Search or filter by topic.</p>
+  <div class="gsearch">
+    <label for="gq" class="note">Search</label><input id="gq" type="search" placeholder="e.g. plant, PO, GST">
+    <div class="seg" id="gcats" style="margin:0"></div>
+  </div>
+  <div class="glist" id="glist"></div>
+  <p class="note" id="gempty" hidden>No key word matches. Try a shorter word.</p>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+  <h2>Check yourself before the SAP exercise</h2>
+  <div class="score" id="score">0 / 0 answered</div>
+  <div id="qs"></div>
+  <button class="btn" id="qReset" type="button">Try again</button>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Before next class (master data):</b> log in to SAP, open <kbd>OX10</kbd> in display mode, list GBI's plants and write down which company code each belongs to. Then do the same for Bharat Cycles on paper.</p>
+  <p style="margin:0;color:#cfd9ff">Grading weights, grade scale and course plan are examples; the official syllabus wins wherever they differ. GBI is a teaching company by SAP University Alliances. Bharat Cycles is fictional.</p>
+</div></footer>
+
+<aside id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
+  <button class="x" id="popX" type="button" aria-label="Close">×</button>
+  <h3 id="popT"></h3>
+  <dl class="gl" id="popB"></dl>
+  <p style="margin:12px 0 0"><a href="#words" id="popAll">See all key words</a></p>
+</aside>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- glossary ---------- */
+const G=[
+ ["erp","ERP (Enterprise Resource Planning)","ERP & SAP","One software system shared by the whole company, so purchase, stores, production, sales and accounts all work on the same data.","A Ludhiana cycle maker stops using Excel, paper stock registers and Tally separately and moves everything into one system.","GBI runs its US and German companies in one SAP S/4HANA system.","No re-typing, no mismatched figures, and managers see the true position at any moment."],
+ ["sap","SAP","ERP & SAP","A German software company and the name of its ERP product, the most widely used ERP in large companies.","Many large Indian manufacturers, FMCG firms and public sector units run SAP.","The system you log in to for every exercise.","Knowing SAP is a sought-after skill for business and IT jobs."],
+ ["database","Database","ERP & SAP","An organised store of data that many programs and users read and write at the same time.","Instead of each department keeping its own notebook, everyone writes in one shared master register.","S/4HANA stores everything in the HANA in-memory database.","One database is what makes ERP integrated: one truth for all."],
+ ["tcode","Transaction code (T-code)","ERP & SAP","A short code you type in SAP GUI to open a screen directly.","Like dialling a direct extension instead of going through the reception.","ME21N create purchase order, MIGO goods receipt, MIRO invoice, OX10 plants.","Saves time and is how exercise sheets tell you where to go."],
+ ["module","Module","ERP & SAP","A business area within SAP, such as MM, SD, PP, FI or CO.","Like departments in a college: separate subjects, one campus and one student record.","This course is MM, Materials Management.","Modules share data, so an MM goods receipt automatically creates an FI accounting entry."],
+ ["orgdata","Organizational data (org units)","Org structure","Records that describe the structure of the company: legal companies, factories, godowns, purchase teams. Set up once in configuration.","Bharat Cycles Ltd. (company), Ludhiana factory (plant), raw material store (storage location).","Client, company code US00, plant DL00, storage location TG00, purchasing org US00, group N00.","Every document must name its org units, so they decide where data belongs and who can see it."],
+ ["master","Master data","Data types","Long-lasting information about things and partners the business deals with. Created once, reused in many transactions.","The material record for a 26-inch tyre; the supplier record for Punjab Tyre Works with its GSTIN and bank details.","Material master, business partner (supplier), purchasing info record.","Good master data means transactions fill themselves in; bad master data causes wrong prices and payments."],
+ ["trans","Transaction data","Data types","The record of a single business event, with a date, amount, quantity and document number.","Purchase order 4500000123 dated 4 December for 500 tyres at ₹240 each.","Purchase requisitions, purchase orders, goods receipts, invoices.","Transactions are the daily work; they always point to master data and org data."],
+ ["client","Client","Org structure","The highest level in SAP: a complete, separate working area with its own data. Everything else sits inside a client.","Like a separate flat in an apartment block: same building (the SAP system), but each flat has its own furniture (data).","The 3-digit number on your logon screen, for example 200.","Data in one client cannot be seen from another, so training, testing and live work can share one system safely."],
+ ["cc","Company code","Org structure","The smallest unit that keeps a complete set of accounts: its own balance sheet and profit and loss. Usually one registered legal company.","Bharat Cycles Ltd., registered under the Companies Act with its own PAN, files its own balance sheet. Its export company is a second company code.","US00 Global Bike Inc. (USD) and DE00 Global Bike Germany GmbH (EUR).","Every purchase with a value finally lands in a company code's books."],
+ ["plant","Plant","Org structure","A place where the company makes, stores or distributes goods: a factory, warehouse or distribution centre.","The Ludhiana factory, the Delhi warehouse and the Chennai warehouse. Plants in different states also need their own GST registration.","DL00 Dallas, MI00 Miami, SD00 San Diego, HD00 Heidelberg, HH00 Hamburg.","Stock, planning and the value of materials are tracked per plant. Each plant belongs to exactly one company code."],
+ ["sloc","Storage location","Org structure","A place inside a plant where stock is physically kept and counted.","The godowns and store rooms inside the Ludhiana factory: raw material store, finished cycles godown, trading goods room.","RM00 raw materials, SF00 semi-finished, FG00 finished goods, TG00 trading goods, MI00 miscellaneous.","Goods receipts and stock counts happen at storage location level. The same key can repeat in every plant."],
+ ["porg","Purchasing organization","Org structure","The unit that negotiates with suppliers and is legally responsible for purchase orders.","The purchase department of Bharat Cycles Ltd. that signs the annual rate contract with Punjab Tyre Works.","US00 buys for the US company; DE00 for Germany.","Prices and terms agreed with suppliers are stored per purchasing org."],
+ ["pgrp","Purchasing group","Org structure","A buyer or team of buyers who do the day-to-day purchasing for certain materials.","Priya's desk handles tyres and tubes; another desk handles paint and chemicals.","N00, North America.","Shows who is responsible for a document; used for follow-ups and reports. Not assigned to any other unit."],
+ ["config","Configuration (customizing)","Org structure","Setting up SAP to match a company's structure and rules, done by consultants before go-live.","Like setting up a new school's classes, sections and timetable before students arrive.","Org units are defined with T-codes such as OX02, OX10, OX09, OX08, OME4, or through SPRO.","Students display configuration; they do not change it."],
+ ["p2p","Procure-to-pay (P2P)","Purchasing","The full buying cycle: need, requisition, order, receive goods, check the invoice, pay the supplier.","Ludhiana factory needs tyres → requests → orders → receives → checks bill → pays by NEFT.","PR (ME51N) → PO (ME21N) → GR (MIGO) → invoice (MIRO) → payment (F-53).","This is the core MM process you will run end to end."],
+ ["pr","Purchase requisition (PR)","Purchasing","An internal request asking the purchase team to buy something. It is not sent to a supplier.","The Ludhiana store keeper raises a request for 500 tyres because stock is low.","ME51N create requisition.","Gives control: purchases start from a recorded, approved need."],
+ ["po","Purchase order (PO)","Purchasing","A formal, legally binding order sent to a supplier stating what, how many, at what price and when.","PO to Punjab Tyre Works for 500 tyres at ₹240 each, ₹1,20,000 plus GST, delivery to Ludhiana.","ME21N create purchase order.","The PO is the reference for receiving goods and checking the invoice."],
+ ["gr","Goods receipt (GR)","Purchasing","Recording that ordered goods have physically arrived and been accepted into stock.","The truck reaches the factory gate; the store checks 500 tyres against the PO and posts them into the raw material store.","MIGO goods receipt.","Stock increases and accounts records the value at the same moment."],
+ ["iv","Invoice verification","Purchasing","Checking the supplier's bill against the PO and the goods receipt before accepting it. This is called the three-way match.","Accounts checks the tax invoice: 500 tyres ordered, 500 received, ₹240 each, GST correct.","MIRO enter incoming invoice.","Stops paying for goods not ordered or not received."],
+ ["pay","Payment","Purchasing","Paying the supplier and clearing the amount owed.","Bharat Cycles pays Punjab Tyre Works by NEFT/RTGS from its bank account.","Outgoing payment in FI, for example F-53.","Closes the cycle; the supplier's open item is cleared."],
+ ["raw","Raw material","Materials","Material bought from outside and used to make products. Not sold as it is.","Steel tubes, tyres, chains bought for cycle making.","GBI material type ROH; kept in RM00.","Must be bought on time or production stops."],
+ ["semi","Semi-finished good","Materials","Made in-house but not yet a finished product.","A welded and painted frame waiting for wheels.","Material type HALB; kept in SF00.","Produced and used internally, so it is planned rather than bought."],
+ ["fin","Finished good","Materials","A product made in-house and ready to sell.","A complete 26-inch gear cycle.","Material type FERT, such as the Deluxe Touring Bike; kept in FG00.","What customers buy; sold through SD."],
+ ["trad","Trading good","Materials","Bought from a supplier and sold unchanged.","Helmets, bells and locks bought from a Delhi supplier and sold with cycles.","Material type HAWA; kept in TG00.","The simplest items to buy, so MM exercises start with them."],
+ ["supplier","Supplier (business partner)","Data types","A person or company you buy from. In S/4HANA suppliers are stored as business partners.","Punjab Tyre Works, Ludhiana, with its GSTIN, PAN, address and bank details.","GBI suppliers such as Rocky Mountain Bikes; maintained in transaction BP.","Every PO and payment needs a correct supplier record."],
+ ["gbi","Global Bike Inc. (GBI)","Course","A practice company created by SAP University Alliances for teaching, with US and German companies.","Its Indian twin on this page is Bharat Cycles (invented for teaching).","The company you work in for every SAP exercise.","Realistic data lets you practise safely without touching a real company's books."],
+ ["cia","Internal assessment (CIA)","Course","Marks earned during the semester from attendance, labs, quizzes and the mid-semester test.","Usually 40 marks out of 100 in many Indian universities.","In this course: attendance, SAP lab exercises, quizzes and the mid-sem test.","Steady work through the semester protects your final grade."],
+ ["ese","End-semester exam (ESE)","Course","The final exam at the end of the semester, often worth 60 marks.","Theory questions plus an SAP case you work through.","Covers the full procure-to-pay cycle in GBI.","Many universities also require a minimum mark in the ESE alone to pass."],
+ ["gp","Grade point, SGPA and CGPA","Course","Your marks become a letter grade and a grade point out of 10. SGPA averages grade points for one semester (weighted by credits); CGPA averages all semesters.","O = 10, A+ = 9, A = 8 and so on, under the UGC choice-based credit system.","Shown in the grade table on this page.","Grade points, not raw marks, go on your transcript."]
+];
+const GI=Object.fromEntries(G.map(g=>[g[0],g]));
+const pop=$('#pop');let lastKw=null;
+const openKw=(k,btn)=>{const g=GI[k];if(!g)return;lastKw=btn||null;$('#popT').textContent=g[1];
+  $('#popB').innerHTML=`<dt>In simple words</dt><dd>${esc(g[3])}</dd><dt>Indian example</dt><dd>${esc(g[4])}</dd><dt>In GBI / SAP</dt><dd>${esc(g[5])}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd>`;
+  pop.hidden=false;$('#popX').focus()};
+const closeKw=()=>{pop.hidden=true;if(lastKw)lastKw.focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('.kw');if(b){openKw(b.dataset.k,b);return}});
+$('#popX').onclick=closeKw;$('#popAll').onclick=()=>{pop.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closeKw()});
+const cats=['All',...new Set(G.map(g=>g[2]))];let gcat='All';
+$('#gcats').innerHTML=cats.map(c=>`<button type="button" class="btn${c==='All'?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+const drawG=()=>{const q=$('#gq').value.trim().toLowerCase();
+  const list=G.filter(g=>(gcat==='All'||g[2]===gcat)&&(!q||g.join(' ').toLowerCase().includes(q)));
+  $('#glist').innerHTML=list.map(g=>`<div class="gcard" id="w-${g[0]}"><span class="tag">${esc(g[2])}</span><h3>${esc(g[1])}</h3><p>${esc(g[3])}</p><p><span class="lbl">Indian example:</span> ${esc(g[4])}</p><p><span class="lbl">In GBI / SAP:</span> ${esc(g[5])}</p><p><span class="lbl">Why it matters:</span> ${esc(g[6])}</p></div>`).join('');
+  $('#gempty').hidden=list.length>0};
+$('#gq').addEventListener('input',drawG);
+$('#gcats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gcat=b.dataset.c;$$('#gcats button').forEach(x=>x.classList.toggle('on',x===b));drawG()});
+drawG();
+
+/* ---------- example companies ---------- */
+const CO={
+ in:{client:['200','Bharat Cycles SAP client'],cur:'INR',
+  ccs:[['IN00','Bharat Cycles Ltd.','Ludhiana · INR'],['IN10','Bharat Cycles Exports Pvt. Ltd.','Mumbai · INR']],
+  plants:[['LD00','Ludhiana','Punjab',1,0],['DL01','Delhi','Delhi',0,0],['CH00','Chennai','Tamil Nadu',0,0],['PU00','Pune','Maharashtra',1,1],['MU00','Mumbai port','Maharashtra',0,1]],
+  sl:{RM00:'Raw material store',SF00:'Semi-finished store',FG00:'Finished cycles godown',TG00:'Trading goods room',MI00:'Misc. stores (packing, spares)'},
+  po:[['IN00','Domestic purchase dept.',0],['IN10','Export unit purchase dept.',1]],pg:['P01',"Priya's desk: tyres & tubes"],
+  cross:'BC00'},
+ gbi:{client:['e.g. 100','GBI training client'],cur:'USD/EUR',
+  ccs:[['US00','Global Bike Inc.','Dallas · USD'],['DE00','Global Bike Germany GmbH','Heidelberg · EUR']],
+  plants:[['DL00','Dallas','Texas',1,0],['MI00','Miami','Florida',0,0],['SD00','San Diego','California',0,0],['HD00','Heidelberg','Baden-Württemberg',1,1],['HH00','Hamburg','Hamburg',0,1]],
+  sl:{RM00:'Raw materials',SF00:'Semi-finished goods',FG00:'Finished goods',TG00:'Trading goods',MI00:'Miscellaneous'},
+  po:[['US00','US purchasing',0],['DE00','German purchasing',1]],pg:['N00','North America'],
+  cross:'GL00'}};
+let co='in';try{const s=localStorage.getItem('l1mm-co');if(s&&CO[s])co=s}catch(e){}
+
+const mapRows=[["Client","Training client (e.g. 100)","Client 200"],["Company codes","US00 Global Bike Inc. (USD), DE00 Global Bike Germany GmbH (EUR)","IN00 Bharat Cycles Ltd., IN10 Bharat Cycles Exports Pvt. Ltd. (both INR)"],["Factories (plants)","DL00 Dallas, HD00 Heidelberg","LD00 Ludhiana, PU00 Pune"],["Warehouses (plants)","MI00 Miami, SD00 San Diego, HH00 Hamburg","DL01 Delhi, CH00 Chennai, MU00 Mumbai port"],["Storage locations","RM00, SF00, FG00, TG00, MI00","Same keys: raw material store, finished cycles godown…"],["Purchasing orgs","US00, DE00","IN00, IN10"],["Purchasing group","N00 North America","P01 Priya's tyres & tubes desk"]];
+$('#map').innerHTML=mapRows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+/* ---------- hero route ---------- */
+const hs=$('#heroSvg');
+const wheel=(cx,cy,r)=>{let sp='';for(let i=0;i<12;i++){const a=i*Math.PI/6;sp+=`<line x1="0" y1="0" x2="${(r*Math.cos(a)).toFixed(1)}" y2="${(r*Math.sin(a)).toFixed(1)}"/>`}
+  return `<g transform="translate(${cx},${cy})"><g class="spin" style="animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center" stroke="#fff" stroke-opacity=".55" stroke-width="1.2">${sp}<circle r="${r}" fill="none" stroke="#fff" stroke-opacity="1" stroke-width="${r*.16}"/></g><circle r="${r*.12}" fill="#ff6b5e"/></g>`};
+const drawHero=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W)return;const D=CO[co];
+  const road=H-58,r=Math.min(H*.2,W*.055,46),bx=Math.max(r*1.2,W*.05)+r;
+  const x0=bx+r*4.4+40,x1=W-36,gap=(x1-x0)/(D.plants.length-1),sw=r*.14;
+  const st=D.plants.map(([c,n,,mfg,k],i)=>{const x=x0+i*gap,a=k===0;return `<g><line x1="${x}" y1="${road}" x2="${x}" y2="${road-46}" stroke="#fff" stroke-width="2"/><rect x="${x-27}" y="${road-72}" width="54" height="28" rx="6" fill="${a?'#ffffff':'#ff6b5e'}"/><text x="${x}" y="${road-53}" text-anchor="middle" font-family="Barlow Condensed, Barlow, system-ui, sans-serif" font-weight="700" font-size="17" fill="${a?'#1747d1':'#fff'}">${esc(c)}</text>${W>560?`<text x="${x}" y="${road+26}" text-anchor="middle" font-size="14" fill="#dfe6ff">${esc(n)}${mfg?' ⚙':''}</text>`:''}</g>`}).join('');
+  const mid=x0+gap*2.5;
+  const bike=`<g fill="none" stroke="#ff6b5e" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><line x1="${bx}" y1="${road-r}" x2="${bx+r*1.5}" y2="${road-r*2.1}"/><polyline points="${bx},${road-r} ${bx+r*1.6},${road-r} ${bx+r*1.5},${road-r*2.1} ${bx+r*3},${road-r*2} ${bx+r*1.6},${road-r}"/><line x1="${bx+r*3}" y1="${road-r*2}" x2="${bx+r*3.4}" y2="${road-r}"/><line x1="${bx+r*1.35}" y1="${road-r*2.35}" x2="${bx+r*1.75}" y2="${road-r*2.35}" stroke="#fff"/><line x1="${bx+r*2.85}" y1="${road-r*2.3}" x2="${bx+r*3.25}" y2="${road-r*2.45}" stroke="#fff"/></g>${wheel(bx,road-r,r)}${wheel(bx+r*3.4,road-r,r)}`;
+  hs.innerHTML=`<rect x="0" y="${road}" width="${W}" height="4" fill="#fff" opacity=".9"/><line x1="0" y1="${road+12}" x2="${W}" y2="${road+12}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="14 10"/>${W>560?`<text x="${x0+gap}" y="22" text-anchor="middle" font-size="14" fill="#dfe6ff">Company code ${esc(D.ccs[0][0])} · ${esc(D.ccs[0][2].split('· ')[1])}</text><text x="${Math.min(x0+gap*3.5,W-90)}" y="22" text-anchor="middle" font-size="14" fill="#dfe6ff">Company code ${esc(D.ccs[1][0])} · ${esc(D.ccs[1][2].split('· ')[1])}</text><line x1="${mid}" y1="10" x2="${mid}" y2="${road-80}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 5"/>`:''}${st}${bike}`};
+const roH=new ResizeObserver(drawHero);roH.observe(hs);
+
+/* ---------- syllabus ---------- */
+const lessons=[["L1","Intro, grading, ERP & GBI, MM org structure",1],["L2","Master data: material, supplier, info record"],["L3","Purchase requisition & purchase order"],["L4","Goods receipt & inventory management"],["L5","Invoice verification & payment"],["L6","Source lists, quotations, outline agreements"],["L7","MRP: planning what to buy"],["L8","Reports, integration case & revision"]];
+$('#road').innerHTML=lessons.map(([n,t,now])=>`<li class="${now?'now':''}"><b>${n}${now?' · today':''}</b>${t}</li>`).join('');
+
+/* ---------- grading ---------- */
+const comps=[
+ {k:'Attendance & participation',m:5,g:'CIA',c:'#7b8794',what:'Being present with SAP ready, taking part in discussion',tip:'Log in before class starts'},
+ {k:'SAP lab exercises',m:15,g:'CIA',c:'#1747d1',what:'Guided exercises, checked by document numbers in SAP',tip:'Note every document number'},
+ {k:'Quizzes & assignment',m:10,g:'CIA',c:'#3fa7d6',what:'Short tests on terms and codes, like the quiz on this page',tip:'Learn the key words section'},
+ {k:'Mid-semester test',m:10,g:'CIA',c:'#e3a21a',what:'Concepts and SAP scenarios from lessons 1–4',tip:'Know which org unit each document needs'},
+ {k:'End-semester exam',m:60,g:'ESE',c:'#d9362b',what:'Theory plus a full procure-to-pay case in GBI',tip:'Practise the full cycle without the guide'}];
+const def=[90,85,80,72,68];let sc=def.slice();
+try{const s=JSON.parse(localStorage.getItem('l1mm-scores2'));if(Array.isArray(s)&&s.length===5)sc=s.map(Number)}catch(e){}
+const scale=[["O","Outstanding",90,10],["A+","Excellent",80,9],["A","Very good",70,8],["B+","Good",60,7],["B","Above average",50,6],["C","Average",45,5],["P","Pass",40,4],["F","Fail",0,0]];
+$('#parts').innerHTML=comps.map(c=>`<tr><td><b>${c.k}</b><br><span class="note">${c.g}</span></td><td class="num">${c.m}</td><td>${c.what}</td><td>${c.tip}</td></tr>`).join('');
+$('#rows').innerHTML=['CIA','ESE'].map(g=>`<p class="grp">${g==='CIA'?'Internal assessment: 40 marks':'End-semester exam: 60 marks'}</p>`+comps.map((c,i)=>c.g!==g?'':`<div class="row"><label for="g${i}"><b>${c.k}</b><small>out of ${c.m} marks · your % score</small></label><input type="range" id="g${i}" min="0" max="100" value="${sc[i]}"><span class="num" id="v${i}">${sc[i]}%</span></div>`).join('')).join('');
+$('#legend').innerHTML=comps.map(c=>`<span><i style="background:${c.c}"></i>${c.k.split(' ')[0]}</span>`).join('');
+const calc=()=>{let t=0,cia=0;const pts=comps.map((c,i)=>{const p=c.m*sc[i]/100;t+=p;if(c.g==='CIA')cia+=p;return p});
+  const gr=scale.find(s=>t>=s[2]);
+  $('#total').textContent=t.toFixed(1);$('#letter').textContent=`${gr[0]} · grade point ${gr[3]}`;
+  $('#split').innerHTML=`Internal <b>${cia.toFixed(1)}</b> / 40 &nbsp;+&nbsp; End-sem <b>${(t-cia).toFixed(1)}</b> / 60`;
+  const w=$('#warn');w.hidden=sc[4]>=40;w.textContent='End-sem score below 40%: many universities need a minimum in the ESE itself to pass, whatever the total.';
+  $('#stack').innerHTML=pts.map((p,i)=>`<span style="width:${p}%;background:${comps[i].c}" title="${comps[i].k}: ${p.toFixed(1)} marks"></span>`).join('');
+  $('#scale').innerHTML=scale.map(([l,m,f,gp],i)=>`<tr class="${l===gr[0]?'cur':''}"><td><b>${l}</b></td><td class="num">${f?f+(i?'–'+(scale[i-1][2]-1):'–100'):'below 40'}</td><td class="num">${gp}</td><td>${m}</td></tr>`).join('');
+  comps.forEach((c,i)=>{$('#v'+i).textContent=sc[i]+'%';$('#g'+i).value=sc[i]});
+  try{localStorage.setItem('l1mm-scores2',JSON.stringify(sc))}catch(e){}};
+comps.forEach((c,i)=>$('#g'+i).addEventListener('input',e=>{sc[i]=+e.target.value;calc()}));
+$('#preset1').onclick=()=>{sc=[100,95,90,85,82];calc()};
+$('#preset2').onclick=()=>{sc=[80,20,75,70,55];calc()};
+$('#reset').onclick=()=>{sc=def.slice();calc()};
+calc();
+
+/* ---------- ERP diagram ---------- */
+const depts=[["Purchase","Excel sheet"],["Stores","Paper register"],["Production","Notebook"],["Sales","WhatsApp orders"],["Accounts","Tally"]];
+let mode='silo';const es=$('#erpSvg');
+const erpTxt={silo:'<b>Without ERP:</b> every department keeps its own records in its own tool. The same supplier is typed in three places with three spellings. Accounts learns about a delivery days later, the stock figure in stores never matches the one in the books, and no one sees the whole picture.',
+ erp:'<b>With ERP:</b> every department reads and writes one shared database. When stores records the 500 tyres received, stock goes up, accounts sees the amount owed to the supplier, and purchase sees the order as delivered, all in the same second.'};
+const drawErp=()=>{const W=es.clientWidth,H=es.clientHeight;if(!W)return;const cx=W/2,cy=H/2+4,R=Math.min(W*.36,H*.38),bw=Math.min(130,W*.29),bh=mode==='silo'?50:38;
+  const blue=css('--blue')||'#1747d1',red=css('--red')||'#d9362b',fs=W<420?13:15;
+  let g='';const P=depts.map((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  if(mode==='erp')P.forEach(([x,y])=>g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${blue}" stroke-width="3"/>`);
+  else P.forEach(([x,y],i)=>{const [nx,ny]=P[(i+1)%5];g+=`<line x1="${x}" y1="${y}" x2="${nx}" y2="${ny}" stroke="${red}" stroke-width="2" stroke-dasharray="3 7" opacity=".6"/>`});
+  depts.forEach(([d,t],i)=>{const [x,y]=P[i];
+   g+=`<rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="9" fill="var(--bg)" stroke="${mode==='erp'?blue:red}" stroke-width="2"/><text x="${x}" y="${y+(mode==='silo'?-3:5)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--ink)">${d}</text>${mode==='silo'?`<text x="${x}" y="${y+15}" text-anchor="middle" font-size="13" fill="${red}">${t}</text>`:''}`});
+  if(mode==='erp')g+=`<g transform="translate(${cx},${cy-24})"><ellipse rx="46" ry="12" fill="${blue}"/><path d="M-46 0v44a46 12 0 0 0 92 0v-44" fill="${blue}"/><ellipse rx="46" ry="12" fill="none" stroke="#fff" stroke-opacity=".5"/></g><text x="${cx}" y="${cy+10}" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">One SAP</text><text x="${cx}" y="${cy+27}" text-anchor="middle" font-size="13" fill="#fff">database</text>`;
+  else g+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="14" fill="var(--muted)">phone calls,</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="14" fill="var(--muted)">re-typing</text>`;
+  es.innerHTML=g;$('#erpTxt').innerHTML=erpTxt[mode]};
+const setMode=m=>{mode=m;$('#mSilo').classList.toggle('on',m==='silo');$('#mErp').classList.toggle('on',m==='erp');drawErp()};
+$('#mSilo').onclick=()=>setMode('silo');$('#mErp').onclick=()=>setMode('erp');
+const roE=new ResizeObserver(drawErp);roE.observe(es);
+
+const p2p=[
+ ["pr","Purchase requisition","The Ludhiana store keeper sees only 40 tyres left and raises a request for 500 tyres.","Plant LD00 (where it is needed), storage location RM00, purchasing group P01. No company code or supplier yet: it is an internal request.","GBI: plant DL00, storage location TG00, group N00 · ME51N"],
+ ["po","Purchase order","Priya converts the request into an order to Punjab Tyre Works: 500 tyres at ₹240 = ₹1,20,000 plus GST.","Purchasing org IN00 (legally places the order), group P01, company code IN00 (will pay), plant LD00 and storage location RM00 (where it is delivered).","GBI: purchasing org US00, company code US00 · ME21N"],
+ ["gr","Goods receipt","The truck arrives. Stores counts 500 tyres, matches them to the PO and posts the receipt.","Plant LD00 and storage location RM00: stock rises there. Because LD00 belongs to company code IN00, ₹1,20,000 of inventory value goes into IN00's books.","GBI: plant DL00 / TG00 · MIGO"],
+ ["iv","Invoice verification","The supplier's GST tax invoice arrives. Accounts does the three-way match: PO, goods receipt and invoice agree.","Company code IN00: the invoice is a legal and accounting document of the company. The input GST credit is recorded here too.","GBI: company code US00 · MIRO"],
+ ["pay","Payment","Bharat Cycles pays Punjab Tyre Works by NEFT and the amount owed is cleared.","Company code IN00 pays from its own bank account.","GBI: company code US00 · F-53"]];
+let ps=1;const drawP=()=>{$('#p2p').innerHTML=p2p.map(([k,n],i)=>`<li><button type="button" class="${i===ps?'on':''}" data-i="${i}">${i+1}. ${n}</button></li>`).join('');const s=p2p[ps];
+  $('#p2pTxt').innerHTML=`<p><b>${s[1]}</b> <button class="kw" data-k="${s[0]}">what is this?</button></p><p>${s[2]}</p><p><b>Org units used:</b> ${s[3]}</p><p class="note">${s[4]}</p>`};
+$('#p2p').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){ps=+b.dataset.i;drawP()}});drawP();
+
+/* ---------- GBI ---------- */
+const tl=[["Start","John Davis (USA) and Peter Schwarz (Germany) build and race bikes in their home markets."],["Merger","They combine into Global Bike Inc.: HQ in Dallas, a German company in Heidelberg."],["Growth","Factories and distribution centres in both countries; accessories added as trading goods."],["SAP","One SAP system for both companies: the system you use in this course."]];
+$('#tl').innerHTML=tl.map(([y,t])=>`<li><b>${y}</b><br>${t}</li>`).join('');
+const prod=[["Touring bikes","Finished good · GBI Deluxe & Professional"],["Off-road bikes","Finished good · men's & women's"],["Gear & city cycles","Finished good · Bharat Cycles"],["Helmets & gloves","Trading goods"],["Bells, locks, bottles","Trading goods"],["Repair & first-aid kits","Trading goods"],["Painted frames","Semi-finished"],["Tubes, tyres, chains","Raw materials"]];
+$('#prod').innerHTML=prod.map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
+
+/* ---------- org explorer ---------- */
+const T={
+ client:{t:'Client',k:'client',like:'A separate flat in an apartment block: same building, its own furniture.',key:'3 digits',tc:'SCC4 (system admin, not in this course)',rel:'Contains company codes; everything lives inside one client'},
+ cc:{t:'Company code',k:'cc',like:'A registered company with its own PAN that files its own balance sheet.',key:'4 characters',tc:'OX02 define · OX18 assign plants',rel:'Many per client; own balance sheet and P&L'},
+ plant:{t:'Plant',k:'plant',like:'A factory or warehouse with its own address.',key:'4 characters',tc:'OX10 define · OX18 assign to company code',rel:'Belongs to exactly one company code'},
+ sloc:{t:'Storage location',k:'sloc',like:'A godown or store room inside the factory.',key:'4 characters, unique only within its plant',tc:'OX09 define for a plant',rel:'Belongs to one plant; a plant has many'},
+ porg:{t:'Purchasing organization',k:'porg',like:'The purchase department that signs contracts with suppliers.',key:'4 characters',tc:'OX08 define · OX01 assign to company code · OX17 assign to plants',rel:'Assigned to the plants it buys for, and to at most one company code'},
+ pgrp:{t:'Purchasing group',k:'pgrp',like:'One buyer or buying desk.',key:'3 characters',tc:'OME4 define',rel:'Not assigned to anything; works with any purchasing org'}};
+let N={},sel='p:0';
+const build=()=>{const D=CO[co];N={};
+ N.cl={ty:'client',code:D.client[0],name:D.client[1],sub:'',ex:co==='in'?'Bharat Cycles keeps its training, testing and live data in separate clients. You will work in one client all semester.':'Your logon screen shows the client number. Both GBI companies live inside it.'};
+ D.ccs.forEach(([c,n,s],i)=>N['c:'+i]={ty:'cc',code:c,name:n,sub:s,ex:co==='in'?(i?'The export company is a separate legal entity with its own PAN and its own accounts, so it needs its own company code.':'Bharat Cycles Ltd. is registered under the Companies Act and files its own balance sheet, so it is one company code.'):`${n} keeps its books in ${s.split('· ')[1]}.`});
+ D.plants.forEach(([c,n,st,mfg,k],i)=>N['p:'+i]={ty:'plant',code:c,name:n,sub:mfg?'Factory':'Warehouse',cc:k,mfg,ex:`${n} (${st}) is a ${mfg?'factory that assembles cycles, so it stores raw materials, semi-finished frames and finished cycles':'warehouse that only stores and ships, so it holds finished cycles and trading goods'}. It belongs to company code ${D.ccs[k][0]}.${co==='in'?' Being in '+st+', it falls under that state\'s GST registration.':''}`});
+ Object.entries(D.sl).forEach(([c,n])=>{const all=!['RM00','SF00'].includes(c);N['s:'+c]={ty:'sloc',code:c,name:n,sub:all?'All plants':'Factories only',all,ex:`${c} (${n}) exists in ${all?'every plant':'the factories '+D.plants.filter(p=>p[3]).map(p=>p[0]).join(' and ')}. ${co==='in'?'LD00/'+c+' and DL01/'+c:D.plants[0][0]+'/'+c+' and '+D.plants[1][0]+'/'+c} are two different places even though the key is the same.`}});
+ D.po.forEach(([c,n,k],i)=>N['o:'+i]={ty:'porg',code:c,name:n,sub:'Company-specific',cc:k,ex:`${c} buys for company code ${D.ccs[k][0]} and its plants ${D.plants.filter(p=>p[4]===k).map(p=>p[0]).join(', ')}.`});
+ N.g={ty:'pgrp',code:D.pg[0],name:D.pg[1],sub:'Buyer',ex:co==='in'?"Priya's desk (P01) buys tyres and tubes for any plant, whichever purchasing org places the order.":'N00 is the buying group for North America.'};
+ const card=id=>{const n=N[id];return `<button type="button" class="node" data-id="${id}"><small>${esc(T[n.ty].t)}</small><b>${esc(n.code)}</b><small>${esc(n.name)}${n.sub?' · '+esc(n.sub):''}</small></button>`};
+ const ids=t=>Object.keys(N).filter(k=>N[k].ty===t);
+ $('#cols').innerHTML=[['Client','client'],['Company codes','cc'],['Plants','plant'],['Storage locations','sloc']].map(([h,t])=>`<div><h3>${h}</h3>${ids(t).map(card).join('')}</div>`).join('');
+ $('#purchCols').innerHTML=`<div><h3>Purchasing organizations</h3>${ids('porg').map(card).join('')}</div><div><h3>Purchasing groups</h3>${card('g')}</div>`;
+ if(!N[sel])sel='p:0';showNode(sel)};
+const related=id=>{const n=N[id],s=new Set([id,'cl']);const K=Object.keys(N);
+ const plantsOf=k=>K.filter(x=>N[x].ty==='plant'&&N[x].cc===k);
+ const slOf=p=>K.filter(x=>N[x].ty==='sloc'&&(N[x].all||N[p].mfg));
+ if(n.ty==='client'||n.ty==='pgrp')return null;
+ if(n.ty==='cc'){const k=+id.split(':')[1];plantsOf(k).forEach(p=>{s.add(p);slOf(p).forEach(x=>s.add(x))});K.forEach(x=>{if(N[x].ty==='porg'&&N[x].cc===k)s.add(x)})}
+ if(n.ty==='plant'){s.add('c:'+n.cc);slOf(id).forEach(x=>s.add(x));K.forEach(x=>{if(N[x].ty==='porg'&&N[x].cc===n.cc)s.add(x)})}
+ if(n.ty==='sloc')K.forEach(p=>{if(N[p].ty==='plant'&&(n.all||N[p].mfg)){s.add(p);s.add('c:'+N[p].cc)}});
+ if(n.ty==='porg'){s.add('c:'+n.cc);plantsOf(n.cc).forEach(p=>s.add(p))}
+ return s};
+function showNode(id){sel=id;const n=N[id],t=T[n.ty],r=related(id);
+ $$('.node').forEach(b=>{const k=b.dataset.id;b.classList.toggle('sel',k===id);b.classList.toggle('hi',!!r&&r.has(k)&&k!==id);b.classList.toggle('dim',!!r&&!r.has(k))});
+ const g=GI[t.k];
+ $('#detail').innerHTML=`<span class="tag">${esc(t.t)}</span><div class="code">${esc(n.code)}</div><b>${esc(n.name)}</b><p style="margin-top:10px"><b>In simple words:</b> ${esc(g[3])}</p><p><b>Think of it like:</b> ${esc(t.like)}</p><div class="out"><b>In this example:</b> ${esc(n.ex)}</div><dl><dt>Key length</dt><dd>${esc(t.key)}</dd><dt>Rule</dt><dd>${esc(t.rel)}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd><dt>SAP setup</dt><dd>${esc(t.tc)}</dd></dl>`}
+document.querySelector('.ex').addEventListener('click',e=>{const b=e.target.closest('.node');if(b)showNode(b.dataset.id)});
+$('#rules').innerHTML=Object.values(T).map(t=>`<tr><td><button class="kw" data-k="${t.k}">${t.t}</button></td><td>${esc(t.like)}</td><td>${esc(t.key)}</td><td>${{client:'Nothing (top level)',cc:'Client',plant:'One company code',sloc:'One plant',porg:'Company code (optional) + plants',pgrp:'Nothing'}[t.k==='pgrp'?'pgrp':Object.keys(T).find(k=>T[k]===t)]}</td><td>${esc(t.rel)}</td><td>${esc(t.tc)}</td></tr>`).join('');
+
+/* ---------- purchasing scope ---------- */
+const scopeTxt=()=>{const D=CO[co];return {
+ cross:`<b>Cross-company (central buying):</b> one purchasing org, not tied to any company code, buys for plants of both companies. Example: a central procurement cell <kbd>${D.cross}</kbd> negotiates one tyre contract for all ${D.plants.length} plants to get a bigger discount.`,
+ company:`<b>Company-specific:</b> each purchasing org belongs to one company code and buys only for that company's plants: <kbd>${D.po[0][0]}</kbd> for ${esc(D.ccs[0][1])}, <kbd>${D.po[1][0]}</kbd> for ${esc(D.ccs[1][1])}. This is how GBI is set up.`,
+ plant:`<b>Plant-specific:</b> every plant has its own purchase department. Ludhiana buys for Ludhiana, Pune for Pune. Fast local decisions, but less bargaining power.`}};
+let scope='company';const ss=$('#scopeSvg');
+const drawScope=()=>{const W=ss.clientWidth,H=ss.clientHeight;if(!W)return;const D=CO[co],blue=css('--blue')||'#1747d1',red=css('--red')||'#d9362b',fs=W<420?13:15;
+  const pl=D.plants,pw=(W-20)/5,py=H-46,cy=H*.48,ccX=[10+pw*1.5,10+pw*4];
+  const orgs=scope==='cross'?[{x:W/2,c:D.cross,p:[0,1,2,3,4]}]:scope==='company'?[{x:ccX[0],c:D.po[0][0],p:[0,1,2]},{x:ccX[1],c:D.po[1][0],p:[3,4]}]:pl.map((p,i)=>({x:10+pw*(i+.5),c:'PO'+(i+1),p:[i]}));
+  let g='';orgs.forEach(o=>o.p.forEach(i=>{g+=`<line x1="${o.x}" y1="40" x2="${10+pw*(i+.5)}" y2="${py-16}" stroke="${red}" stroke-width="2.5"/>`}));
+  D.ccs.forEach(([c],k)=>{const x0=k?10+pw*3+4:14,w=k?pw*2-8:pw*3-8;g+=`<rect x="${x0}" y="${cy-18}" width="${w}" height="${py+34-cy}" rx="12" fill="color-mix(in srgb,${blue} 9%,transparent)" stroke="${blue}" stroke-dasharray="5 5"/><text x="${x0+10}" y="${cy}" font-size="14" font-weight="600" fill="${blue}">${W<480?'':'Company code '}${esc(c)}</text>`});
+  pl.forEach(([c],i)=>{const x=10+pw*(i+.5),w=Math.min(pw-8,72);g+=`<rect x="${x-w/2}" y="${py-16}" width="${w}" height="32" rx="8" fill="var(--bg)" stroke="${blue}" stroke-width="2"/><text x="${x}" y="${py+5}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--ink)">${esc(c)}</text>`});
+  orgs.forEach(o=>{const w=Math.min(76,pw-6);g+=`<rect x="${o.x-w/2}" y="12" width="${w}" height="32" rx="8" fill="${red}"/><text x="${o.x}" y="33" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${esc(o.c)}</text>`});
+  ss.innerHTML=g;$('#scopeTxt').innerHTML=scopeTxt()[scope];$$('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===scope))};
+$$('[data-s]').forEach(b=>b.onclick=()=>{scope=b.dataset.s;drawScope()});
+const roS=new ResizeObserver(drawScope);roS.observe(ss);
+
+/* ---------- company switch ---------- */
+const setCo=c=>{co=c;try{localStorage.setItem('l1mm-co',c)}catch(e){}$$('.coBtn').forEach(b=>b.classList.toggle('on',b.dataset.co===c));build();drawHero();drawScope()};
+$$('.coBtn').forEach(b=>b.onclick=()=>setCo(b.dataset.co));
+setCo(co);
+
+/* ---------- quiz ---------- */
+const Q=[
+ ["Bharat Cycles Ltd. has its own PAN and files its own balance sheet. In SAP it is a…",["Plant","Company code","Client","Purchasing group"],1,"A company code is the smallest unit with a full set of accounts: balance sheet and profit and loss."],
+ ["The Ludhiana factory LD00 can belong to how many company codes?",["Exactly one","Two","Any number","None"],0,"A plant always belongs to exactly one company code, so its stock value lands in the right books."],
+ ["FG00 (finished cycles godown) exists in both Ludhiana and Pune. Why is that allowed?",["It is an error","Storage location keys only need to be unique within a plant","Storage locations belong to the client","FG00 is a purchasing org"],1,"A storage location is always read together with its plant: LD00/FG00 and PU00/FG00 are different godowns."],
+ ["Priya handles all tyre and tube purchases. In SAP her desk is a…",["Purchasing organization","Purchasing group","Plant","Company code"],1,"A purchasing group is a buyer or buying desk, and it is not assigned to any other org unit."],
+ ["Helmets bought from a Delhi supplier and sold unchanged with cycles are…",["Raw materials","Semi-finished goods","Finished goods","Trading goods"],3,"Trading goods are bought and resold as they are. They are kept in TG00."],
+ ["The store keeper's internal request to buy 500 tyres is a…",["Purchase order","Purchase requisition","Goods receipt","Invoice"],1,"A requisition is internal and goes to the purchase team, not to the supplier."],
+ ["Invoice verification compares which three things?",["PR, PO, payment","PO, goods receipt, invoice","Plant, company code, client","Material, supplier, price"],1,"The three-way match: what was ordered, what arrived and what was billed must agree."],
+ ["What is the highest organizational level in SAP?",["Company code","Client","Plant","Purchasing organization"],1,"Everything lives inside a client, identified by a 3-digit number."],
+ ["One central team negotiates a tyre contract for plants of both Bharat Cycles companies. That purchasing org is…",["Plant-specific","Company-specific","Cross-company","A purchasing group"],2,"Buying for plants of more than one company code is the cross-company (central) model."],
+ ["The main benefit of ERP is…",["Every department keeps its own register","One shared database updates every department at once","It removes the need for accountants","It only works for large companies"],1,"One database gives one version of the truth for purchase, stores and accounts."]];
+let ans={};
+const drawQ=()=>{$('#qs').innerHTML=Q.map(([q,o,a,ex],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>{const d=ans[i]!==undefined;const cls=d?(j===a?'right':(j===ans[i]?'wrong':'')):'';return `<button type="button" class="${cls}" data-q="${i}" data-o="${j}" ${d?'aria-disabled="true"':''}>${t}</button>`}).join('')}</div>${ans[i]!==undefined?`<p class="fb"><b>${ans[i]===a?'Correct.':'Not quite.'}</b> ${ex}</p>`:''}</div>`).join('');
+  const n=Object.keys(ans).length,r=Object.keys(ans).filter(i=>ans[i]===Q[i][2]).length;$('#score').textContent=`${r} correct · ${n} / ${Q.length} answered`};
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(ans[i]!==undefined)return;ans[i]=+b.dataset.o;drawQ()});
+$('#qReset').onclick=()=>{ans={};drawQ()};
+drawQ();
+
+/* ---------- nav highlight ---------- */
+const links=$$('nav a');
+const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+$$('section[id]').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
