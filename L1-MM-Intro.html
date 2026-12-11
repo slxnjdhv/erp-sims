@@ -146,6 +146,19 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
 .xm{grid-column:2;color:#545b67;font-size:13.5px}
 .dlbl{font-weight:700;color:var(--blue);margin:14px 0 0}
 @media(max-width:600px){.xr{grid-template-columns:minmax(0,1fr)}.xm{grid-column:1}}
+.pts,section ul:not([class]){margin:0 0 14px;padding-left:0;list-style:none;max-width:72ch}
+.pts li,section ul:not([class])>li{position:relative;padding-left:22px;margin-bottom:7px}
+.pts li::before,section ul:not([class])>li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--red);transform:rotate(45deg)}
+.explain .pts{margin:6px 0 0}
+.kw{background:linear-gradient(transparent 52%,#d6e4ff 52%);padding:0 2px;border-radius:2px}
+section li b,.out b,.card b{background:linear-gradient(transparent 58%,#ffe58a 58%);padding:0 1px}
+.kstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px;margin:6px 0 18px}
+.kmini{display:block;text-align:left;border:1.5px solid #cfdaf5;border-radius:12px;background:#fff;padding:8px 10px 10px;cursor:pointer;color:var(--ink);font:inherit;font-size:14px;line-height:1.4}
+.kmini:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(23,71,209,.12)}
+.kmini .ill{margin:0 0 6px;background:var(--tint)}
+.kmini b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;color:var(--blue)}
+.kmini span{display:block;color:#3b4350}
+.kmini em{display:block;font-style:normal;font-size:13px;color:var(--red);font-weight:600;margin-top:4px}
 @media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}.detail{position:static}.lede{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 3.5em}.row input{grid-column:1/-1;grid-row:2}.purch{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spin{animation:none!important}}
@@ -182,8 +195,8 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
   <h2>The course follows one company as it buys, stores and pays</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>In one line</b>MM (Materials Management) is the part of SAP that handles buying materials from suppliers, keeping them in stock, and passing the bills to accounts for payment.</div>
-      <p>Every lesson uses the same practice company, <button class="kw" data-k="gbi">Global Bike Inc. (GBI)</button>, inside a real <button class="kw" data-k="sap">SAP</button> system. You first understand the idea with an everyday Indian example, then see it in GBI, then do it yourself in SAP using your own user number. Exercises write it as <kbd>###</kbd>: if you are user 027, a material named <kbd>TYRE-###</kbd> becomes <kbd>TYRE-027</kbd>.</p>
+      <div class="explain"><b>In one line</b><ul class="pts"><li>MM (Materials Management) is the part of SAP that handles buying materials from suppliers, keeping them in stock, and passing the bills to accounts for payment.</li></ul></div>
+      <ul class="pts"><li>Every lesson uses the same practice company, <button class="kw" data-k="gbi">Global Bike Inc. (GBI)</button>, inside a real <button class="kw" data-k="sap">SAP</button> system.</li><li>You first understand the idea with an everyday Indian example, then see it in GBI, then do it yourself in SAP using your own user number.</li><li>Exercises write it as <kbd>###</kbd>: if you are user 027, a material named <kbd>TYRE-###</kbd> becomes <kbd>TYRE-027</kbd>.</li></ul>
       <h3>By the end of the course you will be able to</h3>
       <ul>
         <li>Explain how an <button class="kw" data-k="erp">ERP</button> system links purchasing, stores and accounts.</li>
@@ -193,7 +206,7 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
         <li>Use MRP to plan what to buy, and read the standard reports.</li>
       </ul>
       <h3>How each class works</h3>
-      <p>About 20 minutes on the concept, a guided SAP exercise, then a small case you solve with less help. Bring your SAP login and the exercise sheet to every class.</p>
+      <ul class="pts"><li>About 20 minutes on the concept, a guided SAP exercise, then a small case you solve with less help.</li><li>Bring your SAP login and the exercise sheet to every class.</li></ul>
     </div>
     <div>
       <ol class="road" id="road"></ol>
@@ -204,8 +217,8 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
 
 <section class="band alt" id="grading"><div class="wrap">
   <h2>How you are graded: internal marks plus the end-semester exam</h2>
-  <div class="explain"><b>How it works</b>Like most Indian universities, marks are split into <button class="kw" data-k="cia">internal assessment (CIA)</button>, earned through the semester, and the <button class="kw" data-k="ese">end-semester exam (ESE)</button>. Your total out of 100 becomes a letter grade and a <button class="kw" data-k="gp">grade point</button> on a 10-point scale, which feeds your SGPA and CGPA.</div>
-  <p>Move the sliders to enter the percentage you expect in each part. The page works out your marks and grade. The weights are a common 40 : 60 pattern; use your official syllabus's numbers if they differ.</p>
+  <div class="explain"><b>How it works</b><ul class="pts"><li>Like most Indian universities, marks are split into <button class="kw" data-k="cia">internal assessment (CIA)</button>, earned through the semester, and the <button class="kw" data-k="ese">end-semester exam (ESE)</button>.</li><li>Your total out of 100 becomes a letter grade and a <button class="kw" data-k="gp">grade point</button> on a 10-point scale, which feeds your SGPA and CGPA.</li></ul></div>
+  <ul class="pts"><li>Move the sliders to enter the percentage you expect in each part.</li><li>The page works out your marks and grade.</li><li>The weights are a common 40 : 60 pattern; use your official syllabus's numbers if they differ.</li></ul>
   <div class="grid2">
     <div class="panel"><div id="rows"></div>
       <div class="seg" style="margin-top:14px">
@@ -235,8 +248,8 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
   <h2>ERP replaces many separate registers with one shared database</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>ERP in plain words</b><button class="kw" data-k="erp">ERP (Enterprise Resource Planning)</button> is one software system that the whole company uses: purchase, stores, factory, sales and accounts all enter their work into the same <button class="kw" data-k="database">database</button>. When one team records something, every other team sees it straight away.</div>
-      <p>Picture a cycle factory in Ludhiana without ERP. Purchase keeps orders in Excel, the store keeper writes stock in a paper register, accounts uses Tally, and sales takes dealer orders on WhatsApp. To answer "how many tyres do we have and have we paid for them?" someone phones three people. Toggle the diagram to see the difference.</p>
+      <div class="explain"><b>ERP in plain words</b><ul class="pts"><li><button class="kw" data-k="erp">ERP (Enterprise Resource Planning)</button> is one software system that the whole company uses: purchase, stores, factory, sales and accounts all enter their work into the same <button class="kw" data-k="database">database</button>.</li><li>When one team records something, every other team sees it straight away.</li></ul></div>
+      <ul class="pts"><li>Picture a cycle factory in Ludhiana without ERP.</li><li>Purchase keeps orders in Excel, the store keeper writes stock in a paper register, accounts uses Tally, and sales takes dealer orders on WhatsApp.</li><li>To answer "how many tyres do we have and have we paid for them?" someone phones three people.</li><li>Toggle the diagram to see the difference.</li></ul>
       <div class="seg" role="group" aria-label="Compare without and with ERP">
         <button class="btn on" id="mSilo" type="button">Without ERP</button>
         <button class="btn" id="mErp" type="button">With ERP</button>
@@ -248,22 +261,22 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
 
   <h3 style="margin-top:30px">SAP, the ERP you will use</h3>
   <div class="cards">
-    <div class="card"><h3>SAP</h3><p>A German software company (Walldorf, founded 1972) and the world's best-known ERP. In India it is used by large companies in steel, automobiles, FMCG, pharma and banking, and by many government undertakings.</p></div>
-    <div class="card"><h3>S/4HANA</h3><p>SAP's current ERP. <b>HANA</b> is its in-memory database, which keeps data in RAM so reports run in seconds. Older systems were called R/3 and ECC.</p></div>
-    <div class="card"><h3>SAP GUI &amp; T-codes</h3><p>The desktop screen you log in to. You open a function by typing a <button class="kw" data-k="tcode">transaction code</button>, for example <kbd>ME21N</kbd> to create a purchase order.</p></div>
-    <div class="card"><h3>Fiori</h3><p>SAP's newer browser and mobile screens, built as simple tiles, one per task. Same data, friendlier look.</p></div>
-    <div class="card"><h3>Modules</h3><p>SAP is divided into areas called <button class="kw" data-k="module">modules</button>: MM (materials), SD (sales), PP (production), FI (financial accounting), CO (cost control). They share one database.</p></div>
+    <div class="card"><h3>SAP</h3><ul class="pts"><li>A German software company (Walldorf, founded 1972) and the world's best-known ERP.</li><li>In India it is used by large companies in steel, automobiles, FMCG, pharma and banking, and by many government undertakings.</li></ul></div>
+    <div class="card"><h3>S/4HANA</h3><ul class="pts"><li>SAP's current ERP.</li><li><b>HANA</b> is its in-memory database, which keeps data in RAM so reports run in seconds.</li><li>Older systems were called R/3 and ECC.</li></ul></div>
+    <div class="card"><h3>SAP GUI &amp; T-codes</h3><ul class="pts"><li>The desktop screen you log in to.</li><li>You open a function by typing a <button class="kw" data-k="tcode">transaction code</button>, for example <kbd>ME21N</kbd> to create a purchase order.</li></ul></div>
+    <div class="card"><h3>Fiori</h3><ul class="pts"><li>SAP's newer browser and mobile screens, built as simple tiles, one per task.</li><li>Same data, friendlier look.</li></ul></div>
+    <div class="card"><h3>Modules</h3><ul class="pts"><li>SAP is divided into areas called <button class="kw" data-k="module">modules</button>: MM (materials), SD (sales), PP (production), FI (financial accounting), CO (cost control).</li><li>They share one database.</li></ul></div>
   </div>
 
   <h3 style="margin-top:30px">Three kinds of data live in an ERP system</h3>
   <div class="cards">
-    <div class="card"><h3>Organizational data</h3><p><button class="kw" data-k="orgdata">What it is:</button> the shape of the company: which legal companies exist, where the factories and godowns are, who buys. Set up once by consultants and rarely changed.</p><p class="note">India: company Bharat Cycles Ltd., factory in Ludhiana. GBI: company code US00, plant DL00.</p></div>
-    <div class="card"><h3>Master data</h3><p><button class="kw" data-k="master">What it is:</button> long-lasting records about things and partners: each material, each supplier, each customer. Created once, used again and again.</p><p class="note">India: material "Cycle tyre 26 inch", supplier "Punjab Tyre Works". GBI: material Deluxe Touring Bike.</p></div>
-    <div class="card"><h3>Transaction data</h3><p><button class="kw" data-k="trans">What it is:</button> a record of one business event, with a date, quantity, amount and document number. Every transaction points to org data and master data.</p><p class="note">India: PO 4500000123 for 500 tyres on 4 Dec. GBI: PO for 10 helmets to plant MI00.</p></div>
+    <div class="card"><h3>Organizational data</h3><ul class="pts"><li><button class="kw" data-k="orgdata">What it is:</button> the shape of the company: which legal companies exist, where the factories and godowns are, who buys.</li><li>Set up once by consultants and rarely changed.</li></ul><p class="note">India: company Bharat Cycles Ltd., factory in Ludhiana. GBI: company code US00, plant DL00.</p></div>
+    <div class="card"><h3>Master data</h3><ul class="pts"><li><button class="kw" data-k="master">What it is:</button> long-lasting records about things and partners: each material, each supplier, each customer.</li><li>Created once, used again and again.</li></ul><p class="note">India: material "Cycle tyre 26 inch", supplier "Punjab Tyre Works". GBI: material Deluxe Touring Bike.</p></div>
+    <div class="card"><h3>Transaction data</h3><ul class="pts"><li><button class="kw" data-k="trans">What it is:</button> a record of one business event, with a date, quantity, amount and document number.</li><li>Every transaction points to org data and master data.</li></ul><p class="note">India: PO 4500000123 for 500 tyres on 4 Dec. GBI: PO for 10 helmets to plant MI00.</p></div>
   </div>
 
   <h3 style="margin-top:30px">Follow one purchase and see which units it touches</h3>
-  <p>Bharat Cycles needs 500 tyres in its Ludhiana factory. Click each step of the <button class="kw" data-k="p2p">procure-to-pay</button> process.</p>
+  <ul class="pts"><li>Bharat Cycles needs 500 tyres in its Ludhiana factory.</li><li>Click each step of the <button class="kw" data-k="p2p">procure-to-pay</button> process.</li></ul>
   <ul class="steps" id="p2p"></ul>
   <div class="out" id="p2pTxt"></div>
 </div></section>
@@ -272,11 +285,11 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
   <h2>Global Bike Inc. is the company you will run in SAP</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>Why a made-up company?</b>Real company data is confidential. <button class="kw" data-k="gbi">GBI</button> is a practice company built by SAP University Alliances with realistic suppliers, materials, customers and years of history, so you can practise safely.</div>
-      <p><b>The GBI story.</b> Two cycling enthusiasts, <b>John Davis</b> in the United States and <b>Peter Schwarz</b> in Germany, each ran a small bike business: one known for touring bikes, the other for off-road bikes. Instead of competing they merged into Global Bike Incorporated, with headquarters in Dallas and a German company in Heidelberg. Spreadsheets could no longer keep two countries in step, so GBI moved to SAP.</p>
+      <div class="explain"><b>Why a made-up company?</b><ul class="pts"><li>Real company data is confidential.</li><li><button class="kw" data-k="gbi">GBI</button> is a practice company built by SAP University Alliances with realistic suppliers, materials, customers and years of history, so you can practise safely.</li></ul></div>
+      <ul class="pts"><li><b>The GBI story.</b> Two cycling enthusiasts, <b>John Davis</b> in the United States and <b>Peter Schwarz</b> in Germany, each ran a small bike business: one known for touring bikes, the other for off-road bikes.</li><li>Instead of competing they merged into Global Bike Incorporated, with headquarters in Dallas and a German company in Heidelberg.</li><li>Spreadsheets could no longer keep two countries in step, so GBI moved to SAP.</li></ul>
       <ol class="timeline" id="tl"></ol>
       <h3 style="margin-top:16px">The same story, told in India</h3>
-      <p>To make it familiar, this page also uses <b>Bharat Cycles</b>, a made-up Indian twin of GBI. Arjun runs a cycle factory in Ludhiana, the city that makes most of India's bicycles. Meera runs a Pune workshop that builds sturdy gear cycles for export. They merge into a group with two legal companies: <b>Bharat Cycles Ltd.</b> (Ludhiana, selling across India) and <b>Bharat Cycles Exports Pvt. Ltd.</b> (Mumbai, shipping abroad). Just like GBI, they choose one SAP system to connect both.</p>
+      <ul class="pts"><li>To make it familiar, this page also uses <b>Bharat Cycles</b>, a made-up Indian twin of GBI.</li><li>Arjun runs a cycle factory in Ludhiana, the city that makes most of India's bicycles.</li><li>Meera runs a Pune workshop that builds sturdy gear cycles for export.</li><li>They merge into a group with two legal companies: <b>Bharat Cycles Ltd.</b> (Ludhiana, selling across India) and <b>Bharat Cycles Exports Pvt. Ltd.</b> (Mumbai, shipping abroad).</li><li>Just like GBI, they choose one SAP system to connect both.</li></ul>
     </div>
     <div>
       <h3>What both companies sell</h3>
@@ -297,12 +310,12 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
 
 <section class="band" id="org"><div class="wrap">
   <h2>Six org units decide where every MM document belongs</h2>
-  <div class="explain"><b>The big idea</b>Before SAP can record a single purchase, it must know <i>which company</i> is buying, <i>which factory or warehouse</i> receives it, <i>which godown</i> it goes into, and <i>which purchase team and buyer</i> handles it. These are the <button class="kw" data-k="orgdata">organizational units</button>. Think of them as the postal address of every document.</div>
+  <div class="explain"><b>The big idea</b><ul class="pts"><li>Before SAP can record a single purchase, it must know <i>which company</i> is buying, <i>which factory or warehouse</i> receives it, <i>which godown</i> it goes into, and <i>which purchase team and buyer</i> handles it.</li><li>These are the <button class="kw" data-k="orgdata">organizational units</button>.</li><li>Think of them as the postal address of every document.</li></ul></div>
   <div class="seg" role="group" aria-label="Example company">
     <button class="btn coBtn" data-co="in" type="button">Bharat Cycles (India)</button>
     <button class="btn coBtn" data-co="gbi" type="button">Global Bike (in SAP)</button>
   </div>
-  <p>Click any box. Blue boxes are connected to it; the panel explains it in plain words with an everyday comparison.</p>
+  <ul class="pts"><li>Click any box.</li><li>Blue boxes are connected to it; the panel explains it in plain words with an everyday comparison.</li></ul>
   <div class="ex">
     <div>
       <div class="cols" id="cols"></div>
@@ -318,7 +331,7 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
   <h2>A purchasing org can buy for one plant, one company or many</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>In plain words</b>The <button class="kw" data-k="porg">purchasing organization</button> is the purchase department that signs deals with suppliers. The company decides how far each department's authority reaches.</div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>The <button class="kw" data-k="porg">purchasing organization</button> is the purchase department that signs deals with suppliers.</li><li>The company decides how far each department's authority reaches.</li></ul></div>
       <div class="seg" role="group" aria-label="Purchasing organization scope">
         <button class="btn" data-s="cross" type="button">Cross-company</button>
         <button class="btn on" data-s="company" type="button">Company-specific</button>
@@ -333,7 +346,7 @@ footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);
 
 <section class="band" id="words"><div class="wrap">
   <h2>Every key word of this lesson, explained</h2>
-  <p>Each card gives the meaning in simple words, an Indian example, where you see it in GBI or SAP, and why it matters. Search or filter by topic.</p>
+  <ul class="pts"><li>Each card gives the meaning in simple words, an Indian example, where you see it in GBI or SAP, and why it matters.</li><li>Search or filter by topic.</li></ul>
   <div class="gsearch">
     <label for="gq" class="note">Search</label><input id="gq" type="search" placeholder="e.g. plant, PO, GST">
     <div class="seg" id="gcats" style="margin:0"></div>
@@ -538,7 +551,7 @@ const openKw=(k,btn)=>{const g=GI[k];if(!g)return;lastKw=btn||null;$('#popT').te
   $('#popB').innerHTML=`<dt>In simple words</dt><dd>${esc(g[3])}</dd><dt>Example document and its fields</dt><dd>${docH(k)}</dd><dt>Indian example</dt><dd>${esc(g[4])}</dd><dt>In GBI / SAP</dt><dd>${esc(g[5])}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd>`;
   $('#popI').innerHTML=ill(k);pop.hidden=false;$('#popX').focus()};
 const closeKw=()=>{pop.hidden=true;if(lastKw)lastKw.focus()};
-document.addEventListener('click',e=>{const b=e.target.closest('.kw');if(b){openKw(b.dataset.k,b);return}});
+document.addEventListener('click',e=>{const b=e.target.closest('.kw,.kmini');if(b){openKw(b.dataset.k,b);return}});
 $('#popX').onclick=closeKw;$('#popAll').onclick=()=>{pop.hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closeKw()});
 const cats=['All',...new Set(G.map(g=>g[2]))];let gcat='All';
@@ -728,6 +741,15 @@ $('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]')
 $('#qReset').onclick=()=>{ans={};drawQ()};
 drawQ();
 
+
+/* ---------- animated picture cards beside key words ---------- */
+{const seen=new Set($$('[data-ill]').map(d=>d.dataset.ill));
+ $$('section:not(#words):not(#quiz) .kw').forEach(b=>{const k=b.dataset.k;if(seen.has(k)||!GI[k]||!IL[k]||b.closest('.tabs,.sapwin,#p2pTxt,.detail,.err,.lvls'))return;seen.add(k);
+  const g=GI[k],h=`<button type="button" class="kmini" data-k="${k}">${ill(k)}<b>${esc(g[1])}</b><span>${esc(g[3].split('. ')[0].replace(/\.$/,''))}.</span><em>Tap to see the example document</em></button>`;
+  const card=b.closest('.card');let st;
+  if(card){st=card.querySelector('.kstrip');if(!st){st=document.createElement('div');st.className='kstrip';card.append(st)}}
+  else{const blk=b.closest('.scroll')||b.closest('.explain')||b.closest('ul,ol')||b.closest('p,.out')||b.parentElement;st=blk.nextElementSibling;if(!st||!st.classList.contains('kstrip')){st=document.createElement('div');st.className='kstrip';blk.after(st)}}
+  st.insertAdjacentHTML('beforeend',h)})}
 /* ---------- nav highlight ---------- */
 const links=$$('nav a');
 const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});

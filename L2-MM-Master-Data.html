@@ -173,6 +173,19 @@ footer a{color:var(--blue)}
 .xm{grid-column:2;color:#545b67;font-size:13.5px}
 .dlbl{font-weight:700;color:var(--blue);margin:14px 0 0}
 @media(max-width:600px){.xr{grid-template-columns:minmax(0,1fr)}.xm{grid-column:1}}
+.pts,section ul:not([class]){margin:0 0 14px;padding-left:0;list-style:none;max-width:72ch}
+.pts li,section ul:not([class])>li{position:relative;padding-left:22px;margin-bottom:7px}
+.pts li::before,section ul:not([class])>li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--red);transform:rotate(45deg)}
+.explain .pts{margin:6px 0 0}
+.kw{background:linear-gradient(transparent 52%,#d6e4ff 52%);padding:0 2px;border-radius:2px}
+section li b,.out b,.card b{background:linear-gradient(transparent 58%,#ffe58a 58%);padding:0 1px}
+.kstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px;margin:6px 0 18px}
+.kmini{display:block;text-align:left;border:1.5px solid #cfdaf5;border-radius:12px;background:#fff;padding:8px 10px 10px;cursor:pointer;color:var(--ink);font:inherit;font-size:14px;line-height:1.4}
+.kmini:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(23,71,209,.12)}
+.kmini .ill{margin:0 0 6px;background:var(--tint)}
+.kmini b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;color:var(--blue)}
+.kmini span{display:block;color:#3b4350}
+.kmini em{display:block;font-style:normal;font-size:13px;color:var(--red);font-weight:600;margin-top:4px}
 @media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.asm{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}.hbar{grid-template-columns:6.5em minmax(0,1fr) 6.5em}.sf{grid-template-columns:minmax(0,1fr)}.err button{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}.lvl:nth-child(n),.bpl button:nth-child(n){margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
@@ -211,8 +224,8 @@ footer a{color:var(--blue)}
   <h2>Master data is entered once and used in every transaction</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>In plain words</b><button class="kw" data-k="master">Master data</button> is the long-lasting information about the things a company buys and sells and the partners it deals with. It is created once, checked carefully, and then copied automatically into thousands of documents.</div>
-      <p><b>An everyday Indian comparison:</b> your college creates your student record once, at admission: name, roll number, course, address, Aadhaar-linked details. After that, every exam form, fee receipt, library card and marksheet picks up those details automatically. Nobody types your name again. If the record has a spelling mistake, the mistake appears on every document. Master data in SAP works exactly the same way.</p>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li><button class="kw" data-k="master">Master data</button> is the long-lasting information about the things a company buys and sells and the partners it deals with.</li><li>It is created once, checked carefully, and then copied automatically into thousands of documents.</li></ul></div>
+      <ul class="pts"><li><b>An everyday Indian comparison:</b> your college creates your student record once, at admission: name, roll number, course, address, Aadhaar-linked details.</li><li>After that, every exam form, fee receipt, library card and marksheet picks up those details automatically.</li><li>Nobody types your name again.</li><li>If the record has a spelling mistake, the mistake appears on every document.</li><li>Master data in SAP works exactly the same way.</li></ul>
       <h3>Recap: the three kinds of data</h3>
       <div class="scroll"><table><thead><tr><th>Kind</th><th>Changes</th><th>Example at Bharat Cycles</th></tr></thead><tbody>
         <tr><td><button class="kw" data-k="orgdata">Organizational data</button></td><td>Almost never</td><td>Company code IN00, plant LD00, storage location RM00 (Lesson 1)</td></tr>
@@ -233,10 +246,10 @@ footer a{color:var(--blue)}
       <p class="note">One material record feeds the requisition, the order and the goods receipt.</p>
       <h3>The four records of this lesson</h3>
       <div class="cards">
-        <div class="card"><h4>Material master</h4><p>What we buy: description, units, planning and accounting data.</p></div>
-        <div class="card"><h4>Business partner</h4><p>Who we buy from: address, GSTIN, bank, payment terms.</p></div>
-        <div class="card"><h4>Info record</h4><p>The deal between one material and one supplier: price, delivery time.</p></div>
-        <div class="card"><h4>Source list</h4><p>Which suppliers are allowed for a material in a plant, and when.</p></div>
+        <div class="card"><h4>Material master</h4><ul class="pts"><li>What we buy: description, units, planning and accounting data.</li></ul></div>
+        <div class="card"><h4>Business partner</h4><ul class="pts"><li>Who we buy from: address, GSTIN, bank, payment terms.</li></ul></div>
+        <div class="card"><h4>Info record</h4><ul class="pts"><li>The deal between one material and one supplier: price, delivery time.</li></ul></div>
+        <div class="card"><h4>Source list</h4><ul class="pts"><li>Which suppliers are allowed for a material in a plant, and when.</li></ul></div>
       </div>
     </div>
   </div>
@@ -247,13 +260,13 @@ footer a{color:var(--blue)}
   <h2>The material master: one record, many views, stored at different levels</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>In plain words</b>The <button class="kw" data-k="matmaster">material master</button> is the single record that holds everything the company knows about one material: what it is called, how it is counted, who buys it, how it is planned, where it is stored and how much it is worth.</div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>The <button class="kw" data-k="matmaster">material master</button> is the single record that holds everything the company knows about one material: what it is called, how it is counted, who buys it, how it is planned, where it is stored and how much it is worth.</li></ul></div>
       <h3>Material number</h3>
-      <p>Every material has a unique <button class="kw" data-k="matnum">material number</button> of up to 40 characters in S/4HANA. It can be <b>internal</b>, given automatically by SAP from a number range (for example 100000123), or <b>external</b>, typed by you in an agreed pattern (for example TYRE-26-BLK). GBI exercises usually ask you to type a number that ends with your user number <kbd>###</kbd>.</p>
+      <ul class="pts"><li>Every material has a unique <button class="kw" data-k="matnum">material number</button> of up to 40 characters in S/4HANA.</li><li>It can be <b>internal</b>, given automatically by SAP from a number range (for example 100000123), or <b>external</b>, typed by you in an agreed pattern (for example TYRE-26-BLK).</li><li>GBI exercises usually ask you to type a number that ends with your user number <kbd>###</kbd>.</li></ul>
       <h3>Industry sector</h3>
-      <p>When you create a material you also pick an <button class="kw" data-k="industry">industry sector</button>, such as Mechanical engineering (M), Chemical industry (C), Pharmaceuticals (P) or Retail (1). It decides which screens and fields appear. It is chosen once and cannot be changed later.</p>
+      <ul class="pts"><li>When you create a material you also pick an <button class="kw" data-k="industry">industry sector</button>, such as Mechanical engineering (M), Chemical industry (C), Pharmaceuticals (P) or Retail (1).</li><li>It decides which screens and fields appear.</li><li>It is chosen once and cannot be changed later.</li></ul>
       <h3>Views: one record, many screens</h3>
-      <p>Because so many departments use the same record, it is split into <button class="kw" data-k="view">views</button> (tabs). Purchase fills the Purchasing view, stores fills the Storage view, accounts fills the Accounting view. Each department only sees and maintains its part, but it is still one material.</p>
+      <ul class="pts"><li>Because so many departments use the same record, it is split into <button class="kw" data-k="view">views</button> (tabs).</li><li>Purchase fills the Purchasing view, stores fills the Storage view, accounts fills the Accounting view.</li><li>Each department only sees and maintains its part, but it is still one material.</li></ul>
     </div>
     <div>
       <div class="bigill" data-ill="matmaster"></div>
@@ -262,7 +275,7 @@ footer a{color:var(--blue)}
   </div>
 
   <h3>Explore the views and the org level each one is stored at</h3>
-  <p>This is the key idea of the lesson. Click a view. The left side shows the <button class="kw" data-k="orglevel">organizational level</button> where its data is stored; the right side shows its main fields with Bharat Cycles example values for the 26-inch tyre.</p>
+  <ul class="pts"><li>This is the key idea of the lesson.</li><li>Click a view.</li><li>The left side shows the <button class="kw" data-k="orglevel">organizational level</button> where its data is stored; the right side shows its main fields with Bharat Cycles example values for the 26-inch tyre.</li></ul>
   <div class="tabs" id="vtabs" role="tablist"></div>
   <div class="grid2">
     <div>
@@ -278,7 +291,7 @@ footer a{color:var(--blue)}
   <h3>Material types decide what a material is allowed to do</h3>
   <div class="grid2">
     <div>
-      <p>The <button class="kw" data-k="mtype">material type</button> is chosen at creation and controls: which views are allowed, whether the number is internal or external, whether the material can be bought, made or sold, whether quantity and value are tracked in stock, and the usual price control. These are the standard SAP types you will meet.</p>
+      <ul class="pts"><li>The <button class="kw" data-k="mtype">material type</button> is chosen at creation and controls: which views are allowed, whether the number is internal or external, whether the material can be bought, made or sold, whether quantity and value are tracked in stock, and the usual price control.</li><li>These are the standard SAP types you will meet.</li></ul>
       <div class="bigill" data-ill="mtype"></div>
     </div>
     <div class="scroll"><table><thead><tr><th>Type</th><th>Name</th><th>Bought?</th><th>Made?</th><th>Sold?</th><th>Bharat Cycles example</th></tr></thead><tbody id="mtypes"></tbody></table></div>
@@ -289,8 +302,8 @@ footer a{color:var(--blue)}
   <h3>Material group and units of measure</h3>
   <div class="grid2">
     <div>
-      <p>The <button class="kw" data-k="matgroup">material group</button> puts similar materials together, for example TYRES, HELMETS, PAINT. Purchase uses it to find the right buyer and to report spend ("how much did we spend on tyres this year?").</p>
-      <p>The <button class="kw" data-k="baseuom">base unit of measure</button> is the unit stock is always counted in, such as EA (each), KG or M. Other units can be defined with a conversion: an <b>order unit</b> (suppliers sell tyres in boxes of 10), an issue unit, a sales unit. SAP converts automatically, so stores always sees pieces.</p>
+      <ul class="pts"><li>The <button class="kw" data-k="matgroup">material group</button> puts similar materials together, for example TYRES, HELMETS, PAINT.</li><li>Purchase uses it to find the right buyer and to report spend ("how much did we spend on tyres this year?").</li></ul>
+      <ul class="pts"><li>The <button class="kw" data-k="baseuom">base unit of measure</button> is the unit stock is always counted in, such as EA (each), KG or M. Other units can be defined with a conversion: an <b>order unit</b> (suppliers sell tyres in boxes of 10), an issue unit, a sales unit.</li><li>SAP converts automatically, so stores always sees pieces.</li></ul>
       <div class="bigill" data-ill="matgroup"></div>
     </div>
     <div class="panel">
@@ -324,11 +337,11 @@ footer a{color:var(--blue)}
   <h2>Valuation: how the material master decides what stock is worth</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>Why MM students need this</b>Every goods receipt changes stock <i>and</i> money. The Accounting view tells SAP which account to post to and at what price. Get it wrong and the balance sheet is wrong.</div>
-      <p><b><button class="kw" data-k="valarea">Valuation area</button>:</b> the level at which stock is valued. In most companies, and in GBI, it is the plant. The same tyre can have a price of ₹238 in Ludhiana and ₹244 in Chennai.</p>
-      <p><b><button class="kw" data-k="valclass">Valuation class</button>:</b> a key in the Accounting view that links the material to the right general ledger (G/L) account. SAP's standard classes are 3000 raw materials, 3100 trading goods, 7900 semi-finished products and 7920 finished products. When tyres are received, the value is posted to the raw material stock account because the tyre has class 3000.</p>
+      <div class="explain"><b>Why MM students need this</b><ul class="pts"><li>Every goods receipt changes stock <i>and</i> money.</li><li>The Accounting view tells SAP which account to post to and at what price.</li><li>Get it wrong and the balance sheet is wrong.</li></ul></div>
+      <ul class="pts"><li><b><button class="kw" data-k="valarea">Valuation area</button>:</b> the level at which stock is valued.</li><li>In most companies, and in GBI, it is the plant.</li><li>The same tyre can have a price of ₹238 in Ludhiana and ₹244 in Chennai.</li></ul>
+      <ul class="pts"><li><b><button class="kw" data-k="valclass">Valuation class</button>:</b> a key in the Accounting view that links the material to the right general ledger (G/L) account.</li><li>SAP's standard classes are 3000 raw materials, 3100 trading goods, 7900 semi-finished products and 7920 finished products.</li><li>When tyres are received, the value is posted to the raw material stock account because the tyre has class 3000.</li></ul>
       <div class="bigill" data-ill="valclass"></div>
-      <p><b><button class="kw" data-k="pricecontrol">Price control</button>:</b> decides how the stock price behaves.</p>
+      <ul class="pts"><li><b><button class="kw" data-k="pricecontrol">Price control</button>:</b> decides how the stock price behaves.</li></ul>
       <ul>
         <li><b>V, <button class="kw" data-k="map">moving average price</button>:</b> the price is recalculated after every receipt at a new price. Common for bought items (raw materials, trading goods).</li>
         <li><b>S, <button class="kw" data-k="stdprice">standard price</button>:</b> the price stays fixed for a period. Any difference between the actual price and the standard goes to a price difference account. Common for items made in-house (semi-finished and finished goods).</li>
@@ -358,15 +371,15 @@ footer a{color:var(--blue)}
   <h2>The supplier is a business partner with roles and three levels of data</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>In plain words</b>A <button class="kw" data-k="bp">business partner (BP)</button> is any person or organisation the company does business with. In S/4HANA one BP record is used for suppliers and customers alike; what it may do is decided by the <button class="kw" data-k="bprole">roles</button> you give it.</div>
-      <p>In older SAP (ECC) suppliers were called <i>vendors</i> and were created with XK01 or MK01. In S/4HANA you use transaction <kbd>BP</kbd>. Behind the scenes SAP still keeps the classic vendor tables up to date, which is why you will still hear the word "vendor".</p>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>A <button class="kw" data-k="bp">business partner (BP)</button> is any person or organisation the company does business with.</li><li>In S/4HANA one BP record is used for suppliers and customers alike; what it may do is decided by the <button class="kw" data-k="bprole">roles</button> you give it.</li></ul></div>
+      <ul class="pts"><li>In older SAP (ECC) suppliers were called <i>vendors</i> and were created with XK01 or MK01.</li><li>In S/4HANA you use transaction <kbd>BP</kbd>.</li><li>Behind the scenes SAP still keeps the classic vendor tables up to date, which is why you will still hear the word "vendor".</li></ul>
       <h3>Roles for a supplier</h3>
       <div class="scroll"><table><thead><tr><th>Role</th><th>Name</th><th>Adds</th></tr></thead><tbody>
         <tr><td><kbd>000000</kbd></td><td>Business partner (general)</td><td>Name, address, tax numbers, bank</td></tr>
         <tr><td><kbd>FLVN00</kbd></td><td>FI vendor</td><td>Company-code data for accounts</td></tr>
         <tr><td><kbd>FLVN01</kbd></td><td>Supplier</td><td>Purchasing-org data for buyers</td></tr>
       </tbody></table></div>
-      <p>The <button class="kw" data-k="bpgroup">BP grouping</button>, chosen at creation, decides the number range (internal or external) and which fields are required, for example "domestic supplier" or "import supplier".</p>
+      <ul class="pts"><li>The <button class="kw" data-k="bpgroup">BP grouping</button>, chosen at creation, decides the number range (internal or external) and which fields are required, for example "domestic supplier" or "import supplier".</li></ul>
       <div class="bigill" data-ill="bprole"></div>
     </div>
     <div>
@@ -379,8 +392,8 @@ footer a{color:var(--blue)}
   <h3>Reconciliation account: thousands of suppliers, one line in the balance sheet</h3>
   <div class="grid2">
     <div>
-      <p>Every supplier has its own small account (the sub-ledger) showing what we owe it. The <button class="kw" data-k="reconacc">reconciliation account</button> in the company-code data links that supplier to one general ledger account, "Accounts payable". When an invoice is posted for Punjab Tyre Works, SAP posts to the supplier's account <i>and</i> automatically to the payables G/L account, so the balance sheet is always up to date. Nobody posts to a reconciliation account directly.</p>
-      <p><b><button class="kw" data-k="payterms">Payment terms</button></b> such as "net 30 days" or "2% discount within 10 days, net 45" are also kept here and copied into every order and invoice.</p>
+      <ul class="pts"><li>Every supplier has its own small account (the sub-ledger) showing what we owe it.</li><li>The <button class="kw" data-k="reconacc">reconciliation account</button> in the company-code data links that supplier to one general ledger account, "Accounts payable".</li><li>When an invoice is posted for Punjab Tyre Works, SAP posts to the supplier's account <i>and</i> automatically to the payables G/L account, so the balance sheet is always up to date.</li><li>Nobody posts to a reconciliation account directly.</li></ul>
+      <ul class="pts"><li><b><button class="kw" data-k="payterms">Payment terms</button></b> such as "net 30 days" or "2% discount within 10 days, net 45" are also kept here and copied into every order and invoice.</li></ul>
     </div>
     <div class="bigill" data-ill="reconacc"></div>
   </div>
@@ -413,7 +426,7 @@ footer a{color:var(--blue)}
   <h2>The purchasing info record stores the deal between one material and one supplier</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>In plain words</b>The <button class="kw" data-k="inforec">purchasing info record</button> answers: "If we buy <i>this</i> material from <i>this</i> supplier, what price and terms apply?" Material master + business partner + purchasing org (and optionally the plant) = one info record.</div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>The <button class="kw" data-k="inforec">purchasing info record</button> answers: "If we buy <i>this</i> material from <i>this</i> supplier, what price and terms apply?" Material master + business partner + purchasing org (and optionally the plant) = one info record.</li></ul></div>
       <div class="bigill" data-ill="inforec"></div>
       <h3>Two levels of data</h3>
       <ul>
@@ -428,7 +441,7 @@ footer a{color:var(--blue)}
         <tr><td><b>Pipeline</b></td><td>Material comes through a pipe or line, paid by usage</td><td>Compressed air or gas line to the paint shop</td></tr>
       </tbody></table></div>
       <h3>How SAP uses it</h3>
-      <p>When a buyer creates a PO for tyres from Punjab Tyre Works, SAP finds the info record and proposes the price, the delivery date (today + planned delivery time) and the purchasing group. If the PO's <b>info update</b> flag is set, the latest PO price is written back into the info record. Transactions: <kbd>ME11</kbd> create, <kbd>ME12</kbd> change, <kbd>ME13</kbd> display.</p>
+      <ul class="pts"><li>When a buyer creates a PO for tyres from Punjab Tyre Works, SAP finds the info record and proposes the price, the delivery date (today + planned delivery time) and the purchasing group.</li><li>If the PO's <b>info update</b> flag is set, the latest PO price is written back into the info record.</li><li>Transactions: <kbd>ME11</kbd> create, <kbd>ME12</kbd> change, <kbd>ME13</kbd> display.</li></ul>
     </div>
     <div>
       <div class="panel">
@@ -460,8 +473,8 @@ footer a{color:var(--blue)}
   <h2>Source lists say who may supply; quota arrangements say how much each gets</h2>
   <div class="grid2">
     <div>
-      <div class="explain"><b>Source list in plain words</b>The <button class="kw" data-k="sourcelist">source list</button> is the approved-supplier list for one material in one plant, with a validity period. One source can be marked <b>fixed</b> (preferred) and another <b>blocked</b> (not allowed). Transaction <kbd>ME01</kbd>.</div>
-      <p>If the material's Purchasing view has "source list" ticked (or the plant requires it), SAP refuses orders to suppliers that are not on the list. MRP uses a fixed source to fill in the supplier on requisitions automatically.</p>
+      <div class="explain"><b>Source list in plain words</b><ul class="pts"><li>The <button class="kw" data-k="sourcelist">source list</button> is the approved-supplier list for one material in one plant, with a validity period.</li><li>One source can be marked <b>fixed</b> (preferred) and another <b>blocked</b> (not allowed).</li><li>Transaction <kbd>ME01</kbd>.</li></ul></div>
+      <ul class="pts"><li>If the material's Purchasing view has "source list" ticked (or the plant requires it), SAP refuses orders to suppliers that are not on the list.</li><li>MRP uses a fixed source to fill in the supplier on requisitions automatically.</li></ul>
       <div class="ctl"><div><label for="sM">Month the requisition is created (2026)</label><select id="sM"></select></div></div>
       <div class="scroll"><table class="src"><thead><tr><th>Supplier</th><th>Valid</th><th>Fixed</th><th>Blocked</th><th>Result</th></tr></thead><tbody id="sRows"></tbody></table></div>
       <div class="out" id="sMsg" style="margin-top:12px"></div>
@@ -485,7 +498,7 @@ footer a{color:var(--blue)}
   <h2>Putting it together: good master data makes the PO almost type itself</h2>
   <div class="grid2">
     <div>
-      <p>Look at the purchase order at the top of this page again. The buyer types only the material, the supplier and the quantity. Everything else comes from master data:</p>
+      <ul class="pts"><li>Look at the purchase order at the top of this page again.</li><li>The buyer types only the material, the supplier and the quantity.</li><li>Everything else comes from master data:</li></ul>
       <div class="scroll"><table><thead><tr><th>PO field</th><th>Comes from</th></tr></thead><tbody>
         <tr><td>Description, unit, material group</td><td>Material master (Basic data)</td></tr>
         <tr><td>Purchasing group, order unit</td><td>Material master (Purchasing view)</td></tr>
@@ -517,7 +530,7 @@ footer a{color:var(--blue)}
 <!-- 8 -->
 <section class="band alt" id="sap"><div class="wrap">
   <h2>SAP walkthrough: create the master data you will use in Lesson 3</h2>
-  <p>Step through what you will do in GBI. The red field is the one to fill on each screen. Exact numbers and values come from your exercise sheet; the ones here are typical examples, with <kbd>###</kbd> standing for your user number.</p>
+  <ul class="pts"><li>Step through what you will do in GBI.</li><li>The red field is the one to fill on each screen.</li><li>Exact numbers and values come from your exercise sheet; the ones here are typical examples, with <kbd>###</kbd> standing for your user number.</li></ul>
   <div class="dots" id="stDots"></div>
   <div class="grid2">
     <div>
@@ -531,7 +544,7 @@ footer a{color:var(--blue)}
 <!-- 9 -->
 <section class="band" id="words"><div class="wrap">
   <h2>Every key word of this lesson, explained</h2>
-  <p>Each card gives the meaning in simple words, an Indian example, where you see it in GBI or SAP, and why it matters.</p>
+  <ul class="pts"><li>Each card gives the meaning in simple words, an Indian example, where you see it in GBI or SAP, and why it matters.</li></ul>
   <div class="gsearch">
     <label for="gq" class="note">Search</label><input id="gq" type="search" placeholder="e.g. valuation, GSTIN, quota">
     <div class="seg" id="gcats" style="margin:0"></div>
@@ -750,7 +763,7 @@ const openKw=(k,btn)=>{const g=GI[k];if(!g)return;lastKw=btn||null;$('#popT').te
   $('#popB').innerHTML=`<dt>In simple words</dt><dd>${esc(g[3])}</dd><dt>Example document and its fields</dt><dd>${docH(k)}</dd><dt>Indian example</dt><dd>${esc(g[4])}</dd><dt>In GBI / SAP</dt><dd>${esc(g[5])}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd>`;
   pop.hidden=false;$('#popX').focus()};
 const closeKw=()=>{pop.hidden=true;if(lastKw)lastKw.focus()};
-document.addEventListener('click',e=>{const b=e.target.closest('.kw');if(b)openKw(b.dataset.k,b)});
+document.addEventListener('click',e=>{const b=e.target.closest('.kw,.kmini');if(b)openKw(b.dataset.k,b)});
 $('#popX').onclick=closeKw;$('#popAll').onclick=()=>{pop.hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closeKw()});
 const cats=['All',...new Set(G.map(g=>g[2]))];let gcat='All';
@@ -899,6 +912,15 @@ const drawQ=()=>{$('#qs').innerHTML=Q.map(([q,o,a,ex],i)=>`<div class="q"><p>${i
 $('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(ans[i]!==undefined)return;ans[i]=+b.dataset.o;drawQ()});
 $('#qReset').onclick=()=>{ans={};drawQ()};drawQ();
 
+
+/* ---------- animated picture cards beside key words ---------- */
+{const seen=new Set($$('[data-ill]').map(d=>d.dataset.ill));
+ $$('section:not(#words):not(#quiz) .kw').forEach(b=>{const k=b.dataset.k;if(seen.has(k)||!GI[k]||!IL[k]||b.closest('.tabs,.sapwin,#p2pTxt,.detail,.err,.lvls'))return;seen.add(k);
+  const g=GI[k],h=`<button type="button" class="kmini" data-k="${k}">${ill(k)}<b>${esc(g[1])}</b><span>${esc(g[3].split('. ')[0].replace(/\.$/,''))}.</span><em>Tap to see the example document</em></button>`;
+  const card=b.closest('.card');let st;
+  if(card){st=card.querySelector('.kstrip');if(!st){st=document.createElement('div');st.className='kstrip';card.append(st)}}
+  else{const blk=b.closest('.scroll')||b.closest('.explain')||b.closest('ul,ol')||b.closest('p,.out')||b.parentElement;st=blk.nextElementSibling;if(!st||!st.classList.contains('kstrip')){st=document.createElement('div');st.className='kstrip';blk.after(st)}}
+  st.insertAdjacentHTML('beforeend',h)})}
 /* ---------- nav ---------- */
 const links=$$('nav a');
 const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
