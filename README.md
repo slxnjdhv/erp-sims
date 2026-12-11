@@ -4,6 +4,8 @@ Interactive teaching pages for an SAP MM (Materials Management) course.
 
 - `L1-MM-Intro.html` — Lesson 1: syllabus and grading (CIA + end-semester exam, 10-point scale), ERP basics, the Global Bike Inc. (GBI) story, and the MM organizational structure (client, company code, plant, storage location, purchasing organization, purchasing group), with Indian examples (fictional "Bharat Cycles") and a clickable glossary.
 
+- `L2-MM-Master-Data.html` — Lesson 2: master data. Material master (views, org levels, material types, units, valuation and price control), business partner (roles, data levels, reconciliation account, GSTIN/PAN/MSME/TDS), purchasing info record (categories, conditions, tolerances), source list and quota arrangement, a spot-the-error exercise and a step-by-step SAP walkthrough.
+
 Open the HTML file in any browser; it needs no build step.
 
 Grading weights and the course plan are examples; the official syllabus takes precedence. GBI is a teaching company by SAP University Alliances. Bharat Cycles is fictional.

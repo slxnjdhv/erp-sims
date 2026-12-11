@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L2 MM Master Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lesson handout students click through, clear and friendly
+   IDEA a cycle-maker's workshop manual: record cards, parts lists, a glossary at the back
+   PICTURE a purchase order filling itself from the material, supplier and info record cards
+   COLOUR white ground, cobalt blue dominant, signal red accent, amber for prices, ink black
+   TYPE Barlow Condensed (jersey lettering) + Barlow
+   LAYOUT blue hero band; full-width bands, two columns above 900px, stacked below 600px; keyword card pops up at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121417,#eef0f2);--muted:light-dark(#545b67,#a7aeba);--blue:light-dark(#1747d1,#7b9dff);--hero:light-dark(#1747d1,#13245c);--red:light-dark(#d9362b,#ff6b5e);--amber:light-dark(#b97800,#f2b632);--tint:light-dark(#eef2fc,#161b27);--line:light-dark(#d5dae3,#2b313d);--ok:light-dark(#127a46,#4fd18e);--sun:light-dark(#fff4d6,#2a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(30px,4vw,42px)}
+h3{font-size:24px;margin-top:1.4em}
+h4{font-size:20px}
+p{margin:0 0 1em;max-width:72ch}
+ul,ol{padding-left:1.3em}
+li{margin-bottom:.3em}
+a{color:var(--blue)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--tint)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;font-size:15px}
+nav a:hover,nav a.on{background:var(--blue);color:#fff}
+.hero{background:var(--hero);color:#fff}
+.hero p{color:#e3e9ff;font-size:18px}
+.hero a{color:#fff}
+.lede{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+button,select,input{font:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-weight:600;cursor:pointer}
+.btn.on,.btn:hover{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kw{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;font-weight:600;text-decoration:underline dotted var(--blue) 2px;text-underline-offset:3px}
+.kw:hover{color:var(--blue)}
+.hero .kw{text-decoration-color:#fff}
+.hero .kw:hover{color:#fff}
+.explain{background:var(--sun);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.explain>b:first-child{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.out{border-left:4px solid var(--red);padding:10px 16px;background:var(--bg);border-radius:0 10px 10px 0}
+.out p{margin:.3em 0}
+kbd{font:600 14px ui-monospace,Menlo,monospace;background:var(--tint);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ill{display:block;width:100%;height:auto;background:var(--tint);border-radius:10px;margin:10px 0 6px}
+.alt .ill{background:var(--bg)}
+.bigill{max-width:560px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h4{color:var(--blue)}
+/* hero assembly */
+.asm{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px}
+.srcs{display:grid;gap:10px}
+.scard,.pocard{background:#fff;color:#121417;border-radius:12px;padding:10px 12px;border-top:6px solid var(--c)}
+.scard h4,.pocard h4{font-size:18px;margin-bottom:6px;color:#121417}
+.f{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;font-size:14px;background:#f1f3f7}
+.pocard{--c:#121417}
+.pocard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}
+.pocard dt{color:#545b67}
+.pocard dd{margin:0}
+.arr{font-size:34px;text-align:center;color:#fff}
+/* explorers */
+.lvls{display:grid;gap:8px}
+.lvl{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lvl b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.lvl.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.lvl:nth-child(2){margin-left:18px}.lvl:nth-child(3){margin-left:36px}.lvl:nth-child(4){margin-left:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{min-height:44px;border-radius:10px 10px 0 0;border:1.5px solid var(--line);border-bottom:3px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;cursor:pointer;font-weight:600}
+.tabs button.on{border-color:var(--blue);border-bottom-color:var(--red);color:var(--blue)}
+.fields td:first-child{font-weight:600;width:38%}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--blue);color:#fff}
+.chip.r{background:var(--red)}
+.chip.a{background:var(--amber);color:#fff}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11em,100%),1fr));gap:12px;margin-bottom:14px}
+.ctl label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.ctl input,.ctl select,.sel{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--blue);font-weight:700}
+.hbar{display:grid;grid-template-columns:9em minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hbar .t{height:22px;border-radius:5px;background:var(--line);overflow:hidden}
+.hbar .t span{display:block;height:100%;transition:width .5s}
+.pieces{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.pieces i{width:16px;height:16px;border-radius:4px;background:var(--blue);animation:pop .4s both}
+.pieces i.bx{background:var(--amber)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));gap:10px}
+.sort div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.sort .res{font-size:14px;margin:6px 0 0;min-height:1.4em}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+.gst{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}
+.gst span{display:grid;place-items:center;width:30px;height:40px;border-radius:6px;font:700 18px ui-monospace,Menlo,monospace;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bpl{display:grid;gap:8px}
+.bpl button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;cursor:pointer}
+.bpl button:nth-child(2){margin-left:18px}.bpl button:nth-child(3){margin-left:36px}
+.bpl button.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.bpl b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block}
+.src tr.pick td{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.src tr.no td{opacity:.45}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tokens span{min-width:60px;padding:6px 8px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;text-align:center;animation:pop .35s both}
+.err{display:grid;gap:6px}
+.err button{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;text-align:left;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;cursor:pointer}
+.err button.flag{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--bg))}
+.err button.right{border-color:var(--ok)}
+.err button.wrong{border-color:var(--red)}
+.err small{grid-column:1/-1;font-size:14px}
+/* SAP mock */
+.sapwin{border:1px solid #9aa3b2;border-radius:10px;overflow:hidden;background:#f5f6f8;color:#121417;font-size:15px}
+.sapbar{background:#354a5f;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.sapbody{padding:14px;display:grid;gap:8px}
+.sf{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px;align-items:center}
+.sf span{color:#3b4350}
+.sf em{font-style:normal;background:#fff;border:1px solid #b8c0cc;border-radius:4px;padding:4px 8px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:30px}
+.sf.hl em{border:2px solid #d9362b;background:#fff7e0;animation:hl 1.6s ease-in-out infinite}
+@keyframes hl{50%{box-shadow:0 0 0 5px rgba(217,54,43,.18)}}
+.sapmsg{background:#e6f4ea;color:#127a46;padding:8px 12px;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dots button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.dots button.on{background:var(--red);border-color:var(--red);color:#fff}
+/* glossary, popup, quiz */
+#pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(460px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:18px 20px;box-shadow:0 12px 36px rgba(0,0,0,.22)}
+#pop[hidden]{display:none}
+#pop h3{font-size:28px;color:var(--blue);margin:0 44px 0 0}
+#pop .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.gl dt{font-weight:600;color:var(--muted);font-size:14px;margin-top:10px}
+.gl dd{margin:2px 0 0}
+.gsearch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.gsearch input{min-height:44px;font-size:16px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(19em,100%),1fr));gap:14px}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.gcard h4{color:var(--blue);font-size:22px;margin-bottom:2px}
+.gcard p{margin:.4em 0;font-size:15.5px}
+.lbl{font-weight:600}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.q>p{font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14em,100%),1fr));gap:8px}
+.opts button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:15px}
+.score{position:sticky;top:70px;z-index:2;display:inline-flex;background:var(--blue);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600;margin-bottom:14px}
+footer{background:var(--hero);color:#e3e9ff;font-size:15px}
+footer a{color:#fff}
+@media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.asm{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}.hbar{grid-template-columns:6.5em minmax(0,1fr) 6.5em}.sf{grid-template-columns:minmax(0,1fr)}.err button{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}.lvl:nth-child(n),.bpl button:nth-child(n){margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap lede">
+    <div>
+      <span class="tag" style="color:#cfd9ff">Materials Management · Lesson 2 · <a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">back to Lesson 1</a></span>
+      <h1>MM Lesson 2: Master data, the records every purchase is built from</h1>
+      <p>Lesson 1 built the company's skeleton. Today we fill it with long-lasting records: the <button class="kw" data-k="matmaster">material master</button>, the supplier as a <button class="kw" data-k="bp">business partner</button>, the <button class="kw" data-k="inforec">purchasing info record</button>, and the <button class="kw" data-k="sourcelist">source list</button>. Watch how a purchase order fills itself from them: that is why they matter.</p>
+      <p style="font-size:16px">Dotted words open an explanation with a moving drawing. Examples use Bharat Cycles (India) and GBI (in SAP).</p>
+    </div>
+    <div class="asm" aria-label="A purchase order filling itself from three master records">
+      <div class="srcs">
+        <div class="scard" style="--c:#1747d1"><h4>Material master</h4><span class="f" data-f="0">Tyre 26 inch</span><span class="f" data-f="1">Unit: EA</span><span class="f" data-f="2">Group: TYRES</span></div>
+        <div class="scard" style="--c:#d9362b"><h4>Business partner (supplier)</h4><span class="f" data-f="3">Punjab Tyre Works</span><span class="f" data-f="4">Pay in 30 days</span><span class="f" data-f="5">Currency INR</span></div>
+        <div class="scard" style="--c:#e3a21a"><h4>Purchasing info record</h4><span class="f" data-f="6">₹240 per EA</span><span class="f" data-f="7">Delivery in 7 days</span></div>
+      </div>
+      <div class="arr" aria-hidden="true">➜</div>
+      <div class="pocard"><h4>Purchase order 4500000123</h4>
+        <dl><dt>Supplier</dt><dd><span class="f" data-p="3">Punjab Tyre Works</span></dd><dt>Material</dt><dd><span class="f" data-p="0">Tyre 26 inch</span></dd><dt>Material group</dt><dd><span class="f" data-p="2">TYRES</span></dd><dt>Quantity</dt><dd>500 <span class="f" data-p="1">EA</span></dd><dt>Net price</dt><dd><span class="f" data-p="6">₹240</span></dd><dt>Delivery date</dt><dd><span class="f" data-p="7">today + 7 days</span></dd><dt>Payment terms</dt><dd><span class="f" data-p="4">Net 30 days</span></dd><dt>Currency</dt><dd><span class="f" data-p="5">INR</span></dd><dt>Typed by buyer</dt><dd>only the quantity</dd></dl>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Lesson sections"><div class="wrap">
+  <a href="#what">1 · What is master data</a><a href="#material">2 · Material master</a><a href="#valuation">3 · Valuation</a><a href="#bp">4 · Business partner</a><a href="#info">5 · Info record</a><a href="#source">6 · Source list &amp; quota</a><a href="#together">7 · Putting it together</a><a href="#sap">8 · SAP walkthrough</a><a href="#words">9 · Key words</a><a href="#quiz">10 · Quiz</a>
+</div></nav>
+
+<!-- 1 -->
+<section class="band" id="what"><div class="wrap">
+  <h2>Master data is entered once and used in every transaction</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><button class="kw" data-k="master">Master data</button> is the long-lasting information about the things a company buys and sells and the partners it deals with. It is created once, checked carefully, and then copied automatically into thousands of documents.</div>
+      <p><b>An everyday Indian comparison:</b> your college creates your student record once, at admission: name, roll number, course, address, Aadhaar-linked details. After that, every exam form, fee receipt, library card and marksheet picks up those details automatically. Nobody types your name again. If the record has a spelling mistake, the mistake appears on every document. Master data in SAP works exactly the same way.</p>
+      <h3>Recap: the three kinds of data</h3>
+      <div class="scroll"><table><thead><tr><th>Kind</th><th>Changes</th><th>Example at Bharat Cycles</th></tr></thead><tbody>
+        <tr><td><button class="kw" data-k="orgdata">Organizational data</button></td><td>Almost never</td><td>Company code IN00, plant LD00, storage location RM00 (Lesson 1)</td></tr>
+        <tr><td><b>Master data</b></td><td>Sometimes</td><td>Material "Tyre 26 inch", supplier Punjab Tyre Works, price ₹240</td></tr>
+        <tr><td>Transaction data</td><td>Every day</td><td>PO 4500000123 for 500 tyres on 11 December</td></tr>
+      </tbody></table></div>
+      <h3>Five properties of good master data</h3>
+      <ol>
+        <li><b>Created once:</b> one record per real-world thing. Two records for the same tyre is a duplicate, and duplicates split your stock and your spend reports.</li>
+        <li><b>Shared:</b> purchase, stores, planning and accounts all read the same record, each from its own <button class="kw" data-k="view">view</button>.</li>
+        <li><b>Long-lasting:</b> it lives for years, so it is changed with care, and changes are logged.</li>
+        <li><b>Stored at the right org level:</b> some data is the same everywhere (a description), some differs by plant (the buyer, the reorder point).</li>
+        <li><b>Owned:</b> a named person or team is responsible for keeping it correct, usually a master data team.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="bigill" data-ill="master"></div>
+      <p class="note">One material record feeds the requisition, the order and the goods receipt.</p>
+      <h3>The four records of this lesson</h3>
+      <div class="cards">
+        <div class="card"><h4>Material master</h4><p>What we buy: description, units, planning and accounting data.</p></div>
+        <div class="card"><h4>Business partner</h4><p>Who we buy from: address, GSTIN, bank, payment terms.</p></div>
+        <div class="card"><h4>Info record</h4><p>The deal between one material and one supplier: price, delivery time.</p></div>
+        <div class="card"><h4>Source list</h4><p>Which suppliers are allowed for a material in a plant, and when.</p></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="material"><div class="wrap">
+  <h2>The material master: one record, many views, stored at different levels</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b>The <button class="kw" data-k="matmaster">material master</button> is the single record that holds everything the company knows about one material: what it is called, how it is counted, who buys it, how it is planned, where it is stored and how much it is worth.</div>
+      <h3>Material number</h3>
+      <p>Every material has a unique <button class="kw" data-k="matnum">material number</button> of up to 40 characters in S/4HANA. It can be <b>internal</b>, given automatically by SAP from a number range (for example 100000123), or <b>external</b>, typed by you in an agreed pattern (for example TYRE-26-BLK). GBI exercises usually ask you to type a number that ends with your user number <kbd>###</kbd>.</p>
+      <h3>Industry sector</h3>
+      <p>When you create a material you also pick an <button class="kw" data-k="industry">industry sector</button>, such as Mechanical engineering (M), Chemical industry (C), Pharmaceuticals (P) or Retail (1). It decides which screens and fields appear. It is chosen once and cannot be changed later.</p>
+      <h3>Views: one record, many screens</h3>
+      <p>Because so many departments use the same record, it is split into <button class="kw" data-k="view">views</button> (tabs). Purchase fills the Purchasing view, stores fills the Storage view, accounts fills the Accounting view. Each department only sees and maintains its part, but it is still one material.</p>
+    </div>
+    <div>
+      <div class="bigill" data-ill="matmaster"></div>
+      <div class="bigill" data-ill="matnum"></div>
+    </div>
+  </div>
+
+  <h3>Explore the views and the org level each one is stored at</h3>
+  <p>This is the key idea of the lesson. Click a view. The left side shows the <button class="kw" data-k="orglevel">organizational level</button> where its data is stored; the right side shows its main fields with Bharat Cycles example values for the 26-inch tyre.</p>
+  <div class="tabs" id="vtabs" role="tablist"></div>
+  <div class="grid2">
+    <div>
+      <div class="lvls" id="lvls"></div>
+      <div class="out" id="vwhy" style="margin-top:14px"></div>
+    </div>
+    <div class="panel">
+      <div class="scroll"><table class="fields"><thead><tr><th>Field</th><th>Bharat Cycles example</th><th>What it does</th></tr></thead><tbody id="vfields"></tbody></table></div>
+      <p class="note" id="vgbi" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+
+  <h3>Material types decide what a material is allowed to do</h3>
+  <div class="grid2">
+    <div>
+      <p>The <button class="kw" data-k="mtype">material type</button> is chosen at creation and controls: which views are allowed, whether the number is internal or external, whether the material can be bought, made or sold, whether quantity and value are tracked in stock, and the usual price control. These are the standard SAP types you will meet.</p>
+      <div class="bigill" data-ill="mtype"></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Type</th><th>Name</th><th>Bought?</th><th>Made?</th><th>Sold?</th><th>Bharat Cycles example</th></tr></thead><tbody id="mtypes"></tbody></table></div>
+  </div>
+  <h4 style="margin-top:22px">Try it: give each item its material type</h4>
+  <div class="sort" id="sorter"></div>
+
+  <h3>Material group and units of measure</h3>
+  <div class="grid2">
+    <div>
+      <p>The <button class="kw" data-k="matgroup">material group</button> puts similar materials together, for example TYRES, HELMETS, PAINT. Purchase uses it to find the right buyer and to report spend ("how much did we spend on tyres this year?").</p>
+      <p>The <button class="kw" data-k="baseuom">base unit of measure</button> is the unit stock is always counted in, such as EA (each), KG or M. Other units can be defined with a conversion: an <b>order unit</b> (suppliers sell tyres in boxes of 10), an issue unit, a sales unit. SAP converts automatically, so stores always sees pieces.</p>
+      <div class="bigill" data-ill="matgroup"></div>
+    </div>
+    <div class="panel">
+      <h4>Unit converter</h4>
+      <div class="ctl">
+        <div><label for="uBox">Boxes ordered (order unit BOX)</label><input id="uBox" type="number" min="0" max="20" value="3"></div>
+        <div><label for="uSize">EA per box (conversion)</label><input id="uSize" type="number" min="1" max="24" value="10"></div>
+      </div>
+      <p>Stock posted in base unit: <b id="uOut" style="font-size:22px"></b></p>
+      <div class="pieces" id="uPieces" aria-hidden="true"></div>
+      <p class="note">The conversion 1 BOX = 10 EA is stored in the material master's Units of measure screen.</p>
+    </div>
+  </div>
+
+  <h3>Creating and maintaining material masters</h3>
+  <div class="grid2">
+    <div class="scroll"><table><thead><tr><th>T-code</th><th>What it does</th></tr></thead><tbody>
+      <tr><td><kbd>MM01</kbd></td><td>Create a material (or add new views or plants to an existing one)</td></tr>
+      <tr><td><kbd>MM02</kbd></td><td>Change a material</td></tr>
+      <tr><td><kbd>MM03</kbd></td><td>Display a material</td></tr>
+      <tr><td><kbd>MM06</kbd></td><td>Flag a material for deletion (it is archived later, never simply erased)</td></tr>
+      <tr><td><kbd>MM60</kbd></td><td>List materials, for example all materials created by you</td></tr>
+      <tr><td><kbd>MM04</kbd></td><td>Display the change history of a material</td></tr>
+    </tbody></table></div>
+    <div><div class="bigill" data-ill="tcodes"></div><p class="note">The pattern 01 create, 02 change, 03 display repeats across SAP: ME21N/ME22N/ME23N for purchase orders, ME11/ME12/ME13 for info records.</p></div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="valuation"><div class="wrap">
+  <h2>Valuation: how the material master decides what stock is worth</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>Why MM students need this</b>Every goods receipt changes stock <i>and</i> money. The Accounting view tells SAP which account to post to and at what price. Get it wrong and the balance sheet is wrong.</div>
+      <p><b><button class="kw" data-k="valarea">Valuation area</button>:</b> the level at which stock is valued. In most companies, and in GBI, it is the plant. The same tyre can have a price of ₹238 in Ludhiana and ₹244 in Chennai.</p>
+      <p><b><button class="kw" data-k="valclass">Valuation class</button>:</b> a key in the Accounting view that links the material to the right general ledger (G/L) account. SAP's standard classes are 3000 raw materials, 3100 trading goods, 7900 semi-finished products and 7920 finished products. When tyres are received, the value is posted to the raw material stock account because the tyre has class 3000.</p>
+      <div class="bigill" data-ill="valclass"></div>
+      <p><b><button class="kw" data-k="pricecontrol">Price control</button>:</b> decides how the stock price behaves.</p>
+      <ul>
+        <li><b>V, <button class="kw" data-k="map">moving average price</button>:</b> the price is recalculated after every receipt at a new price. Common for bought items (raw materials, trading goods).</li>
+        <li><b>S, <button class="kw" data-k="stdprice">standard price</button>:</b> the price stays fixed for a period. Any difference between the actual price and the standard goes to a price difference account. Common for items made in-house (semi-finished and finished goods).</li>
+      </ul>
+      <p class="note">In GBI, trading goods and raw materials usually use V; finished and semi-finished goods usually use S. Your exercise sheet gives the exact values.</p>
+    </div>
+    <div class="panel">
+      <h4>Price calculator: see V and S side by side</h4>
+      <div class="ctl">
+        <div><label for="mQ">Stock now (EA)</label><input id="mQ" type="number" min="0" value="40"></div>
+        <div><label for="mP">Current price (₹)</label><input id="mP" type="number" min="0" step="0.01" value="230"></div>
+        <div><label for="rQ">Goods received (EA)</label><input id="rQ" type="number" min="0" value="500"></div>
+        <div><label for="rP">PO price (₹)</label><input id="rP" type="number" min="0" step="0.01" value="240"></div>
+      </div>
+      <p style="margin-bottom:4px">New moving average price (V)</p>
+      <div class="big" id="mOut">₹0</div>
+      <p class="note" id="mSum"></p>
+      <div id="mBars"></div>
+      <div class="out" id="sOut" style="margin-top:14px"></div>
+      <div class="bigill" data-ill="map"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="bp"><div class="wrap">
+  <h2>The supplier is a business partner with roles and three levels of data</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b>A <button class="kw" data-k="bp">business partner (BP)</button> is any person or organisation the company does business with. In S/4HANA one BP record is used for suppliers and customers alike; what it may do is decided by the <button class="kw" data-k="bprole">roles</button> you give it.</div>
+      <p>In older SAP (ECC) suppliers were called <i>vendors</i> and were created with XK01 or MK01. In S/4HANA you use transaction <kbd>BP</kbd>. Behind the scenes SAP still keeps the classic vendor tables up to date, which is why you will still hear the word "vendor".</p>
+      <h3>Roles for a supplier</h3>
+      <div class="scroll"><table><thead><tr><th>Role</th><th>Name</th><th>Adds</th></tr></thead><tbody>
+        <tr><td><kbd>000000</kbd></td><td>Business partner (general)</td><td>Name, address, tax numbers, bank</td></tr>
+        <tr><td><kbd>FLVN00</kbd></td><td>FI vendor</td><td>Company-code data for accounts</td></tr>
+        <tr><td><kbd>FLVN01</kbd></td><td>Supplier</td><td>Purchasing-org data for buyers</td></tr>
+      </tbody></table></div>
+      <p>The <button class="kw" data-k="bpgroup">BP grouping</button>, chosen at creation, decides the number range (internal or external) and which fields are required, for example "domestic supplier" or "import supplier".</p>
+      <div class="bigill" data-ill="bprole"></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Click a level to see what it holds</h3>
+      <div class="bpl" id="bpl"></div>
+      <div class="panel" style="margin-top:12px"><div class="scroll"><table class="fields"><thead><tr><th>Field</th><th>Punjab Tyre Works example</th><th>Why</th></tr></thead><tbody id="bpf"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <h3>Reconciliation account: thousands of suppliers, one line in the balance sheet</h3>
+  <div class="grid2">
+    <div>
+      <p>Every supplier has its own small account (the sub-ledger) showing what we owe it. The <button class="kw" data-k="reconacc">reconciliation account</button> in the company-code data links that supplier to one general ledger account, "Accounts payable". When an invoice is posted for Punjab Tyre Works, SAP posts to the supplier's account <i>and</i> automatically to the payables G/L account, so the balance sheet is always up to date. Nobody posts to a reconciliation account directly.</p>
+      <p><b><button class="kw" data-k="payterms">Payment terms</button></b> such as "net 30 days" or "2% discount within 10 days, net 45" are also kept here and copied into every order and invoice.</p>
+    </div>
+    <div class="bigill" data-ill="reconacc"></div>
+  </div>
+
+  <h3>Indian supplier data you will see in real companies</h3>
+  <div class="grid2">
+    <div class="panel">
+      <h4>GSTIN decoder</h4>
+      <p style="font-size:15px">Type a 15-character <button class="kw" data-k="gstin">GSTIN</button>. The tool splits it into its parts. (It checks only the pattern, not the final check digit.)</p>
+      <div class="ctl"><div><label for="gIn">GSTIN</label><input id="gIn" value="03ABCCP1234K1Z5" maxlength="15" autocomplete="off" spellcheck="false" style="text-transform:uppercase;font-family:ui-monospace,Menlo,monospace"></div></div>
+      <div class="gst" id="gBoxes" aria-hidden="true"></div>
+      <div class="legend" id="gLeg"></div>
+      <div class="out" id="gOut" style="margin-top:12px"></div>
+    </div>
+    <div>
+      <ul>
+        <li><b><button class="kw" data-k="pan">PAN</button></b> (10 characters) identifies the supplier for income tax. Its 4th letter tells the type of holder: C company, P person, F firm, H HUF, T trust.</li>
+        <li><b>GSTIN</b> is per state: a supplier with factories in two states has two GSTINs with the same PAN inside.</li>
+        <li><b><button class="kw" data-k="msme">MSME status</button></b> (Udyam registration): payments to micro and small suppliers must be made within the agreed period, at most 45 days, so companies flag MSME suppliers in the BP record.</li>
+        <li><b><button class="kw" data-k="tds">Withholding tax (TDS)</button></b> data in the company-code level tells SAP when to deduct tax at source while paying.</li>
+        <li><b>Bank details:</b> account number and IFSC, needed for NEFT/RTGS payments. Changes to bank details are a classic fraud risk, so they are usually approved by a second person.</li>
+      </ul>
+      <div class="bigill" data-ill="gstin"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="info"><div class="wrap">
+  <h2>The purchasing info record stores the deal between one material and one supplier</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b>The <button class="kw" data-k="inforec">purchasing info record</button> answers: "If we buy <i>this</i> material from <i>this</i> supplier, what price and terms apply?" Material master + business partner + purchasing org (and optionally the plant) = one info record.</div>
+      <div class="bigill" data-ill="inforec"></div>
+      <h3>Two levels of data</h3>
+      <ul>
+        <li><b>General data</b> (material + supplier): the supplier's own material number (Punjab Tyre Works calls it PTW-2615), reminder days, country of origin.</li>
+        <li><b>Purchasing org data</b> (+ plant): <button class="kw" data-k="conditions">conditions</button> (price, discounts, freight), <button class="kw" data-k="pdt">planned delivery time</button>, purchasing group, standard and minimum order quantity, <button class="kw" data-k="tolerance">under/over delivery tolerance</button>.</li>
+      </ul>
+      <h3><button class="kw" data-k="infocat">Info record categories</button></h3>
+      <div class="scroll"><table><thead><tr><th>Category</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+        <tr><td><b>Standard</b></td><td>Normal buying: supplier delivers, we pay</td><td>Tyres from Punjab Tyre Works</td></tr>
+        <tr><td><b>Subcontracting</b></td><td>We send parts, the supplier does work on them</td><td>Frames sent to a Ludhiana painter for powder coating</td></tr>
+        <tr><td><b>Consignment</b></td><td>Supplier's stock kept at our plant; we pay only when we use it</td><td>Bells and locks stocked by the supplier in our godown</td></tr>
+        <tr><td><b>Pipeline</b></td><td>Material comes through a pipe or line, paid by usage</td><td>Compressed air or gas line to the paint shop</td></tr>
+      </tbody></table></div>
+      <h3>How SAP uses it</h3>
+      <p>When a buyer creates a PO for tyres from Punjab Tyre Works, SAP finds the info record and proposes the price, the delivery date (today + planned delivery time) and the purchasing group. If the PO's <b>info update</b> flag is set, the latest PO price is written back into the info record. Transactions: <kbd>ME11</kbd> create, <kbd>ME12</kbd> change, <kbd>ME13</kbd> display.</p>
+    </div>
+    <div>
+      <div class="panel">
+        <h4>Conditions calculator: from gross price to PO value</h4>
+        <div class="ctl">
+          <div><label for="cG">Gross price per EA (₹)</label><input id="cG" type="number" min="0" value="250"></div>
+          <div><label for="cD">Discount (%)</label><input id="cD" type="number" min="0" max="100" step="0.5" value="4"></div>
+          <div><label for="cF">Freight per EA (₹)</label><input id="cF" type="number" min="0" value="5"></div>
+          <div><label for="cQ">Order quantity (EA)</label><input id="cQ" type="number" min="1" value="500"></div>
+          <div><label for="cT">GST rate (example, %)</label><input id="cT" type="number" min="0" max="40" value="18"></div>
+        </div>
+        <div id="cBars"></div>
+        <div class="out" id="cOut" style="margin-top:12px"></div>
+        <p class="note" style="margin-top:8px">GST is not stored in the info record: it comes from the tax code on the PO and invoice. Use the rate printed on the real tax invoice.</p>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h4>Delivery tolerance check</h4>
+        <p style="font-size:15px">Info record: under-delivery 5%, over-delivery 10%. Ordered 500 EA. Move the slider to the quantity on the truck.</p>
+        <input id="tQ" type="range" min="400" max="600" value="530" style="width:100%;accent-color:var(--blue);height:32px" aria-label="Quantity delivered">
+        <div class="out" id="tOut"></div>
+        <div class="bigill" data-ill="tolerance"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="source"><div class="wrap">
+  <h2>Source lists say who may supply; quota arrangements say how much each gets</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>Source list in plain words</b>The <button class="kw" data-k="sourcelist">source list</button> is the approved-supplier list for one material in one plant, with a validity period. One source can be marked <b>fixed</b> (preferred) and another <b>blocked</b> (not allowed). Transaction <kbd>ME01</kbd>.</div>
+      <p>If the material's Purchasing view has "source list" ticked (or the plant requires it), SAP refuses orders to suppliers that are not on the list. MRP uses a fixed source to fill in the supplier on requisitions automatically.</p>
+      <div class="ctl"><div><label for="sM">Month the requisition is created (2026)</label><select id="sM"></select></div></div>
+      <div class="scroll"><table class="src"><thead><tr><th>Supplier</th><th>Valid</th><th>Fixed</th><th>Blocked</th><th>Result</th></tr></thead><tbody id="sRows"></tbody></table></div>
+      <div class="out" id="sMsg" style="margin-top:12px"></div>
+    </div>
+    <div>
+      <div class="bigill" data-ill="sourcelist"></div>
+      <div class="explain" style="margin-top:16px"><b>Quota arrangement in plain words</b>A <button class="kw" data-k="quota">quota arrangement</button> splits demand between several suppliers by percentage, so the company is not dependent on one. Transaction <kbd>MEQ1</kbd>. SAP gives each new requisition to the supplier with the lowest <i>quota rating</i> = quantity already allocated ÷ quota.</div>
+      <div class="panel">
+        <label for="qS" style="font-weight:600">Punjab Tyre Works share: <span id="qV">70</span>% (Delhi Rubber Co. gets the rest)</label>
+        <input id="qS" type="range" min="10" max="90" step="10" value="70" style="width:100%;accent-color:var(--blue);height:32px">
+        <p class="note">Ten requisitions of 100 EA each, allocated one by one:</p>
+        <div class="tokens" id="qT"></div>
+        <p id="qSum" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="together"><div class="wrap">
+  <h2>Putting it together: good master data makes the PO almost type itself</h2>
+  <div class="grid2">
+    <div>
+      <p>Look at the purchase order at the top of this page again. The buyer types only the material, the supplier and the quantity. Everything else comes from master data:</p>
+      <div class="scroll"><table><thead><tr><th>PO field</th><th>Comes from</th></tr></thead><tbody>
+        <tr><td>Description, unit, material group</td><td>Material master (Basic data)</td></tr>
+        <tr><td>Purchasing group, order unit</td><td>Material master (Purchasing view)</td></tr>
+        <tr><td>Address, currency, payment terms, Incoterms</td><td>Business partner (purchasing org data)</td></tr>
+        <tr><td>Net price, delivery date, tolerances</td><td>Purchasing info record</td></tr>
+        <tr><td>Proposed supplier</td><td>Source list / quota arrangement</td></tr>
+        <tr><td>G/L account at goods receipt</td><td>Material master (valuation class)</td></tr>
+        <tr><td>Plant, storage location, company code, purchasing org</td><td>Organizational data (Lesson 1)</td></tr>
+      </tbody></table></div>
+      <h3>Keeping master data clean</h3>
+      <ul>
+        <li>Search before you create (<kbd>MM60</kbd>, BP search). Most <button class="kw" data-k="dq">duplicates</button> come from someone not finding the existing record.</li>
+        <li>Follow a naming pattern for descriptions: noun first, then size and colour ("TYRE 26X1.5 BLACK").</li>
+        <li>Never delete; <button class="kw" data-k="deletion">flag for deletion</button> or block, so old documents still make sense.</li>
+        <li>Bank detail changes need a second approver.</li>
+        <li>One owner team per record type; others raise a request.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Spot the errors in this new material record</h4>
+      <p style="font-size:15px">A new helmet bought from a supplier and resold unchanged was created like this. Click every field you think is wrong, then check.</p>
+      <div class="err" id="err"></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="eChk" type="button">Check my answers</button><button class="btn" id="eRst" type="button">Reset</button></div>
+      <p id="eOut"></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="sap"><div class="wrap">
+  <h2>SAP walkthrough: create the master data you will use in Lesson 3</h2>
+  <p>Step through what you will do in GBI. The red field is the one to fill on each screen. Exact numbers and values come from your exercise sheet; the ones here are typical examples, with <kbd>###</kbd> standing for your user number.</p>
+  <div class="dots" id="stDots"></div>
+  <div class="grid2">
+    <div>
+      <div class="sapwin" id="stWin"></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="stPrev" type="button">Previous</button><button class="btn" id="stNext" type="button">Next step</button></div>
+    </div>
+    <div class="out" id="stTxt"></div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="words"><div class="wrap">
+  <h2>Every key word of this lesson, explained</h2>
+  <p>Each card gives the meaning in simple words, an Indian example, where you see it in GBI or SAP, and why it matters.</p>
+  <div class="gsearch">
+    <label for="gq" class="note">Search</label><input id="gq" type="search" placeholder="e.g. valuation, GSTIN, quota">
+    <div class="seg" id="gcats" style="margin:0"></div>
+  </div>
+  <div class="glist" id="glist"></div>
+  <p class="note" id="gempty" hidden>No key word matches. Try a shorter word.</p>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="quiz"><div class="wrap">
+  <h2>Check yourself before the SAP exercise</h2>
+  <div class="score" id="score">0 / 0 answered</div>
+  <div id="qs"></div>
+  <button class="btn" id="qReset" type="button">Try again</button>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <h3 style="margin-top:0;color:#fff">T-code cheat sheet</h3>
+  <p><kbd>MM01</kbd> <kbd>MM02</kbd> <kbd>MM03</kbd> material · <kbd>MM06</kbd> flag for deletion · <kbd>MM60</kbd> material list · <kbd>BP</kbd> business partner · <kbd>ME11</kbd> <kbd>ME12</kbd> <kbd>ME13</kbd> info record · <kbd>ME01</kbd> <kbd>ME03</kbd> source list · <kbd>MEQ1</kbd> quota arrangement</p>
+  <p><b>Next lesson:</b> purchase requisition and purchase order, where today's records come alive. <a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Back to Lesson 1</a></p>
+  <p style="margin:0;color:#cfd9ff">Bharat Cycles, Punjab Tyre Works, Delhi Rubber Co. and all sample GSTIN, PAN and bank values are invented for teaching. GBI is a teaching company by SAP University Alliances; follow your exercise sheet for exact values.</p>
+</div></footer>
+
+<aside id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
+  <button class="x" id="popX" type="button" aria-label="Close">×</button>
+  <h3 id="popT"></h3>
+  <div id="popI"></div>
+  <dl class="gl" id="popB"></dl>
+  <p style="margin:12px 0 0"><a href="#words" id="popAll">See all key words</a></p>
+</aside>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero assembly animation ---------- */
+if(!RM){const D=14,st=document.createElement('style');let k='';
+ for(let i=0;i<8;i++){const s=4+i*9;k+=`@keyframes fs${i}{0%,${s}%{background:#f1f3f7}${s+2}%,${s+7}%{background:#ffd76a}${s+10}%,100%{background:#f1f3f7}}@keyframes fp${i}{0%,${s+2}%{opacity:.15;background:#f1f3f7}${s+4}%{opacity:1;background:#ffd76a}${s+10}%,94%{opacity:1;background:#e8f5ec}100%{opacity:.15}}[data-f="${i}"]{animation:fs${i} ${D}s infinite}[data-p="${i}"]{animation:fp${i} ${D}s infinite}`}
+ st.textContent=k;document.head.appendChild(st)}
+
+/* ---------- illustration helpers ---------- */
+const A=s=>RM?'':s;
+let uid=0;
+const fl=o=>/fill=/.test(o)?'':'fill="var(--ink)"';
+const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const tl_=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const bx=(x,y,w,h,s,c='var(--blue)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${s?tx(x+w/2,y+h/2+4.5,s):''}`;
+const fb=(x,y,w,h,s,c='var(--blue)',an='')=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}"/>${s?tx(x+w/2,y+h/2+4.5,s,'fill="#fff" font-weight="600"'):''}${an}</g>`;
+const ar=(x1,y1,x2,y2,c='var(--muted)')=>{const a=Math.atan2(y2-y1,x2-x1),h=8;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2"/><polygon points="${x2},${y2} ${(x2-h*Math.cos(a-.45)).toFixed(1)},${(y2-h*Math.sin(a-.45)).toFixed(1)} ${(x2-h*Math.cos(a+.45)).toFixed(1)},${(y2-h*Math.sin(a+.45)).toFixed(1)}" fill="${c}"/>`};
+const doc=(x,y,s,c='var(--blue)',w=40,h=50)=>`<path d="M${x} ${y}h${w-10}l10 10v${h-10}h-${w}z" fill="var(--bg)" stroke="${c}" stroke-width="2"/><path d="M${x+6} ${y+20}h${w-12}M${x+6} ${y+28}h${w-12}M${x+6} ${y+36}h${w-18}" stroke="${c}" stroke-opacity=".5"/>${s?tx(x+w/2,y+h+15,s):''}`;
+const per=(x,y,c='var(--blue)')=>`<circle cx="${x}" cy="${y-22}" r="7" fill="${c}"/><path d="M${x-11} ${y}v-6a11 9 0 0 1 22 0v6z" fill="${c}"/>`;
+const mv=(x,y,path,dur,shape,begin=0)=>RM?`<g transform="translate(${x},${y})">${shape}</g>`:`<g>${shape}<animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${path}"/></g>`;
+const dot=(c='var(--red)',r=6)=>`<circle r="${r}" fill="${c}"/>`;
+const op=(vals,kt,dur,begin=0)=>A(`<animate attributeName="opacity" values="${vals}" keyTimes="${kt}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`);
+const pulse=(dur,begin)=>op('1;.35;1','0;.5;1',dur,begin);
+const seq=(i,n,dur)=>op('0;0;1;1',`0;${(i/n*.8+.01).toFixed(3)};${(i/n*.8+.08).toFixed(3)};1`,dur);
+const coin=`<circle r="12" fill="#e3a21a"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">₹</text>`;
+const minidoc=(s,c='var(--blue)')=>`<rect x="-14" y="-16" width="28" height="32" rx="3" fill="var(--bg)" stroke="${c}" stroke-width="2"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${s}</text>`;
+const tyre=r=>`<circle r="${r}" fill="none" stroke="var(--ink)" stroke-width="5"/><circle r="${r*.35}" fill="var(--muted)"/>`;
+const helmet=`<path d="M-16 0a16 14 0 0 1 32 0z" fill="#d9362b"/><rect x="-18" y="-1" width="36" height="4" rx="2" fill="var(--ink)"/>`;
+const ok=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--ok)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✓</text>`;
+const no=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#d9362b"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✕</text>`;
+
+const IL={
+ master:()=>`<rect x="12" y="14" width="124" height="122" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+fb(12,14,124,24,'Material master')+['Tyre 26 inch','Unit: EA','Group: TYRES','Price: ₹240'].map((s,i)=>tl_(22,58+i*20,s)).join('')+['PR','PO','GR'].map((s,i)=>doc(170+i*50,40,s,'var(--blue)',34,44)).join('')+[0,1,2].map(i=>mv(136,75,`M136 75L${187+i*50} 62`,2.4,dot('var(--red)',5),-i*.8)).join('')+tx(235,136,'entered once, reused','fill="var(--muted)"'),
+ matmaster:()=>{const T=[['Basic data',64,24],['Purchasing',256,24],['MRP',56,112],['Storage',264,112],['Accounting',160,136]];return T.map(([,x,y])=>`<line x1="${x}" y1="${y}" x2="160" y2="76" stroke="var(--line)" stroke-width="3"/>`).join('')+`<rect x="112" y="50" width="96" height="52" rx="8" fill="var(--blue)"/>`+tx(160,72,'Material','fill="#fff" font-weight="700"')+tx(160,90,'100000123','fill="#fff"')+T.map(([s,x,y],i)=>fb(x-42,y-12,84,24,s,i===4?'#d9362b':'#3fa7d6',pulse(5,-i))).join('')},
+ view:()=>{const T=['Basic','Purch.','MRP','Storage','Acctg'];return T.map((s,i)=>`<rect x="${14+i*59}" y="22" width="55" height="26" rx="6" fill="var(--bg)" stroke="var(--line)"/>${tx(41+i*59,40,s)}`).join('')+mv(41,48,'M41 48H277H41',8,`<rect x="-27" y="-3" width="54" height="5" fill="#d9362b"/>`)+`<rect x="14" y="56" width="292" height="78" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+tx(160,90,'same material, one tab per department','font-weight="600"')+tx(160,112,'each team fills only its own view','fill="var(--muted)"')},
+ orglevel:()=>[['Client · MARA','basic data',12,'var(--muted)'],['Plant · MARC','purchasing, MRP',52,'var(--blue)'],['Storage loc. · MARD','bin',92,'#d9362b']].map(([a,b,y,c],i)=>`<rect x="${14+i*14}" y="${y}" width="${292-i*28}" height="34" rx="7" fill="none" stroke="${c}" stroke-width="2.5">${A(`<animate attributeName="stroke-width" values="2.5;6;2.5" keyTimes="0;.15;1" dur="4.5s" begin="${-4.5+i*1.5}s" repeatCount="indefinite"/>`)}</rect>${tl_(26+i*14,y+22,a,'font-weight="700"')}${tl_(294-i*14,y+22,b,'text-anchor="end" fill="var(--muted)"')}`).join(''),
+ matnum:()=>tx(160,22,'up to 40 characters, unique in the client','font-weight="600"')+`<rect x="20" y="40" width="280" height="38" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+tl_(30,64,'Internal:','fill="var(--muted)"')+tl_(110,65,'100000123','font-family="ui-monospace,Menlo,monospace" font-size="16" font-weight="700"')+tl_(230,64,'by SAP','fill="var(--blue)"')+`<rect x="20" y="90" width="280" height="38" rx="6" fill="var(--bg)" stroke="#d9362b" stroke-width="2"/>`+tl_(30,114,'External:','fill="var(--muted)"')+tl_(110,115,'TYRE-26-BLK','font-family="ui-monospace,Menlo,monospace" font-size="16" font-weight="700"')+tl_(244,114,'by you','fill="#d9362b"')+`<g>${op('1;0;1','0;.5;1',4)}<rect x="17" y="37" width="286" height="44" rx="8" fill="none" stroke="#e3a21a" stroke-width="3"/></g><g>${op('0;1;0','0;.5;1',4)}<rect x="17" y="87" width="286" height="44" rx="8" fill="none" stroke="#e3a21a" stroke-width="3"/></g>`,
+ industry:()=>tx(160,24,'picked once when the material is created','font-weight="600"')+[['M','Mechanical engineering'],['C','Chemical industry'],['P','Pharmaceuticals'],['1','Retail']].map(([c,s],i)=>`<g>${pulse(4,-i)}${fb(30,38+i*26,30,22,c,i?'var(--blue)':'#d9362b')}${tl_(72,54+i*26,s)}</g>`).join('')+tx(250,90,'decides which','fill="var(--muted)"')+tx(250,108,'screens appear','fill="var(--muted)"'),
+ mtype:()=>fb(14,30,64,30,'ROH')+fb(118,30,64,30,'HALB','#3fa7d6')+fb(222,30,64,30,'FERT','#7fb069')+fb(118,96,64,30,'HAWA','#e3a21a')+ar(78,45,116,45)+ar(182,45,220,45)+ar(182,111,250,111)+`<line x1="254" y1="60" x2="254" y2="104" stroke="var(--muted)" stroke-width="2"/>`+tx(290,116,'sell')+tx(46,80,'buy','fill="var(--muted)"')+tx(150,80,'make','fill="var(--muted)"')+tx(70,116,'buy','fill="var(--muted)"')+mv(46,45,'M46 45H254V111',5,dot('var(--red)',6))+mv(60,111,'M60 111H254',3.5,dot('#e3a21a',6))+tx(160,146,'trading goods skip making','fill="var(--muted)"'),
+ matgroup:()=>[['TYRES',60],['HELMETS',160],['PAINT',260]].map(([s,x])=>`<path d="M${x-40} 92h80l-8 46h-64z" fill="var(--tint)" stroke="var(--blue)" stroke-width="2"/>${tx(x,124,s,'font-weight="700"')}`).join('')+mv(60,82,'M60 4V82',2.4,`<g>${tyre(9)}</g>`)+mv(160,82,'M160 4V82',2.4,helmet,-.8)+mv(260,82,'M260 4V82',2.4,`<rect x="-8" y="-12" width="16" height="20" rx="3" fill="#3fa7d6"/>`,-1.6),
+ baseuom:()=>`<rect x="20" y="40" width="80" height="64" rx="6" fill="#e3a21a"/>`+tx(60,78,'1 BOX','fill="#fff" font-weight="700"')+tx(60,128,'order unit')+ar(112,72,150,72)+tx(132,62,'=','font-size="18"')+[...Array(10)].map((_,i)=>`<rect x="${166+(i%5)*28}" y="${44+Math.floor(i/5)*30}" width="22" height="22" rx="4" fill="var(--blue)">${A(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(i*.06+.05).toFixed(2)};${(i*.06+.1).toFixed(2)};1" dur="5s" repeatCount="indefinite"/>`)}</rect>`).join('')+tx(232,128,'10 EA = base unit (stock)'),
+ tcodes:()=>[['01','Create','var(--ok)'],['02','Change','#e3a21a'],['03','Display','var(--blue)']].map(([n,s,c],i)=>`<g>${pulse(4.5,-i*1.5)}${fb(20+i*100,40,80,50,'',c)}${tx(60+i*100,62,'MM'+n,'fill="#fff" font-weight="700" font-size="17"')}${tx(60+i*100,82,s,'fill="#fff"')}</g>`).join('')+tx(160,122,'same pattern: ME21N/22N/23N, ME11/12/13','fill="var(--muted)"'),
+ valarea:()=>[[16,'LD00 Ludhiana','₹238.40'],[166,'CH00 Chennai','₹244.10']].map(([x,s,p],i)=>`<rect x="${x}" y="30" width="138" height="96" rx="9" fill="var(--tint)" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>${tl_(x+10,50,s,'font-weight="600"')}<g transform="translate(${x+36},92)">${tyre(16)}</g><g>${pulse(3,-i*1.5)}${fb(x+66,78,62,28,p,'#e3a21a')}</g>`).join('')+tx(160,18,'each plant values its own stock','font-weight="600"')+tx(160,144,'valuation area = plant','fill="var(--muted)"'),
+ valclass:()=>bx(10,50,84,46,'')+tx(52,70,'Tyre','font-weight="600"')+tx(52,88,'ROH','fill="var(--muted)"')+fb(118,50,84,46,'','#d9362b')+tx(160,70,'Val. class','fill="#fff" font-weight="600"')+tx(160,88,'3000','fill="#fff"')+bx(226,50,86,46,'')+tx(269,70,'G/L account','font-weight="600"')+tx(269,88,'RM stock','fill="var(--muted)"')+ar(94,73,116,73)+ar(202,73,224,73)+mv(30,73,'M30 73H300',3.5,coin)+tx(160,128,'goods receipt value lands in the right account','fill="var(--muted)"'),
+ pricecontrol:()=>`<rect x="14" y="20" width="140" height="100" rx="8" fill="var(--bg)" stroke="var(--line)"/><rect x="166" y="20" width="140" height="100" rx="8" fill="var(--bg)" stroke="var(--line)"/>`+tl_(24,40,'S standard','font-weight="700"')+tl_(176,40,'V moving average','font-weight="700"')+`<line x1="26" y1="80" x2="142" y2="80" stroke="var(--blue)" stroke-width="4"/><polyline points="178,92 200,84 222,88 244,72 266,76 294,64" fill="none" stroke="#d9362b" stroke-width="4"/>`+mv(26,80,'M26 80H142',4,dot('var(--blue)',5))+mv(178,92,'M178 92L200 84L222 88L244 72L266 76L294 64',4,dot('#d9362b',5))+tx(84,140,'fixed for a period')+tx(236,140,'changes with each receipt'),
+ map:()=>`<rect x="24" y="30" width="40" height="70" fill="var(--muted)"/>`+tx(44,118,'40 @ ₹230')+tx(110,72,'+','font-size="22"')+`<rect x="140" y="30" width="70" height="70" fill="var(--blue)"/>`+tx(175,118,'500 @ ₹240')+ar(218,65,240,65)+`<g>${op('0;0;1;1','0;.45;.55;1',5)}<rect x="248" y="30" width="62" height="70" fill="#e3a21a"/>${tx(279,118,'540 @ ₹239.26','font-weight="700"')}</g>`+tx(160,145,'(40×230 + 500×240) ÷ 540','fill="var(--muted)"'),
+ stdprice:()=>fb(14,30,110,34,'Standard ₹235')+doc(150,20,'','#d9362b',44,54)+tx(172,92,'invoice ₹240')+ar(198,50,236,50)+`<rect x="240" y="26" width="72" height="48" rx="7" fill="var(--tint)" stroke="#d9362b" stroke-width="2"/>`+tx(276,46,'price','font-weight="600"')+tx(276,63,'difference')+mv(204,50,'M204 50H250',2.5,coin)+tx(160,124,'stock stays at ₹235; ₹5 × 500 = ₹2,500 goes aside','fill="var(--muted)"'),
+ bp:()=>per(160,92,'var(--blue)')+`<rect x="120" y="96" width="80" height="12" rx="4" fill="var(--ink)"/>`+tx(160,128,'one business partner','font-weight="600"')+`<g>${op('1;1;.25;.25;1','0;.4;.5;.9;1',6)}${fb(14,40,104,28,'Supplier','#d9362b')}</g><g>${op('.25;.25;1;1;.25','0;.4;.5;.9;1',6)}${fb(202,40,104,28,'Customer','#7fb069')}</g>`+ar(118,54,140,64,'var(--line)')+ar(202,54,180,64,'var(--line)')+tx(160,22,'roles decide what it can do','fill="var(--muted)"'),
+ bprole:()=>[['000000 General data','var(--muted)'],['FLVN00 FI vendor','var(--blue)'],['FLVN01 Supplier','#d9362b']].map(([s,c],i)=>`<g>${seq(i,3,6)}<rect x="${20+i*8}" y="${20+i*38}" width="${280-i*16}" height="32" rx="7" fill="${c}"/>${tl_(32+i*8,41+i*38,s,'fill="#fff" font-weight="600"')}</g>`).join('')+tx(160,142,'roles are added layer by layer','fill="var(--muted)"'),
+ bpgroup:()=>fb(14,46,120,40,'Domestic supplier')+ar(140,66,176,66)+`<rect x="184" y="46" width="124" height="40" rx="7" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+[0,1,2].map(i=>`<text x="246" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)" font-family="ui-monospace,Menlo,monospace">${1000101+i}${op(i===2?'0;0;1;1':i===1?'0;1;0;0':'1;0;0;1','0;.33;.66;1',4.5)}</text>`).join('')+tx(160,116,'grouping picks the number range and required fields','fill="var(--muted)"'),
+ bplevels:()=>[['General data · client','name, address, GSTIN, PAN, bank',12,'var(--muted)'],['Company code IN00','recon. account, payment, TDS',54,'var(--blue)'],['Purchasing org IN00','currency, Incoterms, GR-based IV',96,'#d9362b']].map(([a,b,y,c],i)=>`<rect x="${14+i*14}" y="${y}" width="${292-i*28}" height="36" rx="7" fill="none" stroke="${c}" stroke-width="2.5">${A(`<animate attributeName="stroke-width" values="2.5;6;2.5" keyTimes="0;.15;1" dur="4.5s" begin="${-4.5+i*1.5}s" repeatCount="indefinite"/>`)}</rect>${tl_(24+i*14,y+16,a,'font-weight="700"')}${tl_(24+i*14,y+31,b,'fill="var(--muted)"')}`).join(''),
+ reconacc:()=>[['Punjab Tyre','1,20,000'],['Delhi Rubber','45,000'],['Ludhiana Paints','30,000']].map(([s,v],i)=>`${bx(8,16+i*42,176,32,'')}${tl_(16,37+i*42,s)}${tl_(178,37+i*42,'₹'+v,'text-anchor="end" font-weight="600"')}${mv(184,32+i*42,`M184 ${32+i*42}L222 76`,2.4,dot('#e3a21a',5),-i*.8)}`).join('')+fb(222,50,90,54,'')+tx(267,72,'Accounts','fill="#fff" font-weight="600"')+tx(267,90,'payable','fill="#fff" font-weight="600"')+tx(250,134,'G/L total ₹1,95,000','font-weight="600"'),
+ payterms:()=>[...Array(30)].map((_,i)=>`<rect x="${20+(i%10)*24}" y="${24+Math.floor(i/10)*26}" width="20" height="20" rx="3" fill="${i===29?'#d9362b':'var(--blue)'}" opacity=".9">${A(`<animate attributeName="opacity" values=".15;.15;.9;.9" keyTimes="0;${(i/30*.85+.001).toFixed(3)};${(i/30*.85+.02).toFixed(3)};1" dur="6s" repeatCount="indefinite"/>`)}</rect>`).join('')+tx(150,124,'invoice date → day 30: pay (net 30 days)','font-weight="600"')+`<g transform="translate(290,46)">${coin}</g>`,
+ gstin:()=>{const g='03ABCCP1234K1Z5',C=['#d9362b','#d9362b','#1747d1','#1747d1','#1747d1','#1747d1','#1747d1','#1747d1','#1747d1','#1747d1','#1747d1','#1747d1','#7fb069','#7b8794','#e3a21a'];return [...g].map((c,i)=>`<g>${seq(i,15,7)}<rect x="${10+i*20}" y="40" width="18" height="30" rx="3" fill="${C[i]}"/><text x="${19+i*20}" y="61" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="ui-monospace,Menlo,monospace">${c}</text></g>`).join('')+tx(30,92,'state')+tx(129,92,'PAN of supplier')+tx(259,92,'entity')+tx(278,110,'Z')+tx(298,92,'check')+tx(160,134,'03 = Punjab · 15 characters','fill="var(--muted)"')},
+ pan:()=>{const p='ABCCP1234K',C=['#1747d1','#1747d1','#1747d1','#d9362b','#7fb069','#e3a21a','#e3a21a','#e3a21a','#e3a21a','#7b8794'];return [...p].map((c,i)=>`<g>${seq(i,10,6)}<rect x="${40+i*24}" y="34" width="22" height="34" rx="3" fill="${C[i]}"/><text x="${51+i*24}" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="ui-monospace,Menlo,monospace">${c}</text></g>`).join('')+tx(76,90,'series')+tx(123,108,'type')+tx(147,90,'name')+tx(219,108,'number')+tx(267,90,'check')+tx(160,138,'4th letter: C company, P person, F firm','fill="var(--muted)"')},
+ msme:()=>`<rect x="20" y="56" width="280" height="24" rx="5" fill="var(--line)"/><rect x="20" y="56" width="216" height="24" rx="5" fill="var(--ok)">${A('<animate attributeName="width" values="0;216;216" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/>')}</rect><rect x="236" y="56" width="64" height="24" fill="#d9362b" opacity=".35"/>`+`<line x1="236" y1="44" x2="236" y2="92" stroke="#d9362b" stroke-width="3"/>`+tx(236,38,'day 45','font-weight="700" fill="#d9362b"')+tx(150,108,'pay MSME suppliers within 45 days')+tx(160,138,'late payment = interest and tax disallowance','fill="var(--muted)"'),
+ tds:()=>doc(20,30,'invoice','var(--blue)',50,62)+tx(45,70,'₹','font-size="20" font-weight="700"')+ar(80,60,120,60)+mv(110,60,'M110 60L190 36',2.6,coin)+mv(110,60,'M110 60L190 96',2.6,`<circle r="8" fill="#7b8794"/>`)+bx(200,20,108,32,'to supplier')+bx(200,80,108,32,'TDS to govt','#7b8794')+tx(160,140,'part of the payment goes to the government','fill="var(--muted)"'),
+ inforec:()=>`<g>${mv(60,60,'M40 60H110H40',5,`<g><rect x="-40" y="-20" width="80" height="40" rx="7" fill="var(--blue)"/><text y="5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Material</text></g>`)}</g>`+mv(260,60,'M280 60H210H280',5,`<g><rect x="-40" y="-20" width="80" height="40" rx="7" fill="#d9362b"/><text y="5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Supplier</text></g>`)+`<g>${op('0;0;1;1;0','0;.35;.45;.9;1',5)}<rect x="96" y="88" width="128" height="50" rx="8" fill="#e3a21a"/>${tx(160,108,'Info record','fill="#fff" font-weight="700"')}${tx(160,126,'₹240 · 7 days','fill="#fff"')}</g>`+tx(160,20,'material + supplier (+ purchasing org)','fill="var(--muted)"'),
+ infocat:()=>[['Standard','buy & pay'],['Subcontracting','send parts'],['Consignment','pay when used'],['Pipeline','pay by usage']].map(([a,b],i)=>`<g>${pulse(6,-i*1.5)}${fb(12+(i%2)*152,20+Math.floor(i/2)*62,144,52,'',['var(--blue)','#3fa7d6','#e3a21a','#7b8794'][i])}${tx(84+(i%2)*152,42+Math.floor(i/2)*62,a,'fill="#fff" font-weight="700"')}${tx(84+(i%2)*152,60+Math.floor(i/2)*62,b,'fill="#fff"')}</g>`).join(''),
+ conditions:()=>{const R=[['Gross',250,'var(--blue)'],['Discount 4%',-10,'#d9362b'],['Freight',5,'#7b8794'],['Net',245,'#e3a21a']];return R.map(([s,v,c],i)=>`<g>${seq(i,4,6)}${tl_(14,34+i*30,s)}<rect x="110" y="${20+i*30}" width="${Math.abs(v)*.55}" height="20" rx="3" fill="${c}"/>${tl_(116+Math.abs(v)*.55,34+i*30,(v<0?'−₹':'₹')+Math.abs(v),'font-weight="600"')}</g>`).join('')+tx(160,145,'conditions build the net price','fill="var(--muted)"')},
+ pdt:()=>`<line x1="20" y1="100" x2="300" y2="100" stroke="var(--muted)" stroke-width="3"/>`+[0,1,2,3,4,5,6,7].map(i=>`<line x1="${30+i*37}" y1="94" x2="${30+i*37}" y2="106" stroke="var(--muted)" stroke-width="2"/>${tx(30+i*37,124,i,'fill="var(--muted)"')}`).join('')+mv(30,96,'M30 96H289',5,`<rect x="-30" y="-24" width="34" height="20" rx="2" fill="var(--blue)"/><path d="M5 -18h11l6 7v7h-17z" fill="#d9362b"/><circle cx="-20" cy="-3" r="5" fill="var(--ink)"/><circle cx="12" cy="-3" r="5" fill="var(--ink)"/>`)+tx(30,40,'PO','font-weight="700"')+tx(289,40,'arrives','font-weight="700"')+tx(160,40,'planned delivery time 7 days','fill="var(--muted)"')+tx(160,144,'days','fill="var(--muted)"'),
+ tolerance:()=>`<rect x="20" y="58" width="280" height="22" rx="5" fill="#d9362b" opacity=".3"/><rect x="${20+280*(475-400)/200}" y="58" width="${280*(550-475)/200}" height="22" fill="var(--ok)"/>`+[[400,'400'],[475,'475'],[500,'500'],[550,'550'],[600,'600']].map(([v,s])=>tx(20+280*(v-400)/200,100,s,'fill="var(--muted)"')).join('')+mv(20+280*.65,54,`M${20+280*.3} 54H${20+280*.9}H${20+280*.3}`,6,`<polygon points="0,0 -8,-12 8,-12" fill="var(--ink)"/>`)+tx(160,30,'ordered 500: −5% to +10% accepted','font-weight="600"')+tx(160,132,'outside the green band SAP warns or blocks','fill="var(--muted)"'),
+ sourcelist:()=>[['Punjab Tyre Works','fixed','★'],['Delhi Rubber Co.','allowed','✓'],['Chennai Tyres','blocked','✕']].map(([s,t,m],i)=>`${bx(110,14+i*42,196,34,'',i===2?'#d9362b':'var(--blue)')}${tl_(122,36+i*42,s,i===2?'fill="var(--muted)"':'font-weight="600"')}${tl_(296,36+i*42,t,`text-anchor="end" fill="${i===2?'#d9362b':i?'var(--muted)':'var(--ok)'}"`)}`).join('')+doc(16,46,'PR','var(--blue)',36,44)+mv(60,68,'M56 68L106 31',2.5,dot('var(--ok)',6))+no(96,113),
+ quota:()=>fb(14,58,70,40,'Demand','#7b8794')+bx(220,20,90,40,'Punjab 70%')+bx(220,96,90,40,'Delhi 30%','#d9362b')+`<line x1="84" y1="78" x2="218" y2="40" stroke="var(--line)" stroke-width="3"/><line x1="84" y1="78" x2="218" y2="116" stroke="var(--line)" stroke-width="3"/>`+[0,1,2,3,4,5,6].map(i=>mv(84,78,'M84 78L218 40',3.5,dot('var(--blue)',5),-i*.5)).join('')+[0,1,2].map(i=>mv(84,78,'M84 78L218 116',3.5,dot('#d9362b',5),-i*1.17)).join(''),
+ dq:()=>bx(14,24,130,34,'Tyre 26 inch','#d9362b')+bx(14,86,130,34,'TYRE 26" BLK','#d9362b')+tx(80,76,'duplicate?','fill="#d9362b" font-weight="600"')+ar(150,72,190,72)+`<g>${op('0;0;1;1','0;.4;.5;1',5)}${fb(196,52,116,40,'TYRE 26X1.5 BLK','var(--ok)')}</g>`+tx(254,118,'one clean record','fill="var(--muted)"')+mv(144,41,'M144 41L196 72',5,dot('#e3a21a',5))+mv(144,103,'M144 103L196 72',5,dot('#e3a21a',5)),
+ deletion:()=>`<rect x="40" y="20" width="140" height="104" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+tl_(52,44,'Material OLD-TUBE','font-weight="600"')+tl_(52,66,'used in 312 docs','fill="var(--muted)"')+`<g transform="rotate(-12 110 92)">${op('0;0;1;1','0;.3;.4;1',5)}<rect x="56" y="78" width="110" height="28" rx="4" fill="none" stroke="#d9362b" stroke-width="3"/>${tx(111,97,'FLAGGED','fill="#d9362b" font-weight="700"')}</g>`+ar(186,72,224,72)+`<path d="M232 56h76v66h-76z" fill="var(--tint)" stroke="var(--muted)" stroke-width="2"/><path d="M228 48h84v10h-84z" fill="var(--muted)"/>`+tx(270,94,'archive')+tx(160,144,'flag, then archive: never just erase','fill="var(--muted)"')
+};
+const ill=k=>IL[k]?`<svg class="ill" viewBox="0 0 320 150" role="img" aria-label="${esc(k)} illustration">${IL[k]()}</svg>`:'';
+
+/* ---------- glossary ---------- */
+const G=[
+ ["master","Master data","Basics","Long-lasting records about materials and business partners, created once and reused in many transactions.","Your college student record, created at admission and printed on every exam form and fee receipt.","Material master, business partner, info record, source list.","Mistakes in master data are copied into every document."],
+ ["orgdata","Organizational data","Basics","The structure of the company from Lesson 1: client, company code, plant, storage location, purchasing org and group.","Bharat Cycles Ltd. (IN00), Ludhiana factory (LD00), raw material store (RM00).","US00, DL00, MI00, TG00, N00.","Master data is stored at these org levels."],
+ ["matmaster","Material master","Material master","The single record holding everything about one material: name, units, buying, planning, storage and accounting data.","One record for the 26-inch tyre used by purchase, stores, planning and accounts.","Created with MM01; displayed with MM03.","Everything about a material is in one place, so departments never disagree."],
+ ["matnum","Material number","Material master","The unique key of a material, up to 40 characters, given by SAP (internal) or typed by you (external).","100000123 (internal) or TYRE-26-BLK (external).","Your exercise material number ends with your ### user number.","It is how every document refers to the material."],
+ ["industry","Industry sector","Material master","A setting chosen at creation that decides which screens and fields the material shows. Cannot be changed later.","A cycle maker picks Mechanical engineering (M).","Chosen on the MM01 first screen, as per your exercise sheet.","Wrong choice means wrong screens for ever."],
+ ["view","View","Material master","One tab of the material master, filled by one department: Basic data, Purchasing, MRP, Storage, Accounting, Sales.","Purchase fills the Purchasing tab, accounts fills the Accounting tab.","Selected on the MM01 Select views pop-up.","Each team maintains only its own part of one shared record."],
+ ["orglevel","Organizational level (of data)","Material master","The level at which a piece of master data is stored: client, plant, storage location or valuation area.","Description is the same for all plants (client); reorder point differs per plant.","MARA (client), MARC (plant), MARD (storage location), MBEW (valuation).","Tells you whether a change affects one plant or the whole company."],
+ ["mtype","Material type","Material master","Groups materials with the same behaviour: which views, number range, whether bought, made or sold, how valued.","Tyres are raw materials (ROH), helmets are trading goods (HAWA), cycles are finished goods (FERT).","ROH, HALB, FERT, HAWA, plus NLAG, DIEN, VERP.","Decides what you are allowed to do with the material."],
+ ["matgroup","Material group","Material master","A key that groups similar materials for purchasing and reporting.","TYRES, HELMETS, PAINT.","Field in Basic data 1.","Used for spend analysis and to route work to the right buyer."],
+ ["baseuom","Base unit of measure","Material master","The unit in which stock is always counted. Other units (order, sales, issue) convert to it.","Tyres are counted in EA; the supplier sells them by BOX of 10.","Basic data 1 · Units of measure screen.","Stock figures always add up in one unit."],
+ ["tcodes","Create / change / display T-codes","Material master","SAP's numbering pattern: 01 create, 02 change, 03 display.","MM01 create tyre, MM02 change its buyer, MM03 just look.","MM01/02/03, ME11/12/13, ME21N/22N/23N.","Use display (03) when you only need to look, so nothing changes by mistake."],
+ ["valarea","Valuation area","Valuation","The level at which stock is valued. Usually, and in GBI, the plant.","The same tyre can be worth ₹238 in Ludhiana and ₹244 in Chennai.","Each GBI plant is a valuation area.","Different plants can have different prices for the same material."],
+ ["valclass","Valuation class","Valuation","A key in the Accounting view that decides which G/L stock account a material posts to.","Tyres 3000 raw materials; helmets 3100 trading goods.","Standard classes 3000, 3100, 7900, 7920.","Wrong class means stock value lands in the wrong balance sheet line."],
+ ["pricecontrol","Price control (S or V)","Valuation","Decides whether a material's stock price is fixed (S standard) or recalculated after each receipt (V moving average).","Bought tyres use V; made cycles use S.","Accounting 1 view.","Controls how purchase price changes affect stock value."],
+ ["map","Moving average price (V)","Valuation","A price recalculated after every receipt: total stock value ÷ total quantity.","40 tyres at ₹230 + 500 at ₹240 → new price ₹239.26.","Price control V in the Accounting 1 view.","Stock value follows the real purchase prices."],
+ ["stdprice","Standard price (S)","Valuation","A fixed price for a period. Differences between actual and standard go to a price difference account.","Cycle frame standard ₹1,200; if it costs ₹1,250 the ₹50 is a variance.","Price control S, usually for semi-finished and finished goods.","Keeps stock values stable and shows variances clearly."],
+ ["bp","Business partner (BP)","Business partner","One record for any person or organisation the company deals with: supplier, customer or both.","Punjab Tyre Works as a supplier.","Transaction BP in S/4HANA (replaces vendor XK01/MK01).","One address and bank record, used everywhere."],
+ ["bprole","BP role","Business partner","A layer of data added to a BP for one purpose: general, FI vendor (FLVN00), supplier (FLVN01), customer.","Add FLVN01 so buyers can order from Punjab Tyre Works.","Roles 000000, FLVN00, FLVN01.","Without the right role the partner cannot be used in that process."],
+ ["bpgroup","BP grouping","Business partner","Chosen at creation; decides the number range and which fields are required.","Domestic supplier vs import supplier.","Picked in transaction BP when creating.","Keeps numbering and mandatory data consistent."],
+ ["bplevels","BP data levels","Business partner","General data (client), company-code data (accounts), purchasing-org data (buyers).","Address and GSTIN once; payment terms for IN00; currency for purchasing org IN00.","Company code US00 and purchasing org US00 in the GBI exercise.","Each company or purchase team can have its own terms with the same supplier."],
+ ["reconacc","Reconciliation account","Business partner","The G/L account (accounts payable) that automatically totals all supplier sub-ledger postings.","Punjab, Delhi and Ludhiana suppliers' balances all add up in Accounts payable.","Company-code data of the BP; GBI uses an accounts payable account from your sheet.","The balance sheet always shows what is owed, without extra entries."],
+ ["payterms","Payment terms","Business partner","When the supplier must be paid and any early-payment discount.","Net 30 days; or 2% discount within 10 days, net 45.","Key such as 0001 (pay immediately) in company-code and purchasing data.","Copied into every PO and invoice to calculate the due date."],
+ ["gstin","GSTIN","Business partner","15-character GST registration number: state code + PAN + entity number + Z + check character.","03ABCCP1234K1Z5: 03 = Punjab.","Stored in the BP's tax numbers (India localisation).","Needed for valid tax invoices and input tax credit."],
+ ["pan","PAN","Business partner","10-character income-tax number. The 4th letter shows the holder type.","ABCCP1234K; C = company, P = person, F = firm.","Stored in the BP's tax numbers.","Used for TDS and inside the GSTIN."],
+ ["msme","MSME supplier","Business partner","A micro, small or medium enterprise registered on Udyam. Must be paid within the agreed period, at most 45 days.","A small Ludhiana spoke maker.","Flagged in the BP so reports show MSME dues.","Late payment brings interest and tax disallowance."],
+ ["tds","Withholding tax (TDS)","Business partner","Tax deducted at source from a payment and paid to the government.","A small percentage of a contractor's bill is deducted and deposited.","Withholding tax data in the BP company-code level.","Required by Indian tax law for certain payments."],
+ ["inforec","Purchasing info record","Info record","The deal between one material and one supplier for a purchasing org (and plant): price, delivery time, tolerances.","Tyre from Punjab Tyre Works: ₹240, 7 days, purchasing group P01.","ME11 create, ME12 change, ME13 display.","SAP proposes its values in every PO."],
+ ["infocat","Info record category","Info record","The kind of procurement: Standard, Subcontracting, Consignment or Pipeline.","Frames sent out for painting use Subcontracting.","Chosen on the ME11 first screen; exercises use Standard.","Different categories trigger different processes."],
+ ["conditions","Conditions","Info record","Price elements: gross price, discounts, surcharges, freight, which together give the net price.","₹250 gross − 4% discount + ₹5 freight = ₹245 net.","Conditions screen in the info record and PO.","Shows exactly how a price is built."],
+ ["pdt","Planned delivery time","Info record","Days the supplier normally needs to deliver.","Punjab Tyre Works delivers in 7 days.","In the info record and the material's MRP view.","Sets the PO delivery date and helps MRP order on time."],
+ ["tolerance","Under/over delivery tolerance","Info record","How far the delivered quantity may differ from the order quantity.","Ordered 500; 5% under and 10% over → 475 to 550 accepted.","Info record purchasing-org data.","Stops big unordered deliveries from being booked silently."],
+ ["sourcelist","Source list","Sources","Approved suppliers for a material in a plant, with validity dates; one can be fixed, others blocked.","Punjab Tyre Works fixed for 2026; Chennai Tyres blocked.","ME01 maintain, ME03 display.","Controls who may supply and lets MRP pick the supplier."],
+ ["quota","Quota arrangement","Sources","Splits demand among suppliers by percentage using a quota rating.","70% Punjab, 30% Delhi, so neither becomes the only source.","MEQ1.","Reduces dependence on one supplier."],
+ ["dq","Duplicate master data","Data quality","Two records for the same real thing.","'Tyre 26 inch' and 'TYRE 26\" BLK' are the same tyre.","Search with MM60 or BP before creating.","Duplicates split stock and spend and confuse buyers."],
+ ["deletion","Flag for deletion","Data quality","Marking a record as no longer used; it is archived later, not erased at once.","An old tube no longer bought is flagged.","MM06 for materials; blocks in BP.","Old documents still need the record to make sense."]
+];
+const GI=Object.fromEntries(G.map(g=>[g[0],g]));
+const pop=$('#pop');let lastKw=null;
+const openKw=(k,btn)=>{const g=GI[k];if(!g)return;lastKw=btn||null;$('#popT').textContent=g[1];$('#popI').innerHTML=ill(k);
+  $('#popB').innerHTML=`<dt>In simple words</dt><dd>${esc(g[3])}</dd><dt>Indian example</dt><dd>${esc(g[4])}</dd><dt>In GBI / SAP</dt><dd>${esc(g[5])}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd>`;
+  pop.hidden=false;$('#popX').focus()};
+const closeKw=()=>{pop.hidden=true;if(lastKw)lastKw.focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('.kw');if(b)openKw(b.dataset.k,b)});
+$('#popX').onclick=closeKw;$('#popAll').onclick=()=>{pop.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closeKw()});
+const cats=['All',...new Set(G.map(g=>g[2]))];let gcat='All';
+$('#gcats').innerHTML=cats.map(c=>`<button type="button" class="btn${c==='All'?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+const drawG=()=>{const q=$('#gq').value.trim().toLowerCase();const list=G.filter(g=>(gcat==='All'||g[2]===gcat)&&(!q||g.join(' ').toLowerCase().includes(q)));
+  $('#glist').innerHTML=list.map(g=>`<div class="gcard"><span class="tag">${esc(g[2])}</span><h4>${esc(g[1])}</h4>${ill(g[0])}<p>${esc(g[3])}</p><p><span class="lbl">Indian example:</span> ${esc(g[4])}</p><p><span class="lbl">In GBI / SAP:</span> ${esc(g[5])}</p><p><span class="lbl">Why it matters:</span> ${esc(g[6])}</p></div>`).join('');
+  $('#gempty').hidden=list.length>0};
+$('#gq').addEventListener('input',drawG);
+$('#gcats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gcat=b.dataset.c;$$('#gcats button').forEach(x=>x.classList.toggle('on',x===b));drawG()});
+drawG();
+$$('[data-ill]').forEach(d=>d.innerHTML=ill(d.dataset.ill));
+
+/* ---------- views explorer ---------- */
+const LV=[['client','Client','MARA','Same for every plant'],['plant','Plant','MARC','Can differ per plant'],['sloc','Storage location','MARD','Can differ per godown'],['val','Valuation area (= plant)','MBEW','Price and value per plant'],['sales','Sales org + distribution channel','MVKE','Per sales channel']];
+const V=[
+ {n:'Basic data',lv:['client'],why:'Basic data describes the material itself. It is the same in every plant, so it is stored once at client level.',gbi:'GBI exercise: description with your ###, base unit EA, material group from the sheet.',f:[['Material description','TYRE 26X1.5 BLACK','Short text shown on every document'],['Base unit of measure','EA','Unit for all stock figures'],['Material group','TYRES','Groups similar materials for reports'],['Gross / net weight','0.90 / 0.85 KG','Used for shipping and freight'],['Old material number','PB-TY-26','Number from the old system, for searching']]},
+ {n:'Purchasing',lv:['plant'],why:'Each plant can have its own buyer and rules, so most purchasing data is stored per plant.',gbi:'GBI exercise: purchasing group N00 for US plants.',f:[['Purchasing group','P01 (Priya)','Buyer responsible'],['Order unit','BOX (1 BOX = 10 EA)','Unit used on POs'],['GR processing time','1 day','Days to check goods after arrival'],['Source list','✓ required','Only approved suppliers may be used'],['Tax indicator','GST relevant','Helps find the tax code']]},
+ {n:'MRP',lv:['plant'],why:'Planning is local: Ludhiana and Pune need different stock levels, so MRP data is per plant. Covered in depth in the MRP lesson.',gbi:'GBI exercise: MRP type as given in the sheet.',f:[['MRP type','VB reorder point','How the material is planned'],['Reorder point','100 EA','Order when stock falls below this'],['Lot size','FX fixed 500','How much to order each time'],['Procurement type','F external','Bought, not made'],['Planned delivery time','7 days','Supplier lead time'],['Safety stock','50 EA','Buffer for surprises']]},
+ {n:'Plant data / storage',lv:['plant','sloc'],why:'Some storage rules apply to the whole plant, others to one godown (the bin), so this view uses two levels.',gbi:'GBI exercise: usually just plant and storage location on the org-level pop-up.',f:[['Storage conditions','Dry, away from sun','Handling instruction (plant)'],['Max. storage period','365 days','Shelf-life limit (plant)'],['Storage bin','R-04-02','Exact shelf in RM00 (storage location)'],['Picking area','A1','Where pickers collect it (storage location)']]},
+ {n:'Accounting',lv:['val'],why:'Value is kept per valuation area, which is the plant, so each plant can have its own price.',gbi:'GBI exercise: valuation class 3100 for a trading good, price control V.',f:[['Valuation class','3000 raw materials','Chooses the G/L stock account'],['Price control','V moving average','How the price behaves'],['Moving average price','₹239.26','Current price per EA'],['Price unit','1','Price is per 1 EA'],['Total stock / value','540 EA / ₹1,29,200','Updated by every movement']]},
+ {n:'Sales',lv:['sales','plant'],why:'Sales data is per sales organisation and channel (and partly per plant). Tyres are not sold, so Bharat Cycles maintains Sales views only for cycles. Covered in SD.',gbi:'Not needed for the MM exercise.',f:[['Sales unit','EA','Unit on customer orders'],['Delivering plant','LD00','Plant that ships'],['Tax classification','Full tax','For customer invoices'],['Item category group','NORM','Controls order processing']]}];
+let vi=0;
+const drawV=()=>{const v=V[vi];$('#vtabs').innerHTML=V.map((x,i)=>`<button type="button" role="tab" aria-selected="${i===vi}" class="${i===vi?'on':''}" data-i="${i}">${x.n}</button>`).join('');
+ $('#lvls').innerHTML=LV.map(([k,n,t,d])=>`<div class="lvl ${v.lv.includes(k)?'on':''}"><span><b>${n}</b><br><span class="note">${d}</span></span><span class="chip ${v.lv.includes(k)?'r':''}">table ${t}</span></div>`).join('');
+ $('#vwhy').innerHTML=`<b>${v.n}:</b> ${v.why}`;$('#vfields').innerHTML=v.f.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');$('#vgbi').textContent=v.gbi};
+$('#vtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){vi=+b.dataset.i;drawV()}});drawV();
+
+/* ---------- material types ---------- */
+const MT=[['ROH','Raw material','✓','—','—','Steel tubes, tyres, chains'],['HALB','Semi-finished','✓','✓','—','Welded, painted frame'],['FERT','Finished product','—','✓','✓','Complete gear cycle'],['HAWA','Trading good','✓','—','✓','Helmets, bells, locks'],['VERP','Packaging','✓','—','—','Cartons for cycles'],['NLAG','Non-stock material','✓','—','—','Cleaning cloth for the workshop'],['DIEN','Service','✓','—','✓','Annual maintenance of welding machines']];
+$('#mtypes').innerHTML=MT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+const SI=[['Steel tubes for frames','ROH','Bought and used to make cycles.'],['Welded, painted frame','HALB','Made in-house, not yet sellable.'],['Complete gear cycle','FERT','Made in-house and sold.'],['Helmet bought and resold','HAWA','Bought and sold unchanged.'],['Cartons to pack cycles','VERP','Packaging material.'],['Machine maintenance contract','DIEN','A service, not a physical item.']];
+$('#sorter').innerHTML=SI.map(([n],i)=>`<div><label for="so${i}" style="font-weight:600">${n}</label><select class="sel" id="so${i}" data-i="${i}" style="margin-top:6px"><option value="">Choose a type…</option>${MT.map(m=>`<option value="${m[0]}">${m[0]} · ${m[1]}</option>`).join('')}</select><p class="res" id="sr${i}"></p></div>`).join('');
+$('#sorter').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const i=+s.dataset.i,r=$('#sr'+i);if(!s.value){r.textContent='';return}const okk=s.value===SI[i][1];r.className='res '+(okk?'good':'bad');r.textContent=okk?'Correct. '+SI[i][2]:'Not quite, try again.'});
+
+/* ---------- units ---------- */
+const drawU=()=>{const b=Math.max(0,Math.min(20,+$('#uBox').value||0)),s=Math.max(1,Math.min(24,+$('#uSize').value||1));$('#uOut').textContent=`${b*s} EA`;
+ const n=Math.min(b*s,120);$('#uPieces').innerHTML=Array.from({length:n},(_,i)=>`<i class="${Math.floor(i/s)%2?'bx':''}" style="animation-delay:${(i*.015).toFixed(3)}s"></i>`).join('')+(b*s>120?'<span class="note">… and more</span>':'')};
+['uBox','uSize'].forEach(id=>$('#'+id).addEventListener('input',drawU));drawU();
+
+/* ---------- MAP ---------- */
+const drawM=()=>{const q=+$('#mQ').value||0,p=+$('#mP').value||0,rq=+$('#rQ').value||0,rp=+$('#rP').value||0;const tq=q+rq,tv=q*p+rq*rp,map=tq?tv/tq:0;
+ $('#mOut').textContent=inr(map);$('#mSum').textContent=`(${q} × ${inr(p)} + ${rq} × ${inr(rp)}) ÷ ${tq} EA = ${inr(map)} · stock value ${inr(tv)}`;
+ const mx=Math.max(q*p,rq*rp,tv,1);$('#mBars').innerHTML=[['Old stock',q*p,'#7b8794'],['This receipt',rq*rp,'var(--blue)'],['New total',tv,'#e3a21a']].map(([l,v,c])=>`<div class="hbar"><span>${l}</span><span class="t"><span style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></span></span><span class="num">${inr(v)}</span></div>`).join('');
+ const diff=rq*(rp-p);$('#sOut').innerHTML=`<b>If price control were S (standard ${inr(p)}):</b> stock stays valued at ${inr(p)} per EA (${inr(tq*p)} in total). The difference of ${rq} × (${inr(rp)} − ${inr(p)}) = <b>${inr(diff)}</b> goes to the price difference account${diff<0?' as a gain':''}.`};
+['mQ','mP','rQ','rP'].forEach(id=>$('#'+id).addEventListener('input',drawM));drawM();
+
+/* ---------- BP levels ---------- */
+const BL=[{n:'General data',s:'Client level · role 000000',f:[['BP number','1000101','Unique ID from the grouping number range'],['Name / search term','Punjab Tyre Works / PTW','How buyers find it'],['Address','Focal Point, Ludhiana, Punjab','Printed on POs'],['GSTIN','03ABCCP1234K1Z5 (sample)','State 03 = Punjab'],['PAN','ABCCP1234K (sample)','Income-tax ID; 4th letter C = company'],['Bank','A/c and IFSC (sample)','Needed for NEFT/RTGS payment']]},
+ {n:'Company code data',s:'Company code IN00 · role FLVN00',f:[['Reconciliation account','Accounts payable – domestic','Totals all supplier balances in the G/L'],['Payment terms','Net 30 days','Due date for invoices'],['Payment methods','NEFT, RTGS','How the bank pays'],['Withholding tax','TDS type as applicable','Tax deducted at source'],['MSME status','Small enterprise','Must pay within 45 days']]},
+ {n:'Purchasing org data',s:'Purchasing org IN00 · role FLVN01',f:[['Order currency','INR','Currency of POs'],['Payment terms','Net 30 days','Copied into POs'],['Incoterms','Delivered to LD00','Who pays freight and bears risk'],['GR-based invoice verification','✓','Invoice matched to each delivery'],['Minimum order value','₹10,000','Supplier will not take smaller orders']]}];
+let bi=0;const drawB=()=>{$('#bpl').innerHTML=BL.map((b,i)=>`<button type="button" class="${i===bi?'on':''}" data-i="${i}"><b>${b.n}</b><span class="note">${b.s}</span></button>`).join('');$('#bpf').innerHTML=BL[bi].f.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')};
+$('#bpl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bi=+b.dataset.i;drawB()}});drawB();
+
+/* ---------- GSTIN decoder ---------- */
+const ST={'01':'Jammu & Kashmir','02':'Himachal Pradesh','03':'Punjab','04':'Chandigarh','05':'Uttarakhand','06':'Haryana','07':'Delhi','08':'Rajasthan','09':'Uttar Pradesh','10':'Bihar','19':'West Bengal','20':'Jharkhand','21':'Odisha','22':'Chhattisgarh','23':'Madhya Pradesh','24':'Gujarat','27':'Maharashtra','29':'Karnataka','30':'Goa','32':'Kerala','33':'Tamil Nadu','36':'Telangana','37':'Andhra Pradesh'};
+const PT={P:'Individual person',C:'Company',F:'Firm / LLP',H:'Hindu undivided family',A:'Association of persons',T:'Trust',B:'Body of individuals',L:'Local authority',J:'Artificial juridical person',G:'Government'};
+const GC=[['State code','#d9362b',2],['PAN','#1747d1',10],['Entity number','#7fb069',1],['Default Z','#7b8794',1],['Check character','#b97800',1]];
+$('#gLeg').innerHTML=GC.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');
+const drawGst=()=>{const v=$('#gIn').value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,15);let i=0,h='';GC.forEach(([,c,n])=>{for(let k=0;k<n;k++){h+=`<span style="background:${c};opacity:${v[i]?1:.25}">${esc(v[i]||'·')}</span>`;i++}});$('#gBoxes').innerHTML=h;
+ const okf=/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v);
+ if(v.length<15){$('#gOut').innerHTML=`<b>${15-v.length} more character${15-v.length===1?'':'s'} needed.</b> A GSTIN always has 15.`;return}
+ if(!okf){$('#gOut').innerHTML='<b class="bad">Pattern does not match.</b> Expected: 2 digits, 5 letters, 4 digits, 1 letter, 1 entity character, Z, 1 check character.';return}
+ $('#gOut').innerHTML=`<p><b>State ${esc(v.slice(0,2))}:</b> ${esc(ST[v.slice(0,2)]||'a state or UT code not in this short list')}</p><p><b>PAN ${esc(v.slice(2,12))}:</b> 4th letter ${esc(v[5])} = ${esc(PT[v[5]]||'unknown holder type')}</p><p><b>Entity ${esc(v[12])}:</b> registration number ${esc(v[12])} for this PAN in this state</p><p class="note">Z is fixed; the last character is a check digit calculated from the other 14.</p>`};
+$('#gIn').addEventListener('input',drawGst);drawGst();
+
+/* ---------- conditions ---------- */
+const drawC=()=>{const g=+$('#cG').value||0,d=+$('#cD').value||0,f=+$('#cF').value||0,q=Math.max(1,+$('#cQ').value||1),t=+$('#cT').value||0;const disc=g*d/100,net=g-disc+f,val=net*q,gst=val*t/100;
+ const mx=Math.max(g+f,1);$('#cBars').innerHTML=[['Gross price',g,'var(--blue)'],['− Discount '+d+'%',disc,'#d9362b'],['+ Freight',f,'#7b8794'],['= Net price',net,'#e3a21a']].map(([l,v,c])=>`<div class="hbar"><span>${l}</span><span class="t"><span style="width:${(v/mx*100).toFixed(1)}%;background:${c}"></span></span><span class="num">${inr(v)}</span></div>`).join('');
+ $('#cOut').innerHTML=`<p>PO net value: ${q} × ${inr(net)} = <b>${inr(val)}</b></p><p>GST at ${t}% (from tax code): ${inr(gst)} · invoice total <b>${inr(val+gst)}</b></p>`};
+['cG','cD','cF','cQ','cT'].forEach(id=>$('#'+id).addEventListener('input',drawC));drawC();
+
+/* ---------- tolerance ---------- */
+const drawT=()=>{const q=+$('#tQ').value,p=(q-500)/5;let m;
+ if(q<475)m=`<b class="bad">${q} EA (${p.toFixed(0)}%): below the 5% under-delivery tolerance.</b> SAP warns; the order stays open for the missing quantity.`;
+ else if(q>550)m=`<b class="bad">${q} EA (+${p.toFixed(0)}%): above the 10% over-delivery tolerance.</b> SAP blocks the goods receipt for the extra quantity.`;
+ else m=`<b class="good">${q} EA (${p>0?'+':''}${p.toFixed(0)}%): within tolerance.</b> The goods receipt is accepted${q<500?' and the order can be closed':''}.`;
+ $('#tOut').innerHTML=m};
+$('#tQ').addEventListener('input',drawT);drawT();
+
+/* ---------- source list ---------- */
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SL=[['Punjab Tyre Works',0,11,1,0],['Delhi Rubber Co.',3,8,0,0],['Chennai Tyres',0,11,0,1]];
+$('#sM').innerHTML=MN.map((m,i)=>`<option value="${i}" ${i===1?'selected':''}>${m}</option>`).join('');
+const drawS=()=>{const m=+$('#sM').value;let fixed=null;const ok=SL.map(([n,a,b,f,bl])=>{const v=m>=a&&m<=b&&!bl;if(v&&f)fixed=n;return v});
+ $('#sRows').innerHTML=SL.map(([n,a,b,f,bl],i)=>`<tr class="${ok[i]?(n===fixed?'pick':''):'no'}"><td><b>${n}</b></td><td>${MN[a].slice(0,3)}–${MN[b].slice(0,3)}</td><td>${f?'★':''}</td><td>${bl?'✕':''}</td><td>${bl?'blocked':ok[i]?(n===fixed?'proposed':'allowed'):'not valid this month'}</td></tr>`).join('');
+ const allowed=SL.filter((_,i)=>ok[i]).map(s=>s[0]);
+ $('#sMsg').innerHTML=`<b>${MN[m]}:</b> allowed suppliers are ${allowed.join(' and ')}. ${fixed?`SAP proposes the fixed source, <b>${fixed}</b>.`:'No fixed source is valid, so the buyer chooses.'} Chennai Tyres is blocked after a quality complaint, so an order to it is refused.`};
+$('#sM').addEventListener('change',drawS);drawS();
+
+/* ---------- quota ---------- */
+const drawQ2=()=>{const a=+$('#qS').value/100;$('#qV').textContent=Math.round(a*100);let qa=0,qb=0,h='';
+ for(let i=0;i<10;i++){const ra=qa/a,rb=qb/(1-a);if(ra<=rb){qa+=100;h+=`<span style="background:var(--blue);animation-delay:${i*.08}s">#${i+1} Punjab</span>`}else{qb+=100;h+=`<span style="background:#d9362b;animation-delay:${i*.08}s">#${i+1} Delhi</span>`}}
+ $('#qT').innerHTML=h;$('#qSum').innerHTML=`Punjab Tyre Works gets <b>${qa} EA</b>, Delhi Rubber Co. gets <b>${qb} EA</b>. Each time, the supplier with the lowest quota rating (allocated ÷ quota) wins.`};
+$('#qS').addEventListener('input',drawQ2);drawQ2();
+
+/* ---------- spot the error ---------- */
+const ER=[['Material type','FERT (finished product)',1,'A helmet that is bought and resold is a trading good, HAWA.'],['Description','HELMET ADULT M RED',0,'Fine: noun first, then size and colour.'],['Base unit','EA',0,'Correct: helmets are counted in pieces.'],['Material group','HELMETS',0,'Correct.'],['Purchasing group','(blank)',1,'Without a purchasing group no buyer is responsible; POs need it.'],['Valuation class','7920 (finished products)',1,'Trading goods use 3100, otherwise stock posts to the wrong account.'],['Price control','V moving average',0,'Fine for a bought item.'],['Supplier GSTIN','27ABCCP1234K1Z5, address Ludhiana',1,'27 is Maharashtra. A Ludhiana (Punjab) GSTIN starts with 03.']];
+let flags=new Set(),checked=false;
+const drawE=()=>{$('#err').innerHTML=ER.map(([f,v,bad,ex],i)=>{let c=flags.has(i)?'flag':'';if(checked)c=(!!bad===flags.has(i))?'right':'wrong';return `<button type="button" class="${c}" data-i="${i}" aria-pressed="${flags.has(i)}"><b>${f}</b><span>${esc(v)}</span>${checked&&(bad||flags.has(i))?`<small>${bad?'❌ Error: ':'✓ This one was fine: '}${ex}</small>`:''}</button>`}).join('');
+ if(checked){const right=ER.filter((e,i)=>!!e[2]===flags.has(i)).length;$('#eOut').innerHTML=`<b>${right} of ${ER.length}</b> fields judged correctly. There were 4 errors.`}else $('#eOut').textContent=`${flags.size} field${flags.size===1?'':'s'} flagged.`};
+$('#err').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||checked)return;const i=+b.dataset.i;flags.has(i)?flags.delete(i):flags.add(i);drawE()});
+$('#eChk').onclick=()=>{checked=true;drawE()};$('#eRst').onclick=()=>{checked=false;flags=new Set();drawE()};drawE();
+
+/* ---------- SAP walkthrough ---------- */
+const STP=[
+ {t:'MM01',h:'Create Material (Initial Screen)',f:[['Material','HELM-###'],['Industry sector','as per sheet'],['Material type','HAWA Trading goods',1]],x:'Start MM01. Type the material number from your sheet (or leave it blank if numbers are internal). Pick the industry sector and the material type <b>Trading goods</b>. Press Enter.'},
+ {t:'MM01',h:'Select View(s)',f:[['Basic data 1','✓'],['Purchasing','✓',1],['MRP 1','✓'],['Plant data / Stor. 1','✓'],['Accounting 1','✓']],x:'Tick only the views your sheet lists. Each ticked view becomes a tab you must fill. Views can be added later with MM01 again.'},
+ {t:'MM01',h:'Organizational Levels',f:[['Plant','MI00',1],['Storage location','TG00']],x:'This is Lesson 1 in action: SAP asks <b>where</b> the plant-level and storage-level data belongs. Use the plant and storage location from your sheet, for example Miami MI00 and trading goods TG00.'},
+ {t:'MM01',h:'Basic data 1',f:[['Material description','Helmet ###',1],['Base unit of measure','EA'],['Material group','as per sheet'],['Gross weight / unit','as per sheet']],x:'Client-level data: it is the same for every plant. Use a description that includes your ### so you can find it again.'},
+ {t:'MM01',h:'Purchasing',f:[['Purchasing group','N00',1],['Order unit','(optional)'],['GR processing time','as per sheet']],x:'Plant-level data for buyers. N00 is GBI\'s North America purchasing group.'},
+ {t:'MM01',h:'MRP 1 / Plant data',f:[['MRP type','as per sheet',1],['Storage conditions','(optional)']],x:'Fill only what the sheet asks; MRP is explained in a later lesson. Press Enter to move through the tabs.'},
+ {t:'MM01',h:'Accounting 1',f:[['Valuation class','3100',1],['Price control','V'],['Moving price','as per sheet']],x:'3100 sends the helmet\'s stock value to the trading goods account. V means the price follows each purchase. Save.',m:'Material HELM-### created'},
+ {t:'BP',h:'Create Organization: Supplier',f:[['Grouping','as per sheet'],['Name','your supplier ###',1],['Address / search term','as per sheet'],['Role','FLVN00 FI Vendor']],x:'Start BP, choose <b>Organization</b>, enter name and address (general data). Then change the role to FLVN00 and open <b>Company Code</b>.'},
+ {t:'BP',h:'Role FLVN00: Company code data',f:[['Company code','US00'],['Reconciliation account','as per sheet',1],['Payment terms','as per sheet']],x:'Company-code data for accounts: the reconciliation account links this supplier to accounts payable. Then switch role to FLVN01.'},
+ {t:'BP',h:'Role FLVN01: Purchasing data',f:[['Purchasing organization','US00'],['Order currency','USD',1],['GR-based inv. verif.','✓ if the sheet says so']],x:'Purchasing-org data for buyers. Save and note the BP number SAP gives you.',m:'Business partner 1000xxx created'},
+ {t:'ME11',h:'Create Info Record (Initial Screen)',f:[['Supplier','your BP number'],['Material','HELM-###'],['Purchasing organization','US00'],['Plant','MI00'],['Info category','Standard',1]],x:'Link your material and supplier for purchasing org US00. Standard category for normal buying.'},
+ {t:'ME11',h:'Purchasing Org Data 1',f:[['Planned delivery time','as per sheet'],['Purchasing group','N00'],['Standard quantity','as per sheet'],['Net price','as per sheet',1]],x:'This price and delivery time will be proposed automatically in Lesson 3 when you create the purchase order. Save.',m:'Info record 53000xxxxx created'},
+ {t:'ME01',h:'Maintain Source List',f:[['Material / Plant','HELM-### / MI00'],['Valid from – to','today – end of year'],['Supplier / Purch. org','your BP / US00'],['Fixed','✓',1]],x:'Approve your supplier for this material and plant and mark it fixed, so it is proposed on requisitions. Save.',m:'Source list saved'},
+ {t:'MM03',h:'Check your work',f:[['MM03','display material',1],['BP','display supplier'],['ME13','display info record'],['ME03','display source list']],x:'Display each record (never change mode for checking). Write the four numbers in your notebook: you need them for the purchase order in Lesson 3.'}];
+let si=0;
+const drawSt=()=>{const s=STP[si];$('#stDots').innerHTML=STP.map((x,i)=>`<button type="button" class="${i===si?'on':''}" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+ $('#stWin').innerHTML=`<div class="sapbar"><span>${esc(s.h)}</span><span>${esc(s.t)}</span></div><div class="sapbody">${s.f.map(([l,v,h])=>`<div class="sf ${h?'hl':''}"><span>${esc(l)}</span><em>${esc(v)}</em></div>`).join('')}</div>${s.m?`<div class="sapmsg">✓ ${esc(s.m)}</div>`:''}`;
+ $('#stTxt').innerHTML=`<p class="tag">Step ${si+1} of ${STP.length} · <kbd>${s.t}</kbd></p><h4>${esc(s.h)}</h4><p>${s.x}</p>`;$('#stPrev').disabled=si===0;$('#stNext').textContent=si===STP.length-1?'Start again':'Next step'};
+$('#stDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;drawSt()}});
+$('#stPrev').onclick=()=>{if(si>0){si--;drawSt()}};$('#stNext').onclick=()=>{si=si<STP.length-1?si+1:0;drawSt()};drawSt();
+
+/* ---------- quiz ---------- */
+const Q=[
+ ["Which data is stored at client level in the material master?",["Purchasing group","Material description and base unit","Reorder point","Storage bin"],1,"Basic data (description, base unit, material group) is the same in every plant: client level, table MARA."],
+ ["Ludhiana and Pune need different reorder points for the same tyre. Why is that possible?",["MRP data is stored per plant","Each plant has its own client","Reorder point is in Basic data","It is not possible"],0,"MRP views are plant-level data (MARC), so every plant can plan differently."],
+ ["A helmet bought from a supplier and resold unchanged has which material type?",["ROH","HALB","FERT","HAWA"],3,"HAWA = trading goods."],
+ ["What links a material to the correct G/L stock account?",["Material group","Valuation class","Industry sector","Purchasing group"],1,"The valuation class in the Accounting view determines the stock account."],
+ ["Stock 40 EA at ₹230, receipt 500 EA at ₹240, price control V. New price?",["₹230.00","₹235.00","₹239.26","₹240.00"],2,"(40×230 + 500×240) ÷ 540 = ₹239.26."],
+ ["Under price control S, where does the difference between PO price and standard price go?",["Into the material price","To a price difference account","To the supplier","Nowhere"],1,"Stock stays at standard; the variance goes to a price difference account."],
+ ["In S/4HANA a supplier is created with…",["XK01","MM01","BP","ME11"],2,"Transaction BP, with supplier roles FLVN00 and FLVN01."],
+ ["Which BP level holds the reconciliation account?",["General data","Company code data","Purchasing org data","Info record"],1,"The reconciliation account is accounting data per company code (role FLVN00)."],
+ ["In GSTIN 03ABCCP1234K1Z5, what does 03 mean?",["Entity number","Punjab","Check digit","Company"],1,"The first two digits are the state code: 03 = Punjab."],
+ ["Which record stores the agreed price for one material from one supplier?",["Material master","Source list","Purchasing info record","Quota arrangement"],2,"The info record: material + supplier + purchasing org (+ plant)."],
+ ["Ordered 500 EA, over-delivery tolerance 10%. Which quantity is blocked?",["520","550","560","500"],2,"Up to 550 is allowed; 560 is above the 10% limit."],
+ ["Which record lists approved suppliers with validity dates and a fixed source?",["Source list","Info record","BP grouping","Material group"],0,"The source list (ME01)."],
+ ["Quota 70/30 between two suppliers. The next requisition goes to…",["Always the 70% supplier","The supplier with the lowest quota rating","The cheapest supplier","A random supplier"],1,"SAP picks the lowest quota rating = allocated quantity ÷ quota."],
+ ["An old material is no longer needed. The right action is…",["Delete it from the database","Flag it for deletion (MM06)","Rename it","Change its type"],1,"Flag for deletion, then archive; old documents still refer to it."]];
+let ans={};
+const drawQ=()=>{$('#qs').innerHTML=Q.map(([q,o,a,ex],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>{const d=ans[i]!==undefined;const cls=d?(j===a?'right':(j===ans[i]?'wrong':'')):'';return `<button type="button" class="${cls}" data-q="${i}" data-o="${j}" ${d?'aria-disabled="true"':''}>${t}</button>`}).join('')}</div>${ans[i]!==undefined?`<p class="fb"><b>${ans[i]===a?'Correct.':'Not quite.'}</b> ${ex}</p>`:''}</div>`).join('');
+ const n=Object.keys(ans).length,r=Object.keys(ans).filter(i=>ans[i]===Q[i][2]).length;$('#score').textContent=`${r} correct · ${n} / ${Q.length} answered`};
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(ans[i]!==undefined)return;ans[i]=+b.dataset.o;drawQ()});
+$('#qReset').onclick=()=>{ans={};drawQ()};drawQ();
+
+/* ---------- nav ---------- */
+const links=$$('nav a');
+const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+$$('section[id]').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
