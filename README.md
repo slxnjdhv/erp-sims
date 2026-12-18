@@ -6,6 +6,8 @@ Interactive teaching pages for an SAP MM (Materials Management) course.
 
 - `L2-MM-Master-Data.html` — Lesson 2: master data. Material master (views, org levels, material types, units, valuation and price control), business partner (roles, data levels, reconciliation account, GSTIN/PAN/MSME/TDS), purchasing info record (categories, conditions, tolerances), source list and quota arrangement, a spot-the-error exercise and a step-by-step SAP walkthrough.
 
+- `L3-MM-Requisition-Order.html` — Lesson 3: purchase requisition and purchase order. Clickable PR and PO screens, source determination, order value with GST, document types, item categories and account assignment, approval simulator, PR to PO conversion, the life of a PO, a spot-the-error exercise and an SAP walkthrough.
+
 Open the HTML file in any browser; it needs no build step.
 
 Grading weights and the course plan are examples; the official syllabus takes precedence. GBI is a teaching company by SAP University Alliances. Bharat Cycles is fictional.

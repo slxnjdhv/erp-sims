@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L3 MM Purchase Requisition and Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lesson handout students click through, clear and friendly
+   IDEA a cycle-maker's workshop manual: record cards, parts lists, a glossary at the back
+   PICTURE one request travelling from the store, past the approver and buyer, to the supplier
+   COLOUR white ground, cobalt blue dominant, signal red accent, amber for prices, ink black
+   TYPE Barlow Condensed (jersey lettering) + Barlow
+   LAYOUT blue hero band; full-width bands, two columns above 900px, stacked below 600px; keyword card pops up at the bottom */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121417,#eef0f2);--muted:light-dark(#545b67,#a7aeba);--blue:light-dark(#1747d1,#7b9dff);--hero:#e8f0ff;--red:light-dark(#d9362b,#ff6b5e);--amber:light-dark(#b97800,#f2b632);--tint:light-dark(#eef2fc,#161b27);--line:light-dark(#d5dae3,#2b313d);--ok:light-dark(#127a46,#4fd18e);--sun:light-dark(#fff4d6,#2a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(30px,4vw,42px)}
+h3{font-size:24px;margin-top:1.4em}
+h4{font-size:20px}
+p{margin:0 0 1em;max-width:72ch}
+ul,ol{padding-left:1.3em}
+li{margin-bottom:.3em}
+a{color:var(--blue)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--tint)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;font-size:15px}
+nav a:hover,nav a.on{background:var(--blue);color:#fff}
+.hero{background:linear-gradient(180deg,#e8f0ff,#f7faff);color:var(--ink)}
+.hero p{color:#2a3140;font-size:18px}
+.hero a{color:var(--blue)}
+.lede{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+button,select,input{font:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-weight:600;cursor:pointer}
+.btn.on,.btn:hover{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kw{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;font-weight:600;text-decoration:underline dotted var(--blue) 2px;text-underline-offset:3px}
+.kw:hover{color:var(--blue)}
+.hero .kw{text-decoration-color:var(--blue)}
+.hero .kw:hover{color:var(--blue)}
+.explain{background:var(--sun);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.explain>b:first-child{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.out{border-left:4px solid var(--red);padding:10px 16px;background:var(--bg);border-radius:0 10px 10px 0}
+.out p{margin:.3em 0}
+kbd{font:600 14px ui-monospace,Menlo,monospace;background:var(--tint);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ill{display:block;width:100%;height:auto;background:var(--tint);border-radius:10px;margin:10px 0 6px}
+.alt .ill{background:var(--bg)}
+.bigill{max-width:460px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h4{color:var(--blue)}
+/* hero assembly */
+.asm{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(23,71,209,.10)}
+.srcs{display:grid;gap:10px}
+.scard,.pocard{background:#f7f9fd;border:1px solid var(--line);color:#121417;border-radius:12px;padding:10px 12px;border-top:6px solid var(--c)}
+.scard h4,.pocard h4{font-size:18px;margin-bottom:6px;color:#121417}
+.f{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;font-size:14px;background:#f1f3f7}
+.pocard{--c:#121417}
+.pocard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}
+.pocard dt{color:#545b67}
+.pocard dd{margin:0}
+.arr{font-size:34px;text-align:center;color:var(--blue)}
+/* explorers */
+.lvls{display:grid;gap:8px}
+.lvl{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lvl b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.lvl.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.lvl:nth-child(2){margin-left:18px}.lvl:nth-child(3){margin-left:36px}.lvl:nth-child(4){margin-left:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{min-height:44px;border-radius:10px 10px 0 0;border:1.5px solid var(--line);border-bottom:3px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;cursor:pointer;font-weight:600}
+.tabs button.on{border-color:var(--blue);border-bottom-color:var(--red);color:var(--blue)}
+.fields td:first-child{font-weight:600;width:38%}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--blue);color:#fff}
+.chip.r{background:var(--red)}
+.chip.a{background:var(--amber);color:#fff}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11em,100%),1fr));gap:12px;margin-bottom:14px}
+.ctl label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.ctl input,.ctl select,.sel{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--blue);font-weight:700}
+.hbar{display:grid;grid-template-columns:9em minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hbar .t{height:22px;border-radius:5px;background:var(--line);overflow:hidden}
+.hbar .t span{display:block;height:100%;transition:width .5s}
+.pieces{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.pieces i{width:16px;height:16px;border-radius:4px;background:var(--blue);animation:pop .4s both}
+.pieces i.bx{background:var(--amber)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));gap:10px}
+.sort div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.sort .res{font-size:14px;margin:6px 0 0;min-height:1.4em}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+.gst{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}
+.gst span{display:grid;place-items:center;width:30px;height:40px;border-radius:6px;font:700 18px ui-monospace,Menlo,monospace;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bpl{display:grid;gap:8px}
+.bpl button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;cursor:pointer}
+.bpl button:nth-child(2){margin-left:18px}.bpl button:nth-child(3){margin-left:36px}
+.bpl button.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.bpl b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block}
+.src tr.pick td{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.src tr.no td{opacity:.45}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tokens span{min-width:60px;padding:6px 8px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;text-align:center;animation:pop .35s both}
+.err{display:grid;gap:6px}
+.err button{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;text-align:left;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;cursor:pointer}
+.err button.flag{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--bg))}
+.err button.right{border-color:var(--ok)}
+.err button.wrong{border-color:var(--red)}
+.err small{grid-column:1/-1;font-size:14px}
+/* SAP mock */
+.sapwin{border:1px solid #9aa3b2;border-radius:10px;overflow:hidden;background:#f5f6f8;color:#121417;font-size:15px}
+.sapbar{background:#354a5f;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.sapbody{padding:14px;display:grid;gap:8px}
+.sf{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px;align-items:center}
+.sf span{color:#3b4350}
+.sf em{font-style:normal;background:#fff;border:1px solid #b8c0cc;border-radius:4px;padding:4px 8px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:30px}
+.sf.hl em{border:2px solid #d9362b;background:#fff7e0;animation:hl 1.6s ease-in-out infinite}
+@keyframes hl{50%{box-shadow:0 0 0 5px rgba(217,54,43,.18)}}
+.sapmsg{background:#e6f4ea;color:#127a46;padding:8px 12px;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dots button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.dots button.on{background:var(--red);border-color:var(--red);color:#fff}
+/* glossary, popup, quiz */
+#pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(460px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:18px 20px;box-shadow:0 12px 36px rgba(0,0,0,.22)}
+#pop[hidden]{display:none}
+#pop h3{font-size:28px;color:var(--blue);margin:0 44px 0 0}
+#pop .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.gl dt{font-weight:600;color:var(--muted);font-size:14px;margin-top:10px}
+.gl dd{margin:2px 0 0}
+.gsearch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.gsearch input{min-height:44px;font-size:16px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(19em,100%),1fr));gap:14px}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.gcard h4{color:var(--blue);font-size:22px;margin-bottom:2px}
+.gcard p{margin:.4em 0;font-size:15.5px}
+.lbl{font-weight:600}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.q>p{font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14em,100%),1fr));gap:8px}
+.opts button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:15px}
+.score{position:sticky;top:70px;z-index:2;display:inline-flex;background:var(--blue);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600;margin-bottom:14px}
+footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);font-size:15px}
+footer a{color:var(--blue)}
+.xdoc{border:1.5px solid #b8c0cc;border-radius:10px;overflow:hidden;margin:8px 0 12px;background:#fff;font-size:14.5px;color:#121417}
+.xbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;background:#dbe6ff;padding:8px 12px;font-weight:700;color:#13245c}
+.xbar span:last-child{font-weight:600;color:#1747d1}
+.xr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:3px 10px;padding:7px 12px;border-top:1px solid #e3e7ee}
+.xr:nth-child(odd){background:#fafbfd}
+.xf{font-weight:600;color:#3b4350}
+.xv{justify-self:start;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:#fff8e1;border:1px solid #f0d58a;border-radius:4px;padding:1px 6px;overflow-wrap:anywhere}
+.xm{grid-column:2;color:#545b67;font-size:13.5px}
+.dlbl{font-weight:700;color:var(--blue);margin:14px 0 0}
+@media(max-width:600px){.xr{grid-template-columns:minmax(0,1fr)}.xm{grid-column:1}}
+.pts,section ul:not([class]){margin:0 0 14px;padding-left:0;list-style:none;max-width:72ch}
+.pts li,section ul:not([class])>li{position:relative;padding-left:22px;margin-bottom:7px}
+.pts li::before,section ul:not([class])>li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--red);transform:rotate(45deg)}
+.explain .pts{margin:6px 0 0}
+.kw{background:linear-gradient(transparent 52%,#d6e4ff 52%);padding:0 2px;border-radius:2px}
+section li b,.out b,.card b{background:linear-gradient(transparent 58%,#ffe58a 58%);padding:0 1px}
+.kstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px;margin:6px 0 18px}
+.kmini{display:block;text-align:left;border:1.5px solid #cfdaf5;border-radius:12px;background:#fff;padding:8px 10px 10px;cursor:pointer;color:var(--ink);font:inherit;font-size:14px;line-height:1.4}
+.kmini:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(23,71,209,.12)}
+.kmini .ill{margin:0 0 6px;background:var(--tint)}
+.kmini b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;color:var(--blue)}
+.kmini span{display:block;color:#3b4350}
+.kmini em{display:block;font-style:normal;font-size:13px;color:var(--red);font-weight:600;margin-top:4px}
+/* lesson 3 parts */
+.fform{display:grid}
+.fform button{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:44px;border:0;border-left:5px solid transparent;border-bottom:1px solid #dfe3ea;background:none;color:#121417;padding:6px 12px;cursor:pointer}
+.fform button:hover{background:#eaf0ff}
+.fform button.on{background:#fff4d6;border-left-color:var(--red)}
+.fform em{font-style:normal;background:#fff;border:1px solid #b8c0cc;border-radius:4px;padding:4px 8px;font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.out h4{color:var(--blue)}
+.checks{display:grid;gap:2px;margin-bottom:12px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.ladder{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.ladder li{margin:0;display:flex;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;color:var(--muted)}
+.ladder li span{font-weight:400;font-size:14px}
+.ladder li.hit{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));color:var(--ink)}
+.codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.codes div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.codes span{display:block;font-size:13.5px;color:var(--muted);line-height:1.3}
+.codes strong{font:700 26px "Barlow Condensed",sans-serif;color:var(--blue)}
+.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.sign button{border:2px solid var(--amber);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;min-height:96px;font-size:14px;line-height:1.35;cursor:pointer}
+.sign button:disabled{cursor:default;border-color:var(--line)}
+.sign strong{display:block;font:700 26px "Barlow Condensed",sans-serif}
+.sign span{display:block;font-weight:600;margin-top:4px}
+.sign .na{color:var(--muted);border-style:dashed}
+.sign button.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.sign .done span{color:var(--ok)}
+.split{display:flex;height:44px;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.split span{display:grid;place-items:center;font-weight:600;font-size:14px;transition:width .4s;white-space:nowrap;overflow:hidden}
+.life{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.life button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;padding:4px}
+.life .past{border-color:var(--ok);color:var(--ok)}
+.life .on{background:var(--blue);border-color:var(--blue);color:#fff}
+.faq details{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.faq summary{cursor:pointer;font-weight:600;padding:11px 14px}
+.faq p{padding:0 14px 12px;margin:0}
+.hero .pts{font-size:18px}
+.kmini{display:flex;flex-direction:column;justify-content:flex-start}
+.grid2+.kstrip{margin-top:18px}
+@media(max-width:600px){.fform button{grid-template-columns:minmax(0,1fr);gap:2px}.sign button{padding:8px 4px}}
+@media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.asm{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}.hbar{grid-template-columns:6.5em minmax(0,1fr) 6.5em}.sf{grid-template-columns:minmax(0,1fr)}.err button{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}.lvl:nth-child(n),.bpl button:nth-child(n){margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap lede">
+    <div>
+      <span class="tag" style="color:var(--blue)">Materials Management · Lesson 3 · <a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">back to Lesson 2</a></span>
+      <h1>MM Lesson 3: From “we need it” to “please send it”</h1>
+      <ul class="pts">
+        <li>Lesson 1 built the company. Lesson 2 filled in materials, suppliers and prices.</li>
+        <li>Today we buy something: the store asks with a <button class="kw" data-k="pr">purchase requisition</button>, and the buyer orders with a <button class="kw" data-k="po">purchase order</button>.</li>
+        <li>We follow one real-life case all the way: <b>500 tyres for the Ludhiana factory</b>.</li>
+      </ul>
+      <p style="font-size:16px">Click any highlighted word for a moving drawing and an example document.</p>
+    </div>
+    <div class="panel" id="heroSvg"></div>
+  </div>
+</header>
+
+<nav aria-label="Lesson sections"><div class="wrap">
+  <a href="#story">1 · Big picture</a><a href="#pr">2 · Requisition</a><a href="#source">3 · Finding a supplier</a><a href="#po">4 · Purchase order</a><a href="#types">5 · Types of buying</a><a href="#release">6 · Approval</a><a href="#convert">7 · PR to PO</a><a href="#after">8 · After the PO</a><a href="#check">9 · Mistakes &amp; doubts</a><a href="#sap">10 · SAP walkthrough</a><a href="#words">11 · Key words</a><a href="#quiz">12 · Quiz</a>
+</div></nav>
+
+<!-- 1 -->
+<section class="band" id="story"><div class="wrap">
+  <h2>A requisition asks inside the company; an order commits outside it</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts">
+        <li>A <b>purchase requisition (PR)</b> is an internal note: "We need this, please buy it." The supplier never sees it.</li>
+        <li>A <b>purchase order (PO)</b> is a formal letter to the supplier: "Send us this, at this price, by this date, and we will pay."</li>
+      </ul></div>
+      <h3>You already do this at home</h3>
+      <ul class="pts">
+        <li><b>The need:</b> someone writes "5 kg rice, 1 litre oil" on the kitchen list. That list is the <b>PR</b>.</li>
+        <li><b>The approval:</b> a parent looks at the list and says yes. That is the <b>release</b>.</li>
+        <li><b>The shop:</b> you decide which kirana store to use. That is <b>choosing the source</b>.</li>
+        <li><b>The order:</b> you phone the shop: "Send 5 kg rice at ₹60 a kg by evening." That is the <b>PO</b>.</li>
+        <li>A company does the same thing, but writes every step down so that anyone can check it later.</li>
+      </ul>
+      <h3>Where this lesson sits</h3>
+      <ul class="pts">
+        <li>These are the first two documents of the <button class="kw" data-k="p2p">procure-to-pay</button> cycle.</li>
+        <li>Goods receipt is Lesson 4. Invoice and payment are Lesson 5.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="scroll"><table><thead><tr><th>Question</th><th>Requisition (PR)</th><th>Order (PO)</th></tr></thead><tbody>
+        <tr><td>Who writes it?</td><td>The department that needs the item, or MRP</td><td>The buyer in the purchase department</td></tr>
+        <tr><td>Who reads it?</td><td>Only people inside the company</td><td>The supplier, stores and accounts</td></tr>
+        <tr><td>Is a supplier needed?</td><td>No, optional</td><td>Yes, always</td></tr>
+        <tr><td>Is a price needed?</td><td>Only an estimate</td><td>Yes, the agreed price</td></tr>
+        <tr><td>Is it legally binding?</td><td>No</td><td>Yes, once the supplier accepts it</td></tr>
+        <tr><td>Does it change stock?</td><td>No</td><td>No. Stock changes at goods receipt</td></tr>
+        <tr><td>Does it post to accounts?</td><td>No</td><td>No. Accounts are first touched at goods receipt</td></tr>
+        <tr><td>Transaction</td><td><kbd>ME51N</kbd></td><td><kbd>ME21N</kbd></td></tr>
+        <tr><td>Our example</td><td>0010000123</td><td>4500000123</td></tr>
+      </tbody></table></div>
+      <div class="explain" style="margin-top:16px"><b>Remember</b><ul class="pts"><li><b>PR = request. PO = promise.</b></li></ul></div>
+    </div>
+  </div>
+  <h3>Try it: PR, PO or both?</h3>
+  <p class="note">Choose an answer for each sentence. You see straight away whether it is right, and why.</p>
+  <div class="sort" id="which"></div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="pr"><div class="wrap">
+  <h2>The purchase requisition says what, how much, when and where</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Ramesh in the Ludhiana store sees only 40 tyres left. He cannot order himself, so he fills in a PR and Priya's purchase desk takes over.</li></ul></div>
+      <h3>Two ways a PR is born</h3>
+      <ul class="pts">
+        <li><b>By hand:</b> a <button class="kw" data-k="requisitioner">requisitioner</button> types it in <kbd>ME51N</kbd>. Good for one-off needs, such as a new printer.</li>
+        <li><b>Automatically:</b> <button class="kw" data-k="autopr">MRP creates it</button> when stock falls below the reorder point. Good for regular items, such as tyres.</li>
+      </ul>
+      <h3>Every PR answers five questions</h3>
+      <ul class="pts">
+        <li><b>What?</b> The material number, or a <button class="kw" data-k="freetext">short text</button> if the item has no material master.</li>
+        <li><b>How much?</b> Quantity and unit.</li>
+        <li><b>By when?</b> The delivery date.</li>
+        <li><b>Where?</b> Plant and storage location.</li>
+        <li><b>Who will buy it?</b> The purchasing group.</li>
+      </ul>
+    </div>
+    <div><div class="bigill" data-ill="pr"></div>
+      <ul class="pts">
+        <li>One PR can have many <b>items</b>: item 10 tyres, item 20 tubes, item 30 chains.</li>
+        <li>SAP numbers items in tens, so it stays easy to read.</li>
+        <li>Each item can later go to a <b>different supplier</b> and a different PO.</li>
+      </ul></div>
+  </div>
+  <h3>Click a field to see what it does</h3>
+  <p class="note">This is a simplified <kbd>ME51N</kbd> screen. Each explanation says who fills the field and what goes wrong if it is missing.</p>
+  <div class="grid2"><div class="sapwin"><div class="sapbar"><span>Create Purchase Requisition</span><span>ME51N</span></div><div class="fform" id="prF"></div></div><div class="out" id="prX" aria-live="polite"></div></div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="source"><div class="wrap">
+  <h2>SAP can suggest the supplier, because Lesson 2 stored the answers</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li><button class="kw" data-k="sourcedet">Source determination</button> means SAP looks through the master data and answers: "Who should we buy this from?"</li></ul></div>
+      <h3>The order in which SAP looks</h3>
+      <ol>
+        <li><b>Quota arrangement:</b> is the demand shared by percentage, such as 70 : 30? Then the supplier whose turn it is gets it.</li>
+        <li><b>Source list:</b> is there an approved or fixed supplier for this plant and date?</li>
+        <li><b>Contract or info record:</b> is there a running contract, or a recorded deal with a supplier?</li>
+        <li><b>Nothing found:</b> the buyer chooses a supplier, or asks several for quotations (Lesson 6).</li>
+      </ol>
+      <h3>Where a buyer does this</h3>
+      <ul class="pts">
+        <li>On the PR item, open the <b>Source of Supply</b> tab and choose <b>Assign Source of Supply</b>.</li>
+        <li>For many PRs together, use <kbd>ME56</kbd> (assign) or <kbd>ME57</kbd> (assign and process).</li>
+        <li>A PR with a supplier attached is "assigned". It is now ready to become a PO.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Supplier finder</h4>
+      <p class="note">Tick the master data that exists for the 26-inch tyre and see which supplier SAP suggests. This is a simplified version of SAP's search.</p>
+      <div class="checks" id="srcC"></div>
+      <ol class="ladder" id="srcL"></ol>
+      <div class="out" id="srcO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="po"><div class="wrap">
+  <h2>A purchase order has three layers: header, items and item details</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Think of a restaurant bill. The top shows the restaurant and your table (<b>header</b>). The middle lists the dishes (<b>items</b>). Each dish has its own notes, such as "less spicy" (<b>item details</b>).</li></ul></div>
+      <ul class="pts">
+        <li><button class="kw" data-k="header">Header</button>: true for the whole order. Supplier, purchasing org, company code, currency, payment terms.</li>
+        <li><button class="kw" data-k="item">Item</button>: one line for each thing you buy. Material, quantity, price, plant.</li>
+        <li><button class="kw" data-k="itemdetail">Item details</button>: the fine print of one line. <button class="kw" data-k="schedline">Delivery schedule</button>, tax, conditions, tolerances, and the <button class="kw" data-k="grflag">receipt and invoice ticks</button>.</li>
+      </ul>
+      <h3>One order, one supplier</h3>
+      <ul class="pts">
+        <li>A PO has exactly <b>one supplier</b>, but as many items as you like.</li>
+        <li>Tyres from Punjab Tyre Works and paint from Ludhiana Paints need <b>two POs</b>.</li>
+        <li>After saving, you <b>cannot change the supplier</b>. Delete the items and create a new PO.</li>
+      </ul>
+    </div>
+    <div><div class="bigill" data-ill="po"></div></div>
+  </div>
+  <h3>Click through the three layers</h3>
+  <div class="tabs" id="poT" role="tablist"></div>
+  <div class="grid2"><div class="sapwin"><div class="sapbar"><span id="poH"></span><span>ME21N</span></div><div class="fform" id="poF"></div></div><div class="out" id="poX" aria-live="polite"></div></div>
+
+  <h3>How the order value is built</h3>
+  <div class="grid2">
+    <div>
+      <ul class="pts">
+        <li>The <button class="kw" data-k="netprice">net price</button> comes from the info record: gross price, minus discount, plus freight.</li>
+        <li><b>Net value</b> = quantity × net price.</li>
+        <li>The <button class="kw" data-k="taxcode">tax code</button> adds GST on top.</li>
+        <li><b>Supplier in the same state:</b> CGST + SGST, half each.</li>
+        <li><b>Supplier in another state:</b> IGST, the full rate.</li>
+        <li>GST paid on purchases can normally be claimed back as input tax credit, so it is not part of the stock value.</li>
+        <li><button class="kw" data-k="incoterms">Incoterms</button> say who pays for transport and who carries the risk on the way.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Order value calculator</h4>
+      <div class="ctl">
+        <div><label for="cQ">Quantity (EA)</label><input id="cQ" type="number" min="1" value="500"></div>
+        <div><label for="cP">Net price (₹ per EA)</label><input id="cP" type="number" min="0" step="0.5" value="240"></div>
+        <div><label for="cG">GST rate (sample, %)</label><input id="cG" type="number" min="0" max="40" value="18"></div>
+        <div><label for="cS">Supplier's state</label><select id="cS"><option value="1">Punjab (same as plant)</option><option value="0">Delhi (another state)</option></select></div>
+      </div>
+      <div id="cO"></div>
+      <p class="note" style="margin:10px 0 0">The rate is only an example. Use the rate that applies to the real product.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="types"><div class="wrap">
+  <h2>Three small codes tell SAP what kind of purchase it is</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Buying tyres for the store, paper for the office and a repair service are all purchases, but stores and accounts must treat each one differently. Three codes tell SAP how.</li></ul></div>
+      <ul class="pts">
+        <li><button class="kw" data-k="doctype">Document type</button>: the kind of order. <kbd>NB</kbd> is a standard order, <kbd>UB</kbd> is a <button class="kw" data-k="sto">stock transport order</button>, <kbd>FO</kbd> is a framework order.</li>
+        <li><button class="kw" data-k="itemcat">Item category</button>: how the goods are supplied. Blank is normal, <kbd>L</kbd> subcontracting, <kbd>K</kbd> consignment, <kbd>S</kbd> third-party, <kbd>D</kbd> service.</li>
+        <li><button class="kw" data-k="acctassign">Account assignment</button>: who bears the cost. Blank means stock, <kbd>K</kbd> <button class="kw" data-k="costcentre">cost centre</button>, <kbd>A</kbd> asset, <kbd>F</kbd> internal order, <kbd>P</kbd> project.</li>
+      </ul>
+      <div class="explain"><b>Careful: two different Ks</b><ul class="pts"><li>In the <b>item category</b> column, K means <b>consignment</b>.</li><li>In the <b>account assignment</b> column, K means <b>cost centre</b>.</li><li>This is a favourite exam question.</li></ul></div>
+    </div>
+    <div class="panel">
+      <h4>What are you buying?</h4>
+      <p class="note">Pick a case to see the three codes and what happens when the goods arrive.</p>
+      <select class="sel" id="tySel" aria-label="What are you buying?"></select>
+      <div class="codes" id="tyC"></div>
+      <div class="out" id="tyO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="release"><div class="wrap">
+  <h2>Approval: the bigger the value, the more people must say yes</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>A <button class="kw" data-k="release">release</button> is a digital signature. Until everyone needed has signed, the PR cannot become a PO, or the PO cannot go to the supplier.</li></ul></div>
+      <h3>Why companies insist on it</h3>
+      <ul class="pts">
+        <li><b>Control:</b> nobody can spend lakhs alone.</li>
+        <li><b>Fraud prevention:</b> the person who asks, the person who orders and the person who pays are different people.</li>
+        <li><b>Proof:</b> SAP stores who approved and when, which auditors check.</li>
+      </ul>
+      <h3>How SAP decides who must approve</h3>
+      <ul class="pts">
+        <li>A <button class="kw" data-k="relstrategy">release strategy</button> is the rule: "If the value is above ₹50,000, ask the purchase manager."</li>
+        <li>A <button class="kw" data-k="relcode">release code</button> is one approver's signature slot, such as PM for purchase manager.</li>
+        <li>The rule can look at value, plant, purchasing group, material group or document type.</li>
+        <li>S/4HANA also offers <button class="kw" data-k="workflow">flexible workflow</button>, where approvers tap Approve in a Fiori inbox.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Approval simulator</h4>
+      <p class="note">Bharat Cycles' sample limits: over ₹50,000 the purchase manager; over ₹5,00,000 also the finance head; over ₹20,00,000 also the director.</p>
+      <label for="rS" style="font-weight:600">Order value: <span id="rV"></span></label>
+      <input id="rS" type="range" min="0" max="5" step="1" value="2" style="width:100%;min-height:44px">
+      <div class="sign" id="rL"></div>
+      <div class="out" id="rO" aria-live="polite"></div>
+      <div class="seg" style="margin:12px 0 0"><button class="btn" id="rR" type="button">Clear signatures</button></div>
+      <h4 style="margin-top:18px">Where you approve in SAP</h4>
+      <div class="scroll"><table><thead><tr><th>Transaction</th><th>Use</th></tr></thead><tbody>
+        <tr><td><kbd>ME54N</kbd></td><td>Release one PR</td></tr><tr><td><kbd>ME55</kbd></td><td>Release many PRs</td></tr><tr><td><kbd>ME29N</kbd></td><td>Release one PO</td></tr><tr><td><kbd>ME28</kbd></td><td>Release many POs</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <ul class="pts" style="margin-top:18px">
+    <li><b>What if the order changes after approval?</b> If the value goes up, SAP can cancel the approval and ask again. How strict it is depends on the company's settings.</li>
+    <li><b>Approvers sign in order.</b> The finance head sees the order only after the purchase manager has signed.</li>
+  </ul>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="convert"><div class="wrap">
+  <h2>Turning a requisition into an order without retyping</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>The PR already has the material, quantity, date and plant. Copy it into the PO, so nothing is typed twice and nothing is typed wrong.</li></ul></div>
+      <h3>Three ways to do it</h3>
+      <ul class="pts">
+        <li><b>Drag and drop in <kbd>ME21N</kbd>:</b> switch on the document overview, find the PR and <button class="kw" data-k="adopt">adopt</button> it into the PO. Best for learning.</li>
+        <li><b>Work through a list in <kbd>ME57</kbd>:</b> assign suppliers to many PRs, then create the POs.</li>
+        <li><b>Fully automatic with <kbd>ME59N</kbd>:</b> SAP <button class="kw" data-k="autopo">creates POs automatically</button> for PRs that already have a supplier. The "Automatic PO" box must be ticked in both the material master and the supplier's purchasing data.</li>
+      </ul>
+      <h3>What is copied, and what is added</h3>
+      <div class="scroll"><table><thead><tr><th>From the PR</th><th>Added in the PO</th></tr></thead><tbody>
+        <tr><td>Material, quantity, unit</td><td>Supplier (if not assigned yet)</td></tr><tr><td>Delivery date, plant, storage location</td><td>Net price from the info record</td></tr><tr><td>Purchasing group, requisitioner</td><td>Payment terms, Incoterms, tax code</td></tr><tr><td>PR number and item, as a link</td><td>PO number</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel">
+      <h4>One PR, two orders</h4>
+      <p class="note">PR 0010000123 asks for 500 tyres. Split it between two suppliers and watch the <button class="kw" data-k="openqty">open quantity</button>.</p>
+      <div class="ctl">
+        <div><label for="oA">PO 1 · Punjab Tyre Works</label><input id="oA" type="number" min="0" max="900" step="50" value="300"></div>
+        <div><label for="oB">PO 2 · Delhi Rubber Co.</label><input id="oB" type="number" min="0" max="900" step="50" value="100"></div>
+      </div>
+      <div class="split" id="oS" aria-hidden="true"></div>
+      <div class="out" id="oO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="after"><div class="wrap">
+  <h2>After saving, the order goes out and its history begins</h2>
+  <div class="grid2">
+    <div>
+      <ul class="pts">
+        <li><b>Send it:</b> the PO goes out as a <button class="kw" data-k="output">message</button>: print, PDF by email, or EDI. <kbd>ME9F</kbd> sends or repeats it in classic output control.</li>
+        <li><b>Supplier confirms:</b> a <button class="kw" data-k="confirm">confirmation</button> says "Yes, 500 pieces on 18 December".</li>
+        <li><b>Change it:</b> use <kbd>ME22N</kbd>. SAP keeps a <button class="kw" data-k="changelog">change log</button> and sends the supplier a changed order.</li>
+        <li><b>Cancel or pause a line:</b> <button class="kw" data-k="block">delete or block</button> the item. The PO number stays, so there is no gap in the records.</li>
+        <li><b>Follow it:</b> the <button class="kw" data-k="pohistory">purchase order history</button> tab lists every goods receipt and invoice for the item.</li>
+        <li><b>Close it:</b> if the last few pieces will never come, tick <button class="kw" data-k="delivcompl">delivery completed</button>.</li>
+        <li><b>Plan the money:</b> controlling can record the order as a <button class="kw" data-k="commit">commitment</button>, money promised but not yet spent.</li>
+      </ul>
+      <div class="scroll"><table><thead><tr><th>Report</th><th>Shows</th></tr></thead><tbody>
+        <tr><td><kbd>ME2N</kbd></td><td>Orders by PO number</td></tr><tr><td><kbd>ME2L</kbd></td><td>Orders by supplier</td></tr><tr><td><kbd>ME2M</kbd></td><td>Orders by material</td></tr><tr><td><kbd>ME2K</kbd></td><td>Orders by cost centre or other account assignment</td></tr><tr><td><kbd>ME5A</kbd></td><td>List of requisitions</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel">
+      <h4>The life of PO 4500000123</h4>
+      <p class="note">Click each stage, or press Next.</p>
+      <div class="life" id="lfB"></div>
+      <div class="out" id="lfO" aria-live="polite"></div>
+      <h4 style="margin-top:16px">Purchase order history</h4>
+      <div class="scroll"><table><thead><tr><th>Document</th><th>Date</th><th class="num">Qty</th><th class="num">Value</th></tr></thead><tbody id="lfH"></tbody></table></div>
+      <div class="seg" style="margin:12px 0 0"><button class="btn" id="lfN" type="button">Next stage</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="check"><div class="wrap">
+  <h2>Common mistakes and common doubts</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h4>Spot the errors in this order</h4>
+      <p class="note">Priya wants 500 tyres for the Ludhiana store from Punjab Tyre Works at ₹240 by 18.12.2026. A trainee typed this on 11.12.2026. Click every wrong field, then check.</p>
+      <div class="err" id="err"></div>
+      <div class="seg" style="margin:12px 0"><button class="btn" id="eChk" type="button">Check</button><button class="btn" id="eRst" type="button">Try again</button></div>
+      <div class="out" id="eOut" aria-live="polite"></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">What SAP's messages mean</h3>
+      <ul class="pts">
+        <li>Use the <b>Check</b> button before <b>Save</b>. SAP lists its <button class="kw" data-k="messages">messages</button>: red must be fixed, yellow should be read.</li>
+        <li>Not finished yet? <button class="kw" data-k="hold">Hold</button> the order and come back later.</li>
+      </ul>
+      <h3>Doubts students often ask</h3>
+      <div class="faq">
+        <details open><summary>Can I make a PO without a PR?</summary><p>Yes. SAP allows it, and buyers do it for urgent needs. Many companies forbid it in their rules, because then nobody has approved the need.</p></details>
+        <details><summary>Does a PO increase stock?</summary><p>No. It is only a promise. Stock goes up when the truck arrives and stores posts the goods receipt.</p></details>
+        <details><summary>Why did the price fill in by itself?</summary><p>It came from the info record you created in Lesson 2, or from the last PO for the same material and supplier.</p></details>
+        <details><summary>Why can't I find my PR in ME21N?</summary><p>Check four things: was it released, is it already fully ordered, is it flagged for deletion, and did you choose the right selection, such as "My purchase requisitions"?</p></details>
+        <details><summary>Why is there no supplier on the PR?</summary><p>That is normal. The person who needs the tyres does not have to know who sells them. The buyer decides.</p></details>
+        <details><summary>The supplier raised the price. What now?</summary><p>Change the price in ME22N before goods receipt. If the value crosses a limit, the order may need approval again.</p></details>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="sap"><div class="wrap">
+  <h2>SAP walkthrough: create a requisition, then turn it into an order</h2>
+  <ul class="pts"><li>The field marked red is the one to look at on each screen.</li><li>You use the helmet, supplier and info record you made in Lesson 2.</li><li>Values here are typical examples. Follow your exercise sheet for exact ones; <kbd>###</kbd> is your user number.</li></ul>
+  <div class="dots" id="stDots"></div>
+  <div class="grid2">
+    <div>
+      <div class="sapwin" id="stWin"></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="stPrev" type="button">Previous</button><button class="btn" id="stNext" type="button">Next step</button></div>
+    </div>
+    <div class="out" id="stTxt"></div>
+  </div>
+</div></section>
+
+<!-- 11 -->
+<section class="band" id="words"><div class="wrap">
+  <h2>Every key word of this lesson, explained</h2>
+  <ul class="pts"><li>Each card has a moving drawing, the meaning in simple words, an example document with every field explained, and an Indian example.</li></ul>
+  <div class="gsearch">
+    <label for="gq" class="note">Search</label><input id="gq" type="search" placeholder="e.g. release, item category, GST">
+    <div class="seg" id="gcats" style="margin:0"></div>
+  </div>
+  <div class="glist" id="glist"></div>
+  <p class="note" id="gempty" hidden>No key word matches. Try a shorter word.</p>
+</div></section>
+
+<!-- 12 -->
+<section class="band alt" id="quiz"><div class="wrap">
+  <h2>Check yourself before the SAP exercise</h2>
+  <div class="score" id="score">0 / 0 answered</div>
+  <div id="qs"></div>
+  <button class="btn" id="qReset" type="button">Try again</button>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <h3 style="margin-top:0">T-code cheat sheet</h3>
+  <ul class="pts">
+    <li><b>Requisition:</b> <kbd>ME51N</kbd> create · <kbd>ME52N</kbd> change · <kbd>ME53N</kbd> display · <kbd>ME5A</kbd> list · <kbd>ME54N</kbd> <kbd>ME55</kbd> release</li>
+    <li><b>Supplier and conversion:</b> <kbd>ME56</kbd> assign · <kbd>ME57</kbd> assign and process · <kbd>ME59N</kbd> automatic POs</li>
+    <li><b>Order:</b> <kbd>ME21N</kbd> create · <kbd>ME22N</kbd> change · <kbd>ME23N</kbd> display · <kbd>ME29N</kbd> <kbd>ME28</kbd> release · <kbd>ME9F</kbd> send · <kbd>ME2N</kbd> <kbd>ME2L</kbd> <kbd>ME2M</kbd> lists</li>
+  </ul>
+  <p><b>Next lesson:</b> goods receipt and inventory management, when the truck arrives. <a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Back to Lesson 2</a> · <a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Lesson 1</a></p>
+  <p style="margin:0;color:var(--muted)">Bharat Cycles, its suppliers, approval limits, document numbers and the 18% GST rate are samples for teaching. GBI is a teaching company by SAP University Alliances; follow your exercise sheet for exact values.</p>
+</div></footer>
+
+<aside id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
+  <button class="x" id="popX" type="button" aria-label="Close">×</button>
+  <h3 id="popT"></h3>
+  <div id="popI"></div>
+  <dl class="gl" id="popB"></dl>
+  <p style="margin:12px 0 0"><a href="#words" id="popAll">See all key words</a></p>
+</aside>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- illustration helpers ---------- */
+const A=s=>RM?'':s;
+let uid=0;
+const fl=o=>/fill=/.test(o)?'':'fill="var(--ink)"';
+const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const tl_=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const bx=(x,y,w,h,s,c='var(--blue)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${s?tx(x+w/2,y+h/2+4.5,s):''}`;
+const fb=(x,y,w,h,s,c='var(--blue)',an='')=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}"/>${s?tx(x+w/2,y+h/2+4.5,s,'fill="#fff" font-weight="600"'):''}${an}</g>`;
+const ar=(x1,y1,x2,y2,c='var(--muted)')=>{const a=Math.atan2(y2-y1,x2-x1),h=8;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2"/><polygon points="${x2},${y2} ${(x2-h*Math.cos(a-.45)).toFixed(1)},${(y2-h*Math.sin(a-.45)).toFixed(1)} ${(x2-h*Math.cos(a+.45)).toFixed(1)},${(y2-h*Math.sin(a+.45)).toFixed(1)}" fill="${c}"/>`};
+const doc=(x,y,s,c='var(--blue)',w=40,h=50)=>`<path d="M${x} ${y}h${w-10}l10 10v${h-10}h-${w}z" fill="var(--bg)" stroke="${c}" stroke-width="2"/><path d="M${x+6} ${y+20}h${w-12}M${x+6} ${y+28}h${w-12}M${x+6} ${y+36}h${w-18}" stroke="${c}" stroke-opacity=".5"/>${s?tx(x+w/2,y+h+15,s):''}`;
+const per=(x,y,c='var(--blue)')=>`<circle cx="${x}" cy="${y-22}" r="7" fill="${c}"/><path d="M${x-11} ${y}v-6a11 9 0 0 1 22 0v6z" fill="${c}"/>`;
+const mv=(x,y,path,dur,shape,begin=0)=>RM?`<g transform="translate(${x},${y})">${shape}</g>`:`<g>${shape}<animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${path}"/></g>`;
+const dot=(c='var(--red)',r=6)=>`<circle r="${r}" fill="${c}"/>`;
+const op=(vals,kt,dur,begin=0)=>A(`<animate attributeName="opacity" values="${vals}" keyTimes="${kt}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`);
+const pulse=(dur,begin)=>op('1;.35;1','0;.5;1',dur,begin);
+const seq=(i,n,dur)=>op('0;0;1;1',`0;${(i/n*.8+.01).toFixed(3)};${(i/n*.8+.08).toFixed(3)};1`,dur);
+const coin=`<circle r="12" fill="#e3a21a"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">₹</text>`;
+const minidoc=(s,c='var(--blue)')=>`<rect x="-14" y="-16" width="28" height="32" rx="3" fill="var(--bg)" stroke="${c}" stroke-width="2"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${s}</text>`;
+const tyre=r=>`<circle r="${r}" fill="none" stroke="var(--ink)" stroke-width="5"/><circle r="${r*.35}" fill="var(--muted)"/>`;
+const helmet=`<path d="M-16 0a16 14 0 0 1 32 0z" fill="#d9362b"/><rect x="-18" y="-1" width="36" height="4" rx="2" fill="var(--ink)"/>`;
+const ok=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--ok)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✓</text>`;
+const no=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#d9362b"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✕</text>`;
+
+const MU='fill="var(--muted)"',BO='font-weight="700"',RD='#d9362b',AM='#e3a21a',SK='#3fa7d6',GR='#4f8f3f',GY='#7b8794';
+const truck=`<rect x="-26" y="-18" width="32" height="18" fill="var(--blue)"/><path d="M8 -12h10l7 7v5H8z" fill="#d9362b"/><circle cx="-16" cy="2" r="5" fill="var(--ink)"/><circle cx="14" cy="2" r="5" fill="var(--ink)"/>`;
+const fade=(d,b=0)=>op('.3;1;1;.3','0;.25;.8;1',d,b);
+const row=(y,a,b,c='var(--line)')=>`<rect x="20" y="${y}" width="280" height="26" rx="5" fill="var(--bg)" stroke="${c}" stroke-width="1.5"/>${tl_(30,y+18,a)}${tl_(290,y+18,b,'text-anchor="end" font-weight="600"')}`;
+const IL={
+ pr:()=>`<rect x="10" y="10" width="194" height="118" rx="9" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>`+tx(107,28,'inside Bharat Cycles',BO)+per(42,98)+tx(42,116,'stores')+per(172,98,RD)+tx(172,116,'buyer')+mv(62,74,'M62 74H150',3,minidoc('PR'))+bx(224,56,86,36,'Supplier','var(--line)')+tx(267,112,'never sees it',`fill="${RD}" font-weight="600"`)+tx(160,145,'"We need 500 tyres by 18 December"',MU),
+ po:()=>bx(10,48,86,40,'Buyer')+bx(224,48,86,40,'Supplier','var(--ink)')+mv(112,68,'M112 68H206',3,minidoc('PO',RD))+tx(160,24,'a formal order to one supplier',BO)+tx(160,118,'500 tyres × ₹240 = ₹1,20,000',BO)+tx(160,138,'deliver to LD00 by 18.12.2026',MU),
+ p2p:()=>{const S=['PR','PO','Goods','Invoice','Pay'];return `<line x1="34" y1="70" x2="286" y2="70" stroke="var(--line)" stroke-width="4"/>`+S.map((s,i)=>`<circle cx="${34+i*63}" cy="70" r="22" fill="${i<2?'#d9362b':'var(--blue)'}" ${i<2?'':'opacity=".45"'}/>${tx(34+i*63,74,s,'fill="#fff" font-weight="700" font-size="12"')}`).join('')+mv(34,40,'M34 40H286',5,dot(AM,6))+tx(65,114,'this lesson',`fill="${RD}" font-weight="700"`)+tx(223,114,'Lessons 4 and 5',MU)},
+ requisitioner:()=>per(60,96)+tx(60,116,'Ramesh, stores')+tx(60,40,'only 40 left!',`fill="${RD}" font-weight="700"`)+mv(96,76,'M96 76H196',3,minidoc('PR'))+per(250,96,RD)+tx(250,116,'Priya, buyer')+tx(160,142,'the one who needs it, not the one who buys it',MU),
+ autopr:()=>`<line x1="24" y1="84" x2="206" y2="84" stroke="${RD}" stroke-width="2" stroke-dasharray="5 4"/>`+tl_(26,102,'reorder point 100',`fill="${RD}"`)+`<polyline points="24,28 66,46 108,62 150,84 190,100" fill="none" stroke="var(--blue)" stroke-width="4"/>`+mv(24,28,'M24 28L66 46L108 62L150 84L190 100',4,dot(AM,7))+ar(208,66,236,66)+`<g transform="translate(264,64)">${minidoc('PR')}</g>`+tx(264,102,'made by MRP',BO)+tx(150,140,'stock falls below the line → PR appears',MU),
+ freetext:()=>fb(14,30,136,34,'TYRE-26 (material)')+tx(82,84,'has a master record',MU)+`<rect x="170" y="30" width="136" height="34" rx="7" fill="var(--bg)" stroke="${AM}" stroke-width="2" stroke-dasharray="5 3"/>`+tx(238,52,'"Office printer"')+`<g>${fade(3)}${tx(238,84,'typed as short text',`fill="${RD}" font-weight="600"`)}</g>`+tx(160,118,'no master record → type text, group, account')+tx(160,138,'used for one-time purchases',MU),
+ doctype:()=>[['NB','standard order','var(--blue)'],['UB','stock transport',GR],['FO','framework order',AM]].map(([c,s,k],i)=>`<g>${fade(4.5,-i*1.5)}${fb(16+i*100,36,88,42,c,k)}</g>${tx(60+i*100,98,s)}`).join('')+tx(160,132,'sets number range, fields and allowed items',MU),
+ header:()=>`<rect x="50" y="12" width="220" height="112" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>`+`<rect x="50" y="12" width="220" height="44" rx="7" fill="var(--blue)">${op('1;.65;1','0;.5;1',3)}</rect>`+tx(160,31,'Punjab Tyre Works','fill="#fff" font-weight="700"')+tx(160,48,'INR · net 30 · IN00','fill="#fff"')+[70,88,106].map(y=>`<line x1="64" y1="${y}" x2="256" y2="${y}" stroke="var(--line)" stroke-width="5"/>`).join('')+tx(160,144,'true for the whole order',MU),
+ item:()=>[['10  Tyre 26"','500 EA'],['20  Tube 26"','500 EA'],['30  Chain','200 EA']].map(([a,b],i)=>row(18+i*34,a,b,'var(--blue)')).join('')+`<rect x="17" y="15" width="286" height="32" rx="7" fill="none" stroke="${RD}" stroke-width="3">${A('<animate attributeName="y" values="15;49;83" dur="4.5s" calcMode="discrete" repeatCount="indefinite"/>')}</rect>`+tx(160,140,'one line per thing you buy: 10, 20, 30',MU),
+ itemdetail:()=>row(12,'10  Tyre 26"','500 EA','var(--blue)')+ar(160,40,160,58)+['Delivery','Invoice','Conditions','History'].map((s,i)=>`<g>${fade(4,-i)}${fb(10+i*76,64,72,30,s,i===2?RD:'var(--blue)')}</g>`).join('')+tx(160,122,'the fine print of one line')+tx(160,140,'open it below the item list',MU),
+ schedline:()=>`<line x1="24" y1="76" x2="296" y2="76" stroke="var(--ink)" stroke-width="3"/>`+[['18.12','300 EA',90],['28.12','200 EA',230]].map(([d,q,x])=>`<circle cx="${x}" cy="76" r="7" fill="${RD}"/>${tx(x,100,d,BO)}${tx(x,118,q)}`).join('')+mv(50,66,'M50 66H230',4,truck)+tx(160,24,'500 tyres, delivered in two parts',BO)+tx(160,142,'one item, two schedule lines',MU),
+ itemcat:()=>[['blank','normal'],['L','subcontract'],['K','consignment'],['S','third-party'],['D','service'],['U','transfer']].map(([c,s],i)=>`<g>${pulse(6,-i)}${fb(12+(i%3)*102,14+Math.floor(i/3)*60,92,28,c,[GY,'#1747d1',AM,RD,GR,SK][i])}</g>${tx(58+(i%3)*102,58+Math.floor(i/3)*60,s)}`).join('')+tx(160,142,'how will the goods be supplied?',MU),
+ acctassign:()=>bx(10,50,84,40,'PO item')+[['blank → stock','var(--blue)'],['K → cost centre',RD],['A → asset',AM],['P → project',GR]].map(([s,c],i)=>`<line x1="94" y1="70" x2="176" y2="${25+i*31}" stroke="var(--line)" stroke-width="2"/>${fb(176,12+i*31,134,26,s,c)}${mv(94,70,`M94 70L170 ${25+i*31}`,4,dot(AM,5),-i)}`).join('')+tx(160,146,'who bears the cost?',MU),
+ costcentre:()=>[['Accounts office','₹2,500'],['Paint shop','₹8,200'],['Canteen','₹4,100']].map(([a,b],i)=>bx(14,12+i*38,150,30,a)+tl_(176,32+i*38,b,BO)).join('')+mv(290,27,'M290 27H232',3,coin)+tx(264,66,'paper for')+tx(264,82,'the office')+tx(160,142,'a department that collects its own costs',MU),
+ sourcedet:()=>['Quota?','Source list?','Contract / info record?'].map((s,i)=>bx(12,10+i*40,164,30,`${i+1}  ${s}`)).join('')+mv(94,25,'M94 25V105H190',4.5,dot(RD,7))+ar(178,105,206,105)+fb(208,86,102,38,'Punjab Tyre')+tx(260,66,'first match wins',BO)+tx(160,145,'SAP searches from top to bottom',MU),
+ netprice:()=>[['Gross price','₹250',100,'var(--blue)'],['Discount 4%','− ₹10',8,RD],['Freight','+ ₹5',5,GY],['Net price','₹245',98,AM]].map(([a,b,w,c],i)=>tl_(14,32+i*28,a,i===3?BO:'')+`<rect x="112" y="${18+i*28}" width="${w*1.3}" height="18" rx="3" fill="${c}"/>`+tl_(306,32+i*28,b,'text-anchor="end" font-weight="700"')).join('')+tx(160,142,'proposed from the info record',MU),
+ taxcode:()=>bx(10,14,130,34,'Punjab → Punjab')+ar(142,31,166,31)+fb(170,14,66,34,'CGST')+fb(242,14,66,34,'SGST',SK)+bx(10,66,130,34,'Delhi → Punjab')+ar(142,83,166,83)+fb(170,66,138,34,'IGST',RD)+mv(30,56,'M30 56H300',4,`<circle r="5" fill="${AM}"/>`)+tx(160,126,'same state: two halves; other state: one full tax')+tx(160,145,'the code holds the rate',MU),
+ incoterms:()=>`<line x1="20" y1="90" x2="300" y2="90" stroke="var(--ink)" stroke-width="3"/>`+tx(46,112,'supplier')+tx(274,112,'our plant')+`<path d="M30 88V60l16-12 16 12V88z" fill="var(--blue)"/><path d="M258 88V60l16-12 16 12V88z" fill="${RD}"/>`+mv(96,82,'M96 82H226',4,truck)+tx(160,28,'who pays freight and carries the risk?',BO)+tx(160,138,'EXW: buyer does · DAP: supplier delivers',MU),
+ release:()=>doc(40,30,'PO waiting','var(--blue)',64,72)+ar(124,66,158,66)+`<rect x="176" y="30" width="104" height="72" rx="8" fill="var(--bg)" stroke="var(--ok)" stroke-width="2"/>`+`<g>${fade(3)}${tx(228,62,'APPROVED','fill="var(--ok)" font-weight="700" font-size="17"')}${tx(228,84,'S. Kaur')}</g>`+tx(160,142,'no signature, no order to the supplier',MU),
+ relstrategy:()=>[['up to ₹50,000','no approval',0,GY],['up to ₹5 lakh','manager',1,'var(--blue)'],['up to ₹20 lakh','+ finance head',2,AM],['above ₹20 lakh','+ director',3,RD]].map(([a,b,n,c],i)=>tl_(14,29+i*30,a)+`<g>${pulse(6,-i*1.5)}${[...Array(n)].map((_,k)=>`<circle cx="${130+k*24}" cy="${24+i*30}" r="9" fill="${c}"/>`).join('')}${n?'':tx(130,29+i*30,'–')}</g>`+tl_(208,29+i*30,b,BO)).join('')+tx(160,145,'the rule that picks the approvers',MU),
+ relcode:()=>[['PM','Purchase manager'],['FH','Finance head'],['DR','Director']].map(([c,s],i)=>fb(24,12+i*38,50,30,c,['#1747d1',AM,RD][i])+tl_(88,32+i*38,s)+`<g>${op('.25;.25;1;1','0;'+(.15+i*.25)+';'+(.22+i*.25)+';1',5)}${ok(280,27+i*38)}</g>`).join('')+tx(160,142,'each code is one signature slot',MU),
+ workflow:()=>`<rect x="112" y="8" width="96" height="120" rx="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`+tx(160,32,'My Inbox',BO)+tx(160,52,'PO ₹1,20,000')+`<g>${pulse(2.4,0)}${fb(124,64,72,24,'Approve','#127a46')}</g>`+fb(124,94,72,24,'Reject',RD)+per(46,92)+tx(46,112,'manager')+ar(66,76,106,76)+tx(262,74,'email +')+tx(262,90,'Fiori app')+tx(160,146,'approve from a phone or browser',MU),
+ adopt:()=>`<rect x="10" y="14" width="106" height="104" rx="7" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+tx(63,32,'My PRs',BO)+['0010000123','0010000124'].map((s,i)=>tx(63,56+i*24,s)).join('')+`<rect x="190" y="14" width="118" height="104" rx="7" fill="var(--bg)" stroke="${RD}" stroke-width="2"/>`+tx(249,32,'New PO',BO)+tx(249,102,'item 10 filled')+mv(120,52,'M120 52C150 30 170 40 246 66',3,minidoc('PR'))+tx(160,142,'drag the PR across: no retyping',MU),
+ autopo:()=>[0,1,2].map(i=>doc(14+i*30,30+i*8,'','var(--blue)',36,46)).join('')+tx(60,118,'assigned PRs')+`<g transform="translate(160,70)"><circle r="26" fill="none" stroke="${AM}" stroke-width="10" stroke-dasharray="9 6">${A('<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>')}</circle></g>`+tx(160,75,'ME59N','font-size="11" font-weight="700"')+[0,1].map(i=>doc(220+i*42,42,'',RD,36,46)).join('')+tx(260,118,'ready POs')+ar(112,70,124,70)+ar(194,70,214,70)+tx(160,144,'runs at night, nobody types',MU),
+ openqty:()=>`<rect x="20" y="46" width="280" height="36" fill="var(--line)"/><rect x="20" y="46" width="168" height="36" fill="var(--blue)"/><rect x="188" y="46" width="56" height="36" fill="${SK}"/>`+tx(104,69,'PO 1: 300','fill="#fff" font-weight="700"')+tx(216,69,'100','fill="#fff" font-weight="700"')+`<g>${pulse(2.5,0)}${tx(272,69,'100',`fill="${RD}" font-weight="700"`)}</g>`+tx(160,30,'PR for 500 tyres',BO)+tx(272,102,'still open',`fill="${RD}" font-weight="600"`)+tx(160,136,'open = requested − already ordered',MU),
+ output:()=>fb(12,50,74,40,'PO saved')+[['Print',18],['Email PDF',60],['EDI',102]].map(([s,y],i)=>`<line x1="86" y1="70" x2="190" y2="${y+14}" stroke="var(--line)" stroke-width="2"/>${bx(190,y,116,28,s)}${mv(86,70,`M86 70L186 ${y+14}`,3,dot(RD,5),-i)}`).join('')+tx(90,140,'three ways out',MU),
+ confirm:()=>bx(10,44,90,42,'Buyer')+bx(220,44,90,42,'Supplier','var(--ink)')+mv(110,54,'M110 54H208',4,dot('var(--blue)',6))+mv(208,76,'M208 76H110',4,ok(0,0),-2)+tx(160,30,'"Send 500 by 18.12"')+tx(160,108,'"Yes, 500 on 18.12"','fill="var(--ok)" font-weight="700"')+tx(160,138,'so stores can plan for the truck',MU),
+ pohistory:()=>[['GR 5000000456','500 EA','var(--ok)'],['Invoice 5105600789','500 EA',AM]].map(([a,b,c],i)=>`<g>${op('.35;.35;1;1',`0;${.1+i*.35};${.2+i*.35};1`,5)}${row(44+i*36,a,b,c)}</g>`).join('')+tx(160,28,'PO 4500000123 · item 10',BO)+tx(160,138,'every follow-on document in one tab',MU),
+ grflag:()=>[['Goods receipt expected',1],['Invoice receipt expected',1],['GR-based invoice check',1]].map(([s],i)=>`<rect x="30" y="${16+i*36}" width="24" height="24" rx="4" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+`<g>${pulse(4.5,-i*1.5)}<path d="M35 ${28+i*36}l5 6l10-12" fill="none" stroke="var(--ok)" stroke-width="4"/></g>`+tl_(68,33+i*36,s)).join('')+tx(160,140,'tick boxes that control the next steps',MU),
+ delivcompl:()=>`<rect x="20" y="48" width="280" height="30" fill="var(--line)"/><rect x="20" y="48" width="274" height="30" fill="var(--ok)">${A('<animate attributeName="width" values="60;274;274" keyTimes="0;.5;1" dur="5s" repeatCount="indefinite"/>')}</rect>`+tx(160,68,'490 of 500 received','fill="#fff" font-weight="700"')+tx(160,30,'the last 10 will not come',BO)+ok(60,108)+tl_(78,113,'Delivery completed: stop waiting')+tx(160,142,'stores no longer expects the rest',MU),
+ commit:()=>tx(160,24,'Paint shop budget ₹10,00,000',BO)+`<rect x="20" y="42" width="280" height="34" fill="var(--line)"/><rect x="20" y="42" width="84" height="34" fill="${RD}"/><rect x="104" y="42" width="70" height="34" fill="${AM}">${op('1;.55;1','0;.5;1',3)}</rect>`+tx(62,64,'spent','fill="#fff" font-weight="700"')+tx(139,64,'promised','fill="#fff" font-weight="700"')+tx(237,64,'free')+tx(139,98,'open orders = commitment',BO)+tx(160,136,'warns you before the money is gone',MU),
+ changelog:()=>row(14,'11.12  price ₹240 (created)','Priya')+`<g>${fade(4)}${row(50,'12.12  qty 500 → 550','Priya',AM)}</g>`+`<g>${fade(4,-2)}${row(86,'13.12  date 18.12 → 20.12','Priya',AM)}</g>`+tx(160,138,'who changed what, and when',MU),
+ block:()=>row(14,'10  Tyre 26"','active','var(--ok)')+row(50,'20  Tube 26"','blocked',AM)+`<g opacity=".7">${row(86,'30  Chain','deleted',RD)}</g><line x1="28" y1="99" x2="78" y2="99" stroke="${RD}" stroke-width="2"/>`+`<g>${pulse(3,0)}${no(160,99)}</g>`+tx(160,138,'the line stays visible, but stops working',MU),
+ sto:()=>`<path d="M18 92V56l26-18 26 18V92z" fill="var(--blue)"/><path d="M250 92V56l26-18 26 18V92z" fill="${GR}"/>`+tx(44,110,'DL01 Delhi',BO)+tx(272,110,'LD00 Ludhiana',BO)+`<line x1="74" y1="93" x2="246" y2="93" stroke="var(--ink)" stroke-width="3"/>`+mv(106,86,'M106 86H216',4,truck)+tx(160,28,'our own plant is the "supplier"',BO)+tx(160,140,'order type UB, no outside supplier',MU),
+ messages:()=>[[RD,'✕','Error: enter delivery date','fix it'],[AM,'!','Warning: price differs','read it'],['#127a46','✓','Document can be saved','go on']].map(([c,m,s,t],i)=>`<g>${i===0?pulse(2,0):''}<circle cx="32" cy="${28+i*38}" r="12" fill="${c}"/>${tx(32,33+i*38,m,'fill="#fff" font-weight="700"')}</g>${tl_(54,33+i*38,s)}${tl_(306,33+i*38,t,'text-anchor="end" font-weight="700"')}`).join('')+tx(160,143,'press Check before Save',MU),
+ hold:()=>doc(60,26,'half-filled PO','var(--blue)',64,72)+`<g>${pulse(2.6,0)}<rect x="188" y="34" width="18" height="56" rx="4" fill="${AM}"/><rect x="216" y="34" width="18" height="56" rx="4" fill="${AM}"/></g>`+tx(211,114,'Hold',BO)+tx(160,142,'saved for later, not sent to anyone',MU)
+};
+const ill=k=>IL[k]?`<svg class="ill" viewBox="0 0 320 152" aria-hidden="true">${IL[k]()}</svg>`:'';
+
+/* ---------- example documents (sample values) ---------- */
+const DOCS={
+ pr:["Purchase requisition (ME53N)","PR 0010000123",[["Document type","NB","Standard requisition"],["Item","10","First line of the request"],["Material","100000123 TYRE 26X1.5 BLACK","What is needed"],["Quantity","500 EA","How many"],["Delivery date","18.12.2026","When it must be here"],["Plant / storage location","LD00 / RM00","Where it must go"],["Purchasing group","P01","Priya's desk will buy it"],["Requisitioner","RAMESH","Who to ask if something is unclear"],["Valuation price","₹240 per EA","Estimate used for approval limits"]]],
+ po:["Purchase order (ME23N)","PO 4500000123",[["Order type","NB","Standard order"],["Supplier","1000101 Punjab Tyre Works","Who must deliver"],["Document date","11.12.2026","Day the order was made"],["Purch. org / group","IN00 / P01","Who is buying"],["Company code","IN00","Who will pay"],["Item 10","500 EA × ₹240","What is ordered and the price"],["Net value","₹1,20,000","Before GST"],["Delivery date","18.12.2026","Promised date"],["Payment terms","Net 30 days","When we pay"]]],
+ p2p:["Document flow","One purchase, five documents",[["1 Requisition","0010000123 · 10.12.2026","Need is recorded"],["2 Purchase order","4500000123 · 11.12.2026","Supplier is ordered to deliver"],["3 Goods receipt","5000000456 · 16.12.2026","Stock goes up"],["4 Invoice","5105600789 · 16.12.2026","Supplier's bill is checked"],["5 Payment","1500000012 · 15.01.2027","Money leaves the bank"]]],
+ requisitioner:["Contact data on a PR item","PR 0010000123 · item 10",[["Created by","RAMESH","SAP user who saved it; filled by SAP"],["Requisitioner","RAMESH","Person who needs the goods; typed"],["Tracking number","LDH-STORE","Free text to find all your requests"],["Requisition date","10.12.2026","Day of the request"]]],
+ autopr:["PR created by MRP","PR 0010000124",[["Creation indicator","B (MRP)","B = made by planning, R = made by hand"],["Material","100000125 TUBE 26","Item that ran low"],["Stock now","80 EA","Below the reorder point"],["Reorder point","100 EA","Limit set in the MRP view"],["Quantity","500 EA","From the lot-size rule"],["Delivery date","Today + lead time","Calculated by SAP"]]],
+ freetext:["PR item without a material number","PR 0010000130 · item 10",[["Material","(blank)","No master record exists"],["Short text","Laser printer A4","Typed by the requisitioner"],["Material group","OFFICE","Must be typed, for reports"],["Account assignment","K","Needed, because it is not stock"],["Cost centre","4100 Accounts office","Who pays for it"],["Valuation price","₹14,000","Must be typed; no record to copy from"]]],
+ doctype:["Order types (extract)","Document types for POs",[["NB","Standard purchase order","Normal buying from a supplier"],["UB","Stock transport order","Moving stock between our plants"],["FO","Framework order","Many small invoices up to a limit"],["Number range","45xxxxxxxx for NB","Each type points to a number range"],["Field selection","Per type","Which fields are mandatory"]]],
+ header:["PO header","PO 4500000123",[["Supplier","1000101","One per order"],["Purchasing organization","IN00","Department with the deal"],["Purchasing group","P01","Responsible buyer"],["Company code","IN00","Who pays"],["Currency","INR","From the supplier's purchasing data"],["Payment terms","Z030 net 30","From the supplier's data"],["Incoterms","DAP Ludhiana","Supplier delivers to our gate"]]],
+ item:["PO item overview","PO 4500000123",[["Item","10","Line number"],["A (account assignment)","(blank)","Blank = goes to stock"],["I (item category)","(blank)","Blank = standard"],["Material","100000123","Key of the tyre"],["Short text","TYRE 26X1.5 BLACK","Copied from the material master"],["PO quantity / unit","500 EA","How much"],["Delivery date","18.12.2026","First schedule line"],["Net price","₹240.00 per 1 EA","From the info record"],["Plant / storage location","LD00 / RM00","Where to deliver"]]],
+ itemdetail:["Item detail tabs","PO 4500000123 · item 10",[["Material data","Supplier material PTW-2615","Supplier's own code"],["Quantities / weights","500 EA, 450 KG","For freight planning"],["Delivery schedule","18.12.2026 · 500 EA","Date and quantity"],["Delivery","Over 10% / under 5%","Tolerances and GR flags"],["Invoice","Tax code, GR-based","How the bill is checked"],["Conditions","PB00 ₹240","Price build-up"],["Purchase order history","(appears after GR)","Receipts and invoices"]]],
+ schedline:["Delivery schedule tab","PO 4500000140 · item 10",[["Schedule line 1","18.12.2026 · 300 EA","First truck"],["Schedule line 2","28.12.2026 · 200 EA","Second truck"],["Total","500 EA","Must equal the item quantity"],["Purchase requisition","0010000123 / 10","Link back to the request"],["Delivered so far","0 EA","Updated by goods receipt"]]],
+ itemcat:["Item categories","Column I on the PO item",[["(blank) Standard","Tyres from a supplier","Receive, then pay"],["L Subcontracting","Frames sent for powder coating","We supply the parts"],["K Consignment","Supplier's tyres in our store","Pay only when used"],["S Third-party","Cycle sent straight to a dealer","Goods skip our store"],["D Service","Machine repair","Confirmed by a service entry"],["U Stock transfer","Delhi to Ludhiana","Our own plant supplies"]]],
+ acctassign:["Account assignment tab","PO 4500000150 · item 10",[["Category","K","Cost centre"],["G/L account","Office supplies (as configured)","Expense account"],["Cost centre","4100 Accounts office","Department charged"],["Distribution","Single","Cost can also be split"],["Goods recipient","MEENA","Who receives the parcel"]]],
+ costcentre:["Cost centre report (sample)","4100 Accounts office · December",[["Cost centre","4100","Key of the department"],["Responsible person","Meena","Who explains the costs"],["Office paper","₹2,500","From a PO with category K"],["Printer","₹14,000","From a PO with category K"],["Plan for the month","₹20,000","Budget to compare with"]]],
+ sourcedet:["Source of supply tab","PR 0010000123 · item 10",[["Fixed supplier","1000101 Punjab Tyre Works","Source assigned to the item"],["Purchasing organization","IN00","Org that holds the deal"],["Info record","5300000045","Where the price comes from"],["Agreement","(blank)","Contract number, if there is one"],["Button","Assign Source of Supply","Starts SAP's search"]]],
+ netprice:["Conditions tab","PO 4500000145 · item 10",[["PB00 Gross price","₹250.00","Supplier's list price"],["RA01 Discount %","−4% = −₹10.00","Agreed discount"],["FRC1 Freight","+₹5.00","Freight per piece"],["Net price","₹245.00 per EA","Used for the order value"],["Price unit","1 EA","₹245 for how many pieces"]]],
+ taxcode:["Invoice tab of a PO item (sample)","PO 4500000123 · item 10",[["Tax code","As configured","Short key that holds the rate"],["Supplier state","03 Punjab","From the GSTIN"],["Plant state","03 Punjab","From the plant address"],["CGST 9%","₹10,800","Same state: half"],["SGST 9%","₹10,800","Same state: other half"],["Total with GST","₹1,41,600","Amount the bill should show"]]],
+ incoterms:["Delivery terms on the PO header","PO 4500000123",[["EXW","Ex works","Buyer collects and bears almost all cost and risk"],["FCA","Free carrier","Supplier hands over to the buyer's carrier"],["DAP","Delivered at place","Supplier brings it to the named place"],["CIF","Cost, insurance, freight","Sea imports: supplier pays to the port"],["Location","Ludhiana","The named place"]]],
+ release:["Release strategy tab on a PO","PO 4500000123",[["Release group","01","Group of rules for POs"],["Release strategy","S2","Rule that matched"],["Code PM","✓ S. Kaur, 11.12.2026","Purchase manager signed"],["Release indicator","Released","Order may now be sent"],["Value","₹1,20,000","Above ₹50,000, so one signature"]]],
+ relstrategy:["Release strategies (sample setup)","Bharat Cycles",[["S1","Up to ₹50,000","No approval needed"],["S2","Over ₹50,000 to ₹5,00,000","Code PM"],["S3","Over ₹5,00,000 to ₹20,00,000","PM, then FH"],["S4","Over ₹20,00,000","PM, FH, then DR"],["Also checked","Order type, purchasing group","Rules can combine several fields"]]],
+ relcode:["Release codes (sample)","Release group 01",[["PM","Purchase manager","First signature"],["FH","Finance head","Second signature"],["DR","Director","Third signature"],["Prerequisite for FH","PM","FH can sign only after PM"],["Authorization","Per user","SAP checks who may use each code"]]],
+ workflow:["Approval task in My Inbox","Purchase order 4500000123",[["Task","Release purchase order","What the approver must do"],["Supplier / value","Punjab Tyre Works · ₹1,20,000","Facts for the decision"],["Step","1 of 1: purchase manager","Where the order stands"],["Decision","Approve / Reject","Tapped in the Fiori app"],["Note","Optional text","Reason, kept with the order"]]],
+ adopt:["Document overview in ME21N","Adopting a PR",[["Document overview on","Button, top left","Opens the list beside the order"],["Selection variant","My purchase requisitions","Which PRs to list"],["PR chosen","0010000123","The request to copy"],["Adopt","Button, or drag to the cart","Copies the PR into the PO"],["Result","Item 10 filled, PR linked","No retyping"]]],
+ autopo:["Automatic creation of POs (ME59N)","Run of 11.12.2026",[["Purchasing group","P01","Which PRs to take"],["Plant","LD00","Filter"],["Automatic PO (material)","✓","Purchasing view of the material"],["Automatic PO (supplier)","✓","Purchasing data of the supplier"],["PRs read / POs made","12 / 4","PRs for one supplier are grouped"],["Not converted","2 (no source)","Buyer must handle these"]]],
+ openqty:["Quantities on a PR item","PR 0010000123 · item 10",[["Requested","500 EA","Original need"],["Ordered","400 EA","PO 1: 300, PO 2: 100"],["Open","100 EA","Still to be ordered"],["Processing status","PO created","Turns on with the first PO"],["Closed","☐","Tick to stop waiting for the rest"]]],
+ output:["Message on a PO","PO 4500000123",[["Message type","NEU","Standard key for a new PO"],["Medium","Email / print / EDI","How it travels"],["Partner","1000101","Who receives it"],["Language","EN","Language of the form"],["Status","Sent 11.12.2026 15:20","Green when it worked"]]],
+ confirm:["Confirmations tab","PO 4500000123 · item 10",[["Confirmation type","AB Order acknowledgment","Supplier says yes"],["Delivery date","18.12.2026","Date confirmed"],["Quantity","500 EA","Quantity confirmed"],["Reference","PTW-OA-331","Supplier's letter number"],["Type LA","Inbound delivery","Later: goods are on the way"]]],
+ pohistory:["Purchase order history tab","PO 4500000123 · item 10",[["WE (GR) 5000000456","500 EA · ₹1,20,000","Goods received"],["RE (IR) 5105600789","500 EA · ₹1,20,000","Invoice, net of GST"],["Still to be delivered","0 EA","Ordered minus received"],["Still to be invoiced","0 EA","Received minus billed"]]],
+ grflag:["Delivery and Invoice tabs","PO 4500000123 · item 10",[["Goods receipt","✓","A receipt is expected"],["Invoice receipt","✓","A bill is expected"],["GR-based inv. verif.","✓","Pay only for what was received"],["Stock type","Unrestricted","Free to use after receipt"],["Final invoice","☐","Tick when no more bills will come"]]],
+ delivcompl:["Delivery tab","PO 4500000135 · item 10",[["Ordered","500 EA","Order quantity"],["Received","490 EA","Within the 5% tolerance"],["Delivery completed","✓","Set by SAP or by hand"],["Open quantity","0 EA","Nothing more is expected"],["Effect on MRP","Not counted as coming","So MRP can plan a new purchase"]]],
+ commit:["Cost centre with commitments (sample)","4200 Paint shop",[["Budget","₹10,00,000","Plan for the year"],["Actual","₹3,00,000","Already spent"],["Commitment","₹2,50,000","Open POs, not yet received"],["Available","₹4,50,000","Budget − actual − commitment"],["Condition","Commitments switched on","A setting in controlling"]]],
+ changelog:["Item changes in a PO","PO 4500000123 · item 10",[["Date / user","12.12.2026 · PRIYA","When and who"],["Field","Order quantity","What was changed"],["Old value","500 EA","Before"],["New value","550 EA","After"],["Effect","Changed order is sent","Supplier sees the change"]]],
+ block:["Item status in a PO","PO 4500000160",[["Item 10","Active","Can be received"],["Item 20","Blocked (lock symbol)","No receipt until unblocked"],["Item 30","Deleted (bin symbol)","Cancelled, still shown"],["Allowed when?","No open receipts or invoices","Finish or reverse those first"]]],
+ sto:["Stock transport order (ME21N)","PO 4500000170",[["Order type","UB","Stock transport order"],["Supplying plant","DL01 Delhi","Replaces the supplier field"],["Item category","U","Stock transfer"],["Material","HELM-ADT-M, 100 EA","What to move"],["Receiving plant","LD00 Ludhiana","Where it goes"],["Price","(none)","Moved at stock value"]]],
+ messages:["Message list after Check","ME21N",[["Red: error","Enter delivery date","Must be fixed before the PO is complete"],["Yellow: warning","Price differs from info record","Read it, then decide"],["Yellow: warning","Delivery date can't be met","Lead time is longer than the date"],["Green","No messages issued","Safe to save"]]],
+ hold:["Held purchase order","PO on hold",[["Function","Hold","Keeps an unfinished order"],["PO number","4500000180","Given already when held"],["Completeness","May contain errors","Allowed, because it is not final"],["Release / output","Not started","Nobody outside sees it"],["To continue","ME22N, then Save","Finish and save it"]]]
+};
+const docH=k=>{const d=DOCS[k];if(!d)return '';return `<div class="xdoc"><div class="xbar"><span>${esc(d[0])}</span><span>${esc(d[1])}</span></div>${d[2].map(([f,v,m])=>`<div class="xr"><span class="xf">${esc(f)}</span><span class="xv">${esc(v)}</span><span class="xm">${esc(m)}</span></div>`).join('')}</div>`};
+
+/* ---------- glossary ---------- */
+const G=[
+ ["pr","Purchase requisition (PR)","Basics","An internal request asking the purchase department to buy something. The supplier never sees it.","Ramesh in the Ludhiana store asks for 500 tyres by 18 December.","ME51N create, ME52N change, ME53N display; type NB.","It records the need and lets someone approve it before money is promised."],
+ ["po","Purchase order (PO)","Basics","A formal order to one supplier to deliver goods or services at an agreed price and date.","Priya orders 500 tyres at ₹240 from Punjab Tyre Works.","ME21N create, ME22N change, ME23N display; numbers start with 45.","Goods receipt and invoice are both checked against it."],
+ ["p2p","Procure-to-pay (P2P)","Basics","The whole chain from a need to a paid bill: requisition, order, goods receipt, invoice, payment.","The tyres' journey from Ramesh's request to the NEFT payment.","PR, PO, MIGO, MIRO and payment in GBI.","Each document refers to the one before, so the trail never breaks."],
+ ["requisitioner","Requisitioner","Requisition","The person who needs the item and asks for it.","Ramesh, the store keeper.","Field Requisitioner on the PR item.","The buyer knows whom to ask about the need."],
+ ["autopr","Automatic requisition (MRP)","Requisition","A requisition created by planning when stock falls too low. No one types it.","Tubes fall to 80, below the reorder point of 100, so SAP requests 500.","MRP run, covered in Lesson 7.","Regular items never run out because someone forgot."],
+ ["freetext","Short text item","Requisition","An item without a material number, described in words.","One laser printer for the accounts office.","Leave Material blank; type short text, material group and account assignment.","One-time purchases don't need a master record."],
+ ["sourcedet","Source determination","Source","SAP's search for the right supplier using master data.","SAP finds Punjab Tyre Works in the source list.","Source of Supply tab on the PR; ME56, ME57.","The approved supplier is used, not just anyone."],
+ ["header","PO header","Purchase order","The part of the order that is true for all items: supplier, org units, currency, terms.","Punjab Tyre Works, IN00, INR, net 30 days.","Top area of ME21N, tab Org. Data and others.","A wrong header makes every item wrong."],
+ ["item","PO item","Purchase order","One line of the order for one thing you buy, numbered 10, 20, 30.","Item 10 tyres, item 20 tubes.","Item Overview in ME21N.","Receipt, invoice and cancellation all work item by item."],
+ ["itemdetail","Item details","Purchase order","The tabs with the fine print of one item: delivery, invoice, conditions, history.","The 10% over-delivery limit for the tyres.","Bottom area of ME21N.","Most problems are solved by looking here."],
+ ["schedline","Schedule line","Purchase order","A date and quantity for part of an item, when delivery comes in several lots.","300 tyres on 18 December and 200 on 28 December.","Delivery Schedule tab.","You get goods when you need them, not all at once."],
+ ["netprice","Net price","Purchase order","The price per unit after discounts and extra charges, before GST.","₹250 − 4% + ₹5 freight = ₹245.","Item overview and Conditions tab.","It sets the order value and later the stock value."],
+ ["taxcode","Tax code (GST)","Purchase order","A short key that tells SAP which tax and which rate apply.","Punjab supplier: CGST + SGST. Delhi supplier: IGST.","Invoice tab of the PO item.","A wrong code means a wrong bill and trouble with input tax credit."],
+ ["incoterms","Incoterms","Purchase order","International three-letter rules that say who pays for transport and who carries the risk.","DAP Ludhiana: the supplier brings the tyres to the factory.","PO header, Delivery/Invoice tab.","It avoids a fight when goods are damaged on the road."],
+ ["grflag","GR and invoice indicators","Purchase order","Tick boxes on the item that say whether a receipt and an invoice are expected, and how they are matched.","Pay Punjab Tyre Works only for tyres actually received.","Delivery and Invoice tabs.","They protect the company from paying for missing goods."],
+ ["doctype","Document type","Types of buying","A key for the kind of requisition or order.","NB for tyres from a supplier, UB for helmets from the Delhi plant.","First field in ME51N and ME21N.","It controls numbering, required fields and allowed item categories."],
+ ["itemcat","Item category","Types of buying","A key for how the goods or service will be supplied.","L when Bharat Cycles sends frames out for powder coating.","Column I in the item overview.","It changes what happens at goods receipt and invoice."],
+ ["acctassign","Account assignment","Types of buying","A key that says who bears the cost when the item is not put into stock.","Office paper is charged to the accounts office.","Column A in the item overview.","Costs reach the right department."],
+ ["costcentre","Cost centre","Types of buying","A department in controlling that collects its own costs.","4100 Accounts office, 4200 Paint shop.","Account Assignment tab when category is K.","Managers see what their department spends."],
+ ["sto","Stock transport order","Types of buying","An order to move stock between two of our own plants.","100 helmets from Delhi to Ludhiana.","ME21N, order type UB, with a supplying plant.","Stock on the road is still tracked."],
+ ["release","Release (approval)","Approval","A digital approval that lets a PR or PO move to the next step.","The purchase manager approves the ₹1,20,000 tyre order.","ME54N for PRs, ME29N for POs.","Nobody can spend a large amount alone."],
+ ["relstrategy","Release strategy","Approval","The rule that decides which approvals a document needs.","Over ₹50,000 ask the purchase manager.","Release Strategy tab on the document.","Small orders stay fast, large orders are checked."],
+ ["relcode","Release code","Approval","One approver's signature slot inside a release strategy.","PM, then FH, then DR.","Entered or shown in ME29N.","It proves exactly who approved."],
+ ["workflow","Flexible workflow","Approval","S/4HANA's newer approval method, with tasks in a Fiori inbox.","The manager taps Approve on a phone.","Fiori app My Inbox.","Approvals don't wait for someone to open SAP GUI."],
+ ["adopt","Adopt a requisition","PR to PO","Copying a requisition into an order so nothing is typed again.","Priya drags PR 0010000123 into the new order.","Document overview in ME21N.","It saves work and keeps the link between request and order."],
+ ["autopo","Automatic PO creation","PR to PO","SAP turns assigned requisitions into orders by itself.","Every night tyres and tubes are ordered without a buyer typing.","ME59N.","Buyers spend their time on difficult purchases."],
+ ["openqty","Open quantity","PR to PO","The part of a request that is not ordered yet.","500 requested, 400 ordered, 100 open.","Quantities/Dates tab of the PR.","It stops the same need being ordered twice."],
+ ["output","Message output","After the PO","Sending the order to the supplier by print, email or EDI.","The PO reaches Punjab Tyre Works as a PDF.","Messages in the PO; ME9F.","An order that is never sent is never delivered."],
+ ["confirm","Supplier confirmation","After the PO","The supplier's reply that accepts or changes date and quantity.","\"500 pieces on 18 December, confirmed.\"","Confirmations tab.","Stores and production can plan on a real date."],
+ ["changelog","Change log","After the PO","A list of every change to the order: field, old value, new value, user, date.","Quantity raised from 500 to 550 on 12 December.","Item Changes in ME23N.","Auditors and buyers can see what happened."],
+ ["block","Block or delete an item","After the PO","Stopping one line of an order, for a while or for good.","Chains are cancelled, tyres continue.","Lock and bin buttons in the item overview.","The record stays, so nothing disappears silently."],
+ ["pohistory","Purchase order history","After the PO","The list of goods receipts and invoices for an item.","GR 5000000456 and invoice 5105600789.","Tab Purchase Order History.","It answers \"Has it arrived? Is it billed?\" in one look."],
+ ["delivcompl","Delivery completed","After the PO","A tick that says no more goods are expected for this item.","490 of 500 tyres came and the rest will not.","Delivery tab.","Planning stops waiting for goods that won't come."],
+ ["commit","Commitment","After the PO","Money promised by open orders but not yet spent.","₹2,50,000 of open orders in the paint shop.","Cost centre reports, if commitments are active.","Managers see a budget problem early."],
+ ["messages","System messages","Checks","SAP's notes about your entries: errors, warnings and information.","\"Enter delivery date\" in red.","Check button in ME21N.","Errors stop you; warnings ask you to think."],
+ ["hold","Hold an order","Checks","Saving an unfinished order to complete later.","Priya waits for the supplier's final price.","Hold button in ME21N.","Your typing is safe and nothing goes out early."]
+];
+const GI=Object.fromEntries(G.map(g=>[g[0],g]));
+const pop=$('#pop');let lastKw=null;
+const openKw=(k,btn)=>{const g=GI[k];if(!g)return;lastKw=btn||null;$('#popT').textContent=g[1];$('#popI').innerHTML=ill(k);
+  $('#popB').innerHTML=`<dt>In simple words</dt><dd>${esc(g[3])}</dd><dt>Example document and its fields</dt><dd>${docH(k)}</dd><dt>Indian example</dt><dd>${esc(g[4])}</dd><dt>In GBI / SAP</dt><dd>${esc(g[5])}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd>`;
+  pop.hidden=false;$('#popX').focus()};
+const closeKw=()=>{pop.hidden=true;if(lastKw)lastKw.focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('.kw,.kmini');if(b)openKw(b.dataset.k,b)});
+$('#popX').onclick=closeKw;$('#popAll').onclick=()=>{pop.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closeKw()});
+const cats=['All',...new Set(G.map(g=>g[2]))];let gcat='All';
+$('#gcats').innerHTML=cats.map(c=>`<button type="button" class="btn${c==='All'?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+const drawG=()=>{const q=$('#gq').value.trim().toLowerCase();const list=G.filter(g=>(gcat==='All'||g[2]===gcat)&&(!q||g.join(' ').toLowerCase().includes(q)));
+  $('#glist').innerHTML=list.map(g=>`<div class="gcard"><span class="tag">${esc(g[2])}</span><h4>${esc(g[1])}</h4>${ill(g[0])}<p>${esc(g[3])}</p><p class="dlbl">Example document and its fields</p>${docH(g[0])}<p><span class="lbl">Indian example:</span> ${esc(g[4])}</p><p><span class="lbl">In GBI / SAP:</span> ${esc(g[5])}</p><p><span class="lbl">Why it matters:</span> ${esc(g[6])}</p></div>`).join('');
+  $('#gempty').hidden=list.length>0};
+$('#gq').addEventListener('input',drawG);
+$('#gcats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gcat=b.dataset.c;$$('#gcats button').forEach(x=>x.classList.toggle('on',x===b));drawG()});
+drawG();
+$$('[data-ill]').forEach(d=>d.innerHTML=ill(d.dataset.ill));
+
+/* ---------- hero: one request travelling to the supplier ---------- */
+{const S=[['1','Store asks','PR 0010000123','500 tyres',60,64,'var(--blue)'],['2','Manager approves','Release','signature ✓',400,64,AM],['3','Buyer orders','PO 4500000123','₹1,20,000',400,226,RD],['4','Supplier sends','Punjab Tyre Works','by 18.12.2026',60,226,GR]];
+ $('#heroSvg').innerHTML=`<svg viewBox="0 0 560 330" style="display:block;width:100%;height:auto" role="img" aria-label="A request becomes an approved purchase order and reaches the supplier"><path d="M110 92H450V254H110" fill="none" stroke="var(--line)" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>${S.map(([n,a,b,c,x,y,k])=>`<rect x="${x-44}" y="${y-44}" width="188" height="110" rx="14" fill="#fff" stroke="${k}" stroke-width="3"/><circle cx="${x-18}" cy="${y-18}" r="15" fill="${k}"/>${tx(x-18,y-12,n,'fill="#fff" font-weight="700" font-size="16"')}${tl_(x+6,y-12,a,'font-weight="700" font-size="16"')}${tx(x+50,y+20,b,'font-size="15"')}${tx(x+50,y+44,c,'font-size="15" fill="var(--muted)"')}`).join('')}${mv(280,92,'M214 92H346',2.6,minidoc('PR'))}${mv(450,158,'M450 134V174',2.6,minidoc('✓',AM),-.6)}${mv(280,254,'M346 254H214',2.6,minidoc('PO',RD),-1.2)}</svg>`}
+
+/* ---------- PR, PO or both ---------- */
+const WH=[['The supplier receives this document.','PO','It is sent to the supplier. A PR stays inside the company.'],['MRP can create it without a person.','PR','MRP creates requisitions; ME59N can then turn them into orders.'],['It shows material, quantity and delivery date.','Both','Both say what, how much and when.'],['It must have a supplier.','PO','You cannot save an order without a supplier. On a PR it is optional.'],['It can need approval before the next step.','Both','Companies can set release rules for both.'],['It increases the stock figure.','Neither','Stock changes only at goods receipt (Lesson 4).']];
+$('#which').innerHTML=WH.map((w,i)=>`<div><label for="w${i}"><b>${w[0]}</b></label><select class="sel" id="w${i}" data-i="${i}" style="margin-top:8px"><option value="">Choose…</option>${['PR','PO','Both','Neither'].map(o=>`<option>${o}</option>`).join('')}</select><p class="res"></p></div>`).join('');
+$('#which').addEventListener('change',e=>{const s=e.target,w=WH[+s.dataset.i],r=s.parentElement.querySelector('.res');if(!s.value){r.textContent='';return}const g=s.value===w[1];r.innerHTML=`<span class="${g?'good':'bad'}">${g?'Right.':'Not quite, try again.'}</span> ${g?w[2]:''}`});
+
+/* ---------- clickable form: label, value, what, who fills, if wrong ---------- */
+const form=(F,f,x)=>{const show=i=>{$$(f+' button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});const r=F[i];$(x).innerHTML=`<h4>${r[0]}</h4><ul class="pts"><li><b>What it is:</b> ${r[2]}</li><li><b>Where it comes from:</b> ${r[3]}</li><li><b>If it is wrong or missing:</b> ${r[4]}</li></ul>`};
+ $(f).innerHTML=F.map(r=>`<button type="button"><span>${r[0]}</span><em>${r[1]}</em></button>`).join('');$(f).onclick=e=>{const b=e.target.closest('button');if(b)show([...$(f).children].indexOf(b))};show(0)};
+form([
+ ['Document type','NB Purchase requisition','the kind of request. NB is the normal one.','SAP proposes NB.','a different type may ask for different fields or use another number range.'],
+ ['Material','100000123 TYRE 26X1.5','the key of what you need.','you type it, or search with F4.','you get the wrong goods. If the item has no number, leave it blank and type a short text.'],
+ ['Quantity','500 EA','how much you need.','you type the number; the unit comes from the material master.','too little stops the line, too much blocks money in stock.'],
+ ['Delivery date','18.12.2026','when the goods must be in your store.','you type it, or SAP works it out from the delivery time.','the buyer sees the wrong urgency. Never just type today.'],
+ ['Plant','LD00 Ludhiana','where the goods are needed.','you type it, or set it as a default for yourself.','the truck goes to the wrong city.'],
+ ['Storage location','RM00 Raw materials','which godown inside the plant.','you type it; it can also be decided at goods receipt.','stores must ask where to keep it.'],
+ ['Purchasing group','P01 Priya','the buyer who will handle it.','copied from the Purchasing view of the material master.','nobody feels responsible and the request waits.'],
+ ['Requisitioner','RAMESH','the person who needs the goods.','you type your own name.','the buyer does not know whom to call.'],
+ ['Valuation price','₹240 per EA','an estimated price.','copied from the material master; typed for short text items.','the request may go to the wrong approver, because limits depend on value.']],'#prF','#prX');
+const PF=[['Header','PO header: true for the whole order',[
+ ['Supplier','1000101 Punjab Tyre Works','the one company that must deliver.','the source on the PR, or typed by the buyer.','it cannot be changed after saving; you need a new PO.'],
+ ['Document date','11.12.2026','the date of the order.','SAP proposes today.','price validity is checked against a date, so a wrong date can pull a wrong price.'],
+ ['Purchasing organization','IN00','the department that has the deal with the supplier.','typed, or from your defaults.','SAP finds no supplier data or price for that organization.'],
+ ['Purchasing group','P01','the buyer.','typed, or from the PR.','the supplier has no contact person.'],
+ ['Company code','IN00 Bharat Cycles Ltd.','the legal company that will pay.','follows from the purchasing organization, or typed.','the bill lands in the wrong books.'],
+ ['Payment terms','Z030 net 30 days','when we must pay.','the supplier\'s purchasing data (Lesson 2).','we pay too early, or late and with a penalty.'],
+ ['Incoterms','DAP Ludhiana','who arranges and pays for transport.','the supplier\'s purchasing data.','both sides think the other one pays the freight.']]],
+ ['Item overview','PO item: one line per thing',[
+ ['Item','10','the line number.','SAP counts 10, 20, 30.','nothing to do: SAP fills it.'],
+ ['A · Account assignment','(blank)','who bears the cost. Blank means the goods go to stock.','typed by the buyer.','tyres booked as an office expense never show up in stock.'],
+ ['I · Item category','(blank)','how the item is supplied. Blank means standard.','typed by the buyer.','stores and accounts follow the wrong process.'],
+ ['Material','100000123 TYRE 26X1.5 BLACK','what is ordered.','copied from the PR.','the supplier sends the wrong thing, and is right to do so.'],
+ ['PO quantity','500 EA','how much is ordered.','copied from the PR.','over-delivery or shortage.'],
+ ['Delivery date','18.12.2026','when it must arrive.','copied from the PR.','the supplier\'s on-time score is measured against it.'],
+ ['Net price','₹240.00 per 1 EA','price per unit before GST.','the info record.','the invoice will not match in Lesson 5.'],
+ ['Plant','LD00 Ludhiana','where to deliver. It also sets the delivery address.','copied from the PR.','the goods go to the wrong place.']]],
+ ['Item details','Item details: the fine print',[
+ ['Delivery schedule','18.12.2026 · 500 EA','dates and quantities of each delivery.','the item; you can add more lines.','all goods arrive at once when you wanted two lots.'],
+ ['Over-delivery tolerance','10%','how much extra stores may accept.','the info record.','a truck with 560 tyres is accepted or refused by mistake.'],
+ ['Goods receipt','✓','a receipt is expected.','proposed by SAP.','without it, no receipt can be posted to this item.'],
+ ['GR-based invoice verification','✓','the bill is checked against what was received.','the supplier\'s purchasing data.','you could pay for goods that never came.'],
+ ['Tax code','GST input tax (as configured)','which GST applies.','typed, or found by SAP\'s tax rules.','wrong tax and a problem with input credit.'],
+ ['Conditions','PB00 ₹240.00','how the price is built.','the info record.','a missing discount means you pay too much.'],
+ ['Purchase requisition','0010000123 / item 10','the link to the request.','filled when you adopt the PR.','the request stays open and may be ordered twice.']]]];
+const drawPF=i=>{$('#poT').innerHTML=PF.map((p,j)=>`<button type="button" role="tab" aria-selected="${i===j}" class="${i===j?'on':''}">${p[0]}</button>`).join('');$('#poH').textContent=PF[i][1];form(PF[i][2],'#poF','#poX')};
+$('#poT').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawPF([...$('#poT').children].indexOf(b))});drawPF(0);
+
+/* ---------- supplier finder ---------- */
+const SC=[['q','Quota arrangement 70 : 30'],['s','Source list: Punjab Tyre Works fixed'],['c','Contract with Chennai Tyres'],['i','Info record: Punjab Tyre Works'],['j','Info record: Delhi Rubber Co.']];const on=new Set(['s','i']);
+$('#srcC').innerHTML=SC.map(([k,t])=>`<label><input type="checkbox" value="${k}" ${on.has(k)?'checked':''}> ${t}</label>`).join('');
+const drawSrc=()=>{const n=on.has('c')+on.has('i')+on.has('j');const hit=on.has('q')?0:on.has('s')?1:n?2:3;
+ $('#srcL').innerHTML=['Quota arrangement','Source list','Contract or info record','Buyer decides'].map((s,i)=>`<li class="${i===hit?'hit':i<hit?'skip':''}">${s} <span>${i===hit?'found':i<hit?'nothing here':'not needed'}</span></li>`).join('');
+ const O=[`<b>Quota decides.</b> The supplier with the lowest quota rating gets this request. Over the year this gives about 70% to Punjab Tyre Works and 30% to Delhi Rubber Co.`,`<b>Punjab Tyre Works</b> is suggested, because the source list marks it as the fixed source for plant LD00.`,n>1?`<b>SAP shows a list of ${n} sources.</b> More than one is possible and nothing says which to prefer, so the buyer picks one.`:`<b>${on.has('c')?'Chennai Tyres':on.has('i')?'Punjab Tyre Works':'Delhi Rubber Co.'}</b> is suggested. It is the only source with a recorded deal.`,`<b>No source found.</b> The buyer types a supplier or sends a request for quotation.`];
+ $('#srcO').innerHTML=O[hit]};
+$('#srcC').addEventListener('change',e=>{e.target.checked?on.add(e.target.value):on.delete(e.target.value);drawSrc()});drawSrc();
+
+/* ---------- value ---------- */
+const num=s=>Math.max(0,parseFloat($(s).value)||0);
+const calc=()=>{const v=num('#cQ')*num('#cP'),g=num('#cG'),t=v*g/100,m=v+t||1,same=$('#cS').value==='1';const R=[['Net value',v,'var(--blue)'],...(same?[[`CGST ${g/2}%`,t/2,AM],[`SGST ${g/2}%`,t/2,AM]]:[[`IGST ${g}%`,t,RD]]),['Order total',v+t,GR]];
+ $('#cO').innerHTML=R.map(([a,b,c])=>`<div class="hbar"><span>${a}</span><div class="t"><span style="width:${(b/m*100).toFixed(1)}%;background:${c}"></span></div><span class="num">${inr(b)}</span></div>`).join('')+`<p class="note" style="margin:8px 0 0">Value for approval limits and stock: ${inr(v)} (without GST).</p>`};
+['#cQ','#cP','#cG','#cS'].forEach(s=>$(s).addEventListener('input',calc));calc();
+
+/* ---------- types of buying ---------- */
+const TY=[['Tyres for the store','NB','blank','blank','The tyres go into stock at RM00 and the stock value rises.','The simplest and most common case.'],['Printer paper for the accounts office','NB','blank','K','No stock is created. The cost goes straight to cost centre 4100.','The office pays for what it uses.'],['A new welding machine','NB','blank','A','The machine is recorded as a fixed asset, and its cost is spread over years as depreciation.','It is too big to be a monthly expense.'],['Repair of a machine (a service)','NB','D','K','Nothing arrives by truck. The work is confirmed in a service entry, then billed.','You can\'t put a repair on a shelf.'],['Our frames sent out for powder coating','NB','L','blank','We give the supplier our raw frames. When coated frames return, SAP reduces the raw frames we provided.','We pay only for the coating work.'],['Supplier\'s tyres kept in our store','NB','K','blank','Tyres are in our store but still belong to the supplier. Nothing is owed until we use them.','The K here is consignment, not cost centre.'],['A cycle sent straight to a dealer','NB','S','C (sales order)','The supplier ships to our customer. The goods never enter our store.','We still receive the bill and charge the dealer.'],['Helmets moved from Delhi to Ludhiana','UB','U','blank','Stock falls in DL01 and rises in LD00.','There is no outside supplier and no bill from one.']];
+$('#tySel').innerHTML=TY.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
+const drawTy=()=>{const t=TY[+$('#tySel').value];$('#tyC').innerHTML=[['Document type',t[1]],['Item category',t[2]],['Account assignment',t[3]]].map(([a,b])=>`<div><span>${a}</span><strong>${b}</strong></div>`).join('');$('#tyO').innerHTML=`<ul class="pts"><li><b>At arrival:</b> ${t[4]}</li><li><b>Why:</b> ${t[5]}</li></ul>`};
+$('#tySel').addEventListener('change',drawTy);drawTy();
+
+/* ---------- approval ---------- */
+const RV=[20000,50000,120000,650000,1500000,2800000],RP=[['PM','Purchase manager',50000],['FH','Finance head',500000],['DR','Director',2000000]];let sg=0;
+const drawR=()=>{const v=RV[+$('#rS').value],need=RP.filter(p=>v>p[2]);$('#rV').textContent='₹'+v.toLocaleString('en-IN');$('#rS').setAttribute('aria-valuetext',$('#rV').textContent);
+ $('#rL').innerHTML=RP.map(([c,n],i)=>{const nd=i<need.length;return `<button type="button" data-i="${i}" class="${!nd?'na':i<sg?'done':''}" ${!nd||i!==sg?'disabled':''}><strong>${c}</strong>${n}<span>${!nd?'not needed':i<sg?'✓ signed':i===sg?'click to sign':'waiting'}</span></button>`}).join('');
+ $('#rO').innerHTML=!need.length?'<b>Released at once.</b> The value is within the limit, so the order can be sent.':sg>=need.length?'<b>Released.</b> Every signature is there. The order can be sent to the supplier.':`<b>Blocked.</b> ${need.length-sg} signature${need.length-sg>1?'s':''} missing. Next: ${need[sg][1]}.`};
+$('#rS').addEventListener('input',()=>{sg=0;drawR()});$('#rR').onclick=()=>{sg=0;drawR()};
+$('#rL').addEventListener('click',e=>{if(e.target.closest('button')){sg++;drawR()}});drawR();
+
+/* ---------- split a PR ---------- */
+const drawO=()=>{const a=num('#oA'),b=num('#oB'),s=a+b,o=500-s,m=Math.max(500,s)||1;$('#oS').innerHTML=[[a,'var(--blue)','PO 1'],[b,SK,'PO 2'],[Math.max(0,o),'#d5dae3','open']].filter(x=>x[0]>0).map(([q,c,t])=>`<span style="width:${q/m*100}%;background:${c};color:${t==='open'?'#121417':'#fff'}">${q/m>.12?t+' '+q:''}</span>`).join('');
+ $('#oO').innerHTML=s===0?'<b>Nothing ordered yet.</b> All 500 are open.':o>0?`<b>Partly ordered.</b> 500 − ${s} = ${o} still open. The PR stays in the buyer\'s list.`:o===0?'<b>Fully ordered.</b> Nothing is open, so the PR is done.':`<b class="bad">${-o} more than requested.</b> SAP can warn you, depending on settings. Ask the requisitioner first.`};
+['#oA','#oB'].forEach(s=>$(s).addEventListener('input',drawO));drawO();
+
+/* ---------- life of a PO ---------- */
+const LF=[['Saved','11.12.2026','Priya saves the order. SAP gives it number 4500000123.','Almost everything except the supplier.',0],['Released','11.12.2026','The purchase manager signs, because ₹1,20,000 is above the ₹50,000 limit.','Yes, but a higher value may need a new approval.',0],['Sent','11.12.2026','The supplier gets the PDF by email.','Yes, and the supplier receives a changed order.',0],['Confirmed','12.12.2026','Punjab Tyre Works confirms 500 pieces for 18.12.2026.','Yes, but agree it with the supplier first.',0],['Received','16.12.2026','The truck comes two days early. Stores posts the goods receipt, and stock rises by 500.','Quantity cannot go below what was received.',1],['Invoiced','16.12.2026','Accounts enters the bill. Order, receipt and bill all say 500.','No need: the order is complete.',2]];let li=0;
+const drawL=()=>{const l=LF[li];$('#lfB').innerHTML=LF.map((x,i)=>`<button type="button" class="${i===li?'on':i<li?'past':''}" aria-pressed="${i===li}">${x[0]}</button>`).join('');
+ $('#lfO').innerHTML=`<ul class="pts"><li><b>${l[0]}, ${l[1]}:</b> ${l[2]}</li><li><b>Can it still be changed?</b> ${l[3]}</li></ul>`;
+ $('#lfH').innerHTML=l[4]?[['Goods receipt 5000000456','16.12.2026','500','₹1,20,000'],['Invoice 5105600789','16.12.2026','500','₹1,20,000']].slice(0,l[4]).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join(''):'<tr><td colspan="4" class="note">Empty until the goods arrive.</td></tr>';$('#lfN').textContent=li===LF.length-1?'Start again':'Next stage'};
+$('#lfB').addEventListener('click',e=>{const b=e.target.closest('button');if(b){li=[...$('#lfB').children].indexOf(b);drawL()}});$('#lfN').onclick=()=>{li=(li+1)%LF.length;drawL()};drawL();
+
+/* ---------- spot the error ---------- */
+const ER=[['Supplier','1000101 Punjab Tyre Works',0,'Correct supplier.'],['Company code','IN00',0,'Correct: Ludhiana belongs to IN00.'],['Account assignment','K (cost centre)',1,'Tyres go to stock, so this must be blank. With K they would be booked as an expense.'],['Material','100000123 TYRE 26X1.5 BLACK',0,'Correct.'],['Quantity','5,000 EA',1,'One zero too many: 500 were needed.'],['Delivery date','11.12.2026',1,'That is today. The supplier needs 7 days, so 18.12.2026.'],['Net price','₹240 per 10 EA',1,'The price unit is wrong: it means ₹24 a tyre. It must be per 1 EA.'],['Plant','LD00',0,'Correct: Ludhiana.']];
+let flags=new Set(),checked=false;
+const drawE=()=>{$('#err').innerHTML=ER.map(([f,v,bad,ex],i)=>{let c=flags.has(i)?'flag':'';if(checked)c=(!!bad===flags.has(i))?'right':'wrong';return `<button type="button" class="${c}" data-i="${i}" aria-pressed="${flags.has(i)}"><b>${f}</b><span>${esc(v)}</span>${checked&&(bad||flags.has(i))?`<small>${bad?'❌ Error: ':'✓ This one was fine: '}${ex}</small>`:''}</button>`}).join('');
+ if(checked){const right=ER.filter((e,i)=>!!e[2]===flags.has(i)).length;$('#eOut').innerHTML=`<b>${right} of ${ER.length}</b> fields judged correctly. There were 4 errors.`}else $('#eOut').textContent=`${flags.size} field${flags.size===1?'':'s'} flagged.`};
+$('#err').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||checked)return;const i=+b.dataset.i;flags.has(i)?flags.delete(i):flags.add(i);drawE()});
+$('#eChk').onclick=()=>{checked=true;drawE()};$('#eRst').onclick=()=>{checked=false;flags=new Set();drawE()};drawE();
+
+/* ---------- SAP walkthrough ---------- */
+const STP=[
+ {t:'ME51N',h:'Create Purchase Requisition',f:[['Document type','NB Purchase requisition',1],['Source determination','✓ (if your sheet says so)'],['Header note','(optional)']],x:'Start ME51N. Keep type <b>NB</b>. If the item lines are hidden, open <b>Item Overview</b>.'},
+ {t:'ME51N',h:'Item Overview',f:[['Material','HELM-###',1],['Quantity','as per sheet'],['Delivery date','as per sheet'],['Plant','MI00'],['Storage location','TG00']],x:'Type the helmet you created in Lesson 2. Press <b>Enter</b>: description, unit and material group appear by themselves.'},
+ {t:'ME51N',h:'Item: Source of Supply',f:[['Fixed supplier','your BP number',1],['Purchasing organization','US00'],['Info record','53000xxxxx']],x:'Open the <b>Source of Supply</b> tab. If your source list is right, SAP finds your supplier. If not, choose <b>Assign Source of Supply</b>.'},
+ {t:'ME51N',h:'Check and Save',f:[['Check','No errors',1],['Save','Ctrl + S']],x:'Press <b>Check</b> first. Then save and write the number in your notebook.',m:'Purchase requisition number 00100xxxxx created'},
+ {t:'ME53N',h:'Display Purchase Requisition',f:[['Other requisition','00100xxxxx',1],['Status','Not edited']],x:'Look at it in display mode. <b>Not edited</b> means no order has been made from it yet.'},
+ {t:'ME21N',h:'Create Purchase Order',f:[['Document overview on','button, top left',1],['Order type','NB Standard PO']],x:'Start ME21N. Switch on the <b>document overview</b>. A list opens on the left side.'},
+ {t:'ME21N',h:'Document Overview',f:[['Selection variant','My purchase requisitions',1],['Requisition','00100xxxxx']],x:'Click the selection icon and choose <b>My purchase requisitions</b>. Find your number.'},
+ {t:'ME21N',h:'Adopt the requisition',f:[['Select','00100xxxxx'],['Adopt','button above the list',1]],x:'Mark the requisition and press <b>Adopt</b>, or drag it to the shopping cart. The item fills itself.'},
+ {t:'ME21N',h:'Header: Org. Data',f:[['Supplier','your BP number',1],['Purch. organization','US00'],['Purchasing group','N00'],['Company code','US00']],x:'Check the header. These are the org units of Lesson 1 and the supplier of Lesson 2 working together.'},
+ {t:'ME21N',h:'Item Overview',f:[['PO quantity','from the PR'],['Delivery date','from the PR'],['Net price','from the info record',1],['Plant','MI00']],x:'Look at the price. You did not type it: it came from your <b>info record</b>.'},
+ {t:'ME21N',h:'Item Details',f:[['Delivery','Goods receipt ✓'],['Invoice','Invoice receipt ✓, GR-based as per sheet',1],['Conditions','PB00 gross price']],x:'Open the Delivery, Invoice and Conditions tabs. Only look: change nothing unless your sheet says so.'},
+ {t:'ME21N',h:'Check and Save',f:[['Check','read every message',1],['Save','Ctrl + S']],x:'Yellow messages are warnings: read them and go on if they make sense. Red ones must be fixed. Then save.',m:'Standard PO created under the number 4500xxxxxx'},
+ {t:'ME23N',h:'Display Purchase Order',f:[['Other purchase order','4500xxxxxx',1],['Delivery Schedule tab','shows your PR number'],['PO history tab','not there yet']],x:'The history tab is missing because nothing has arrived. It will appear after the goods receipt in Lesson 4.'},
+ {t:'ME53N',h:'Go back to the requisition',f:[['Requisition','00100xxxxx'],['Status','PO created',1],['Purchase order','4500xxxxxx']],x:'The requisition now shows your order number. The trail works in <b>both directions</b>. Keep the PO number: you need it in Lesson 4.'}];
+let si=0;
+const drawSt=()=>{const s=STP[si];$('#stDots').innerHTML=STP.map((x,i)=>`<button type="button" class="${i===si?'on':''}" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+ $('#stWin').innerHTML=`<div class="sapbar"><span>${esc(s.h)}</span><span>${esc(s.t)}</span></div><div class="sapbody">${s.f.map(([l,v,h])=>`<div class="sf ${h?'hl':''}"><span>${esc(l)}</span><em>${esc(v)}</em></div>`).join('')}</div>${s.m?`<div class="sapmsg">✓ ${esc(s.m)}</div>`:''}`;
+ $('#stTxt').innerHTML=`<p class="tag">Step ${si+1} of ${STP.length} · <kbd>${s.t}</kbd></p><h4>${esc(s.h)}</h4><p>${s.x}</p>`;$('#stPrev').disabled=si===0;$('#stNext').textContent=si===STP.length-1?'Start again':'Next step'};
+$('#stDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;drawSt()}});
+$('#stPrev').onclick=()=>{if(si>0){si--;drawSt()}};$('#stNext').onclick=()=>{si=si<STP.length-1?si+1:0;drawSt()};drawSt();
+
+/* ---------- quiz ---------- */
+const Q=[
+ ["Which document stays inside the company?",["Purchase order","Purchase requisition","Delivery note","Invoice"],1,"A PR is an internal request. The PO is what the supplier receives."],
+ ["What does saving a purchase order do to stock?",["Raises it","Lowers it","Nothing","Blocks it"],2,"Stock changes only at goods receipt."],
+ ["Stock falls below the reorder point. What can create the requisition without a person?",["MIRO","MRP","ME9F","The supplier"],1,"MRP compares stock with the reorder point and creates the PR."],
+ ["Tyres and paint come from two different suppliers. How many POs are needed?",["One","Two","None","One for each piece"],1,"A PO has exactly one supplier."],
+ ["Where are the payment terms of an order kept?",["Header","Item overview","Delivery schedule","PO history"],0,"Payment terms apply to the whole order, so they are in the header."],
+ ["Both a quota arrangement and an info record exist. Which does SAP use first to choose the supplier?",["Info record","Quota arrangement","Neither","The cheapest"],1,"SAP checks quota first, then the source list, then contracts and info records."],
+ ["Printer paper for the accounts office is charged to its cost centre. Account assignment category?",["A","K","P","blank"],1,"K in the account assignment column means cost centre."],
+ ["K in the item category column means…",["Cost centre","Contract","Consignment","Customer"],2,"Consignment: the supplier still owns the goods in our store."],
+ ["Order type UB is used to…",["Buy a service","Move stock between our plants","Return goods","Buy an asset"],1,"UB is a stock transport order."],
+ ["The supplier is in Delhi and the plant is in Punjab. Which GST applies?",["CGST + SGST","IGST","Only SGST","None"],1,"Goods moving between states carry IGST."],
+ ["With this lesson's sample limits, who must approve an order of ₹6,50,000?",["Nobody","Purchase manager only","Purchase manager and finance head","All three"],2,"It is above ₹5,00,000 but not above ₹20,00,000, so two signatures."],
+ ["PR for 500 EA. One PO takes 300, another 100. Open quantity?",["0","100","200","400"],1,"500 − 300 − 100 = 100."],
+ ["Which transaction turns assigned requisitions into orders automatically?",["ME59N","ME23N","ME11","MM01"],0,"ME59N creates POs from PRs that already have a source."],
+ ["You saved a PO with the wrong supplier. What do you do?",["Change it in ME22N","Cancel the items and create a new PO","Change the supplier's name in BP","Nothing"],1,"The supplier of a saved order cannot be changed."],
+ ["Where do you see whether goods and invoice have arrived for an item?",["Conditions tab","Purchase order history tab","Source list","Release strategy tab"],1,"The history lists all goods receipts and invoices."]];
+let ans={};
+const drawQ=()=>{$('#qs').innerHTML=Q.map(([q,o,a,ex],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>{const d=ans[i]!==undefined;const cls=d?(j===a?'right':(j===ans[i]?'wrong':'')):'';return `<button type="button" class="${cls}" data-q="${i}" data-o="${j}" ${d?'aria-disabled="true"':''}>${t}</button>`}).join('')}</div>${ans[i]!==undefined?`<p class="fb"><b>${ans[i]===a?'Correct.':'Not quite.'}</b> ${ex}</p>`:''}</div>`).join('');
+ const n=Object.keys(ans).length,r=Object.keys(ans).filter(i=>ans[i]===Q[i][2]).length;$('#score').textContent=`${r} correct · ${n} / ${Q.length} answered`};
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(ans[i]!==undefined)return;ans[i]=+b.dataset.o;drawQ()});
+$('#qReset').onclick=()=>{ans={};drawQ()};drawQ();
+
+
+/* ---------- animated picture cards beside key words ---------- */
+{const seen=new Set($$('[data-ill]').map(d=>d.dataset.ill));
+ $$('section:not(#words):not(#quiz) .kw').forEach(b=>{const k=b.dataset.k;if(seen.has(k)||!GI[k]||!IL[k]||b.closest('.tabs,.sapwin,#p2pTxt,.detail,.err,.lvls'))return;seen.add(k);
+  const g=GI[k],h=`<button type="button" class="kmini" data-k="${k}">${ill(k)}<b>${esc(g[1])}</b><span>${esc(g[3].split('. ')[0].replace(/\.$/,''))}.</span><em>Tap to see the example document</em></button>`;
+  const card=b.closest('.card');let st;
+  if(card){st=card.querySelector('.kstrip');if(!st){st=document.createElement('div');st.className='kstrip';card.append(st)}}
+  else{const blk=b.closest('.grid2')||b.closest('.scroll')||b.closest('.explain')||b.closest('ul,ol')||b.closest('p,.out')||b.parentElement;st=blk.nextElementSibling;if(!st||!st.classList.contains('kstrip')){st=document.createElement('div');st.className='kstrip';blk.after(st)}}
+  st.insertAdjacentHTML('beforeend',h)})}
+/* ---------- nav ---------- */
+const links=$$('nav a');
+const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+$$('section[id]').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
