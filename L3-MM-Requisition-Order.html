@@ -228,9 +228,15 @@ section li b,.out b,.card b{background:linear-gradient(transparent 58%,#ffe58a 5
 @media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.asm{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}.hbar{grid-template-columns:6.5em minmax(0,1fr) 6.5em}.sf{grid-template-columns:minmax(0,1fr)}.err button{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}.lvl:nth-child(n),.bpl button:nth-child(n){margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+.lbar{display:flex;flex-wrap:wrap;gap:4px 6px;padding:8px max(5vw,16px);background:#fff;border-bottom:1px solid #d5dae3}
+.lbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;font-size:15px;color:#1747d1;text-decoration:underline;text-underline-offset:3px}
+.lbar a:hover{background:#e8f0ff}
+.lbar a[aria-current]{background:#1747d1;color:#fff;text-decoration:none}
+@media(max-width:600px){.lbar{gap:2px;padding:6px 8px}.lbar a{padding:0 9px}}
 </style>
 </head>
 <body>
+<div class="lbar" role="navigation" aria-label="Lessons"><a href="https://slxnjdhv.github.io/erp-sims/">All lessons</a><a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Lesson 1</a><a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Lesson 2</a><a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html" aria-current=page>Lesson 3</a></div>
 
 <header class="band hero">
   <div class="wrap lede">
@@ -947,6 +953,10 @@ const links=$$('nav a');
 const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
 $$('section[id]').forEach(s=>io.observe(s));
 }
+</script>
+<script>
+/* inside an embedded viewer, lesson links must open in a new tab */
+if(window.self!==window.top)document.querySelectorAll('a[href^="https://slxnjdhv.github.io"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
 </script>
 </body>
 </html>
