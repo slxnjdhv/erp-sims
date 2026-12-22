@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L4 MM Goods Receipt and Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lesson handout students click through, clear and friendly
+   IDEA a cycle-maker's workshop manual: record cards, parts lists, a glossary at the back
+   PICTURE a truck passing the gate while the stock counter and the ledger update together
+   COLOUR white ground, cobalt blue dominant, signal red accent, amber for prices, ink black
+   TYPE Barlow Condensed (jersey lettering) + Barlow
+   LAYOUT blue hero band; full-width bands, two columns above 900px, stacked below 600px; keyword card pops up at the bottom */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121417,#eef0f2);--muted:light-dark(#545b67,#a7aeba);--blue:light-dark(#1747d1,#7b9dff);--hero:#e8f0ff;--red:light-dark(#d9362b,#ff6b5e);--amber:light-dark(#b97800,#f2b632);--tint:light-dark(#eef2fc,#161b27);--line:light-dark(#d5dae3,#2b313d);--ok:light-dark(#127a46,#4fd18e);--sun:light-dark(#fff4d6,#2a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(30px,4vw,42px)}
+h3{font-size:24px;margin-top:1.4em}
+h4{font-size:20px}
+p{margin:0 0 1em;max-width:72ch}
+ul,ol{padding-left:1.3em}
+li{margin-bottom:.3em}
+a{color:var(--blue)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--tint)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;font-size:15px}
+nav a:hover,nav a.on{background:var(--blue);color:#fff}
+.hero{background:linear-gradient(180deg,#e8f0ff,#f7faff);color:var(--ink)}
+.hero p{color:#2a3140;font-size:18px}
+.hero a{color:var(--blue)}
+.lede{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+button,select,input{font:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-weight:600;cursor:pointer}
+.btn.on,.btn:hover{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kw{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;font-weight:600;text-decoration:underline dotted var(--blue) 2px;text-underline-offset:3px}
+.kw:hover{color:var(--blue)}
+.hero .kw{text-decoration-color:var(--blue)}
+.hero .kw:hover{color:var(--blue)}
+.explain{background:var(--sun);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.explain>b:first-child{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.out{border-left:4px solid var(--red);padding:10px 16px;background:var(--bg);border-radius:0 10px 10px 0}
+.out p{margin:.3em 0}
+kbd{font:600 14px ui-monospace,Menlo,monospace;background:var(--tint);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ill{display:block;width:100%;height:auto;background:var(--tint);border-radius:10px;margin:10px 0 6px}
+.alt .ill{background:var(--bg)}
+.bigill{max-width:460px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h4{color:var(--blue)}
+/* hero assembly */
+.asm{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(23,71,209,.10)}
+.srcs{display:grid;gap:10px}
+.scard,.pocard{background:#f7f9fd;border:1px solid var(--line);color:#121417;border-radius:12px;padding:10px 12px;border-top:6px solid var(--c)}
+.scard h4,.pocard h4{font-size:18px;margin-bottom:6px;color:#121417}
+.f{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;font-size:14px;background:#f1f3f7}
+.pocard{--c:#121417}
+.pocard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}
+.pocard dt{color:#545b67}
+.pocard dd{margin:0}
+.arr{font-size:34px;text-align:center;color:var(--blue)}
+/* explorers */
+.lvls{display:grid;gap:8px}
+.lvl{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lvl b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.lvl.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.lvl:nth-child(2){margin-left:18px}.lvl:nth-child(3){margin-left:36px}.lvl:nth-child(4){margin-left:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{min-height:44px;border-radius:10px 10px 0 0;border:1.5px solid var(--line);border-bottom:3px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;cursor:pointer;font-weight:600}
+.tabs button.on{border-color:var(--blue);border-bottom-color:var(--red);color:var(--blue)}
+.fields td:first-child{font-weight:600;width:38%}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--blue);color:#fff}
+.chip.r{background:var(--red)}
+.chip.a{background:var(--amber);color:#fff}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11em,100%),1fr));gap:12px;margin-bottom:14px}
+.ctl label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.ctl input,.ctl select,.sel{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--blue);font-weight:700}
+.hbar{display:grid;grid-template-columns:9em minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hbar .t{height:22px;border-radius:5px;background:var(--line);overflow:hidden}
+.hbar .t span{display:block;height:100%;transition:width .5s}
+.pieces{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.pieces i{width:16px;height:16px;border-radius:4px;background:var(--blue);animation:pop .4s both}
+.pieces i.bx{background:var(--amber)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));gap:10px}
+.sort div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.sort .res{font-size:14px;margin:6px 0 0;min-height:1.4em}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+.gst{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}
+.gst span{display:grid;place-items:center;width:30px;height:40px;border-radius:6px;font:700 18px ui-monospace,Menlo,monospace;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bpl{display:grid;gap:8px}
+.bpl button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;cursor:pointer}
+.bpl button:nth-child(2){margin-left:18px}.bpl button:nth-child(3){margin-left:36px}
+.bpl button.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.bpl b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block}
+.src tr.pick td{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.src tr.no td{opacity:.45}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tokens span{min-width:60px;padding:6px 8px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;text-align:center;animation:pop .35s both}
+.err{display:grid;gap:6px}
+.err button{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;text-align:left;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;cursor:pointer}
+.err button.flag{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--bg))}
+.err button.right{border-color:var(--ok)}
+.err button.wrong{border-color:var(--red)}
+.err small{grid-column:1/-1;font-size:14px}
+/* SAP mock */
+.sapwin{border:1px solid #9aa3b2;border-radius:10px;overflow:hidden;background:#f5f6f8;color:#121417;font-size:15px}
+.sapbar{background:#354a5f;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.sapbody{padding:14px;display:grid;gap:8px}
+.sf{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px;align-items:center}
+.sf span{color:#3b4350}
+.sf em{font-style:normal;background:#fff;border:1px solid #b8c0cc;border-radius:4px;padding:4px 8px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:30px}
+.sf.hl em{border:2px solid #d9362b;background:#fff7e0;animation:hl 1.6s ease-in-out infinite}
+@keyframes hl{50%{box-shadow:0 0 0 5px rgba(217,54,43,.18)}}
+.sapmsg{background:#e6f4ea;color:#127a46;padding:8px 12px;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dots button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.dots button.on{background:var(--red);border-color:var(--red);color:#fff}
+/* glossary, popup, quiz */
+#pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(460px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:18px 20px;box-shadow:0 12px 36px rgba(0,0,0,.22)}
+#pop[hidden]{display:none}
+#pop h3{font-size:28px;color:var(--blue);margin:0 44px 0 0}
+#pop .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.gl dt{font-weight:600;color:var(--muted);font-size:14px;margin-top:10px}
+.gl dd{margin:2px 0 0}
+.gsearch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.gsearch input{min-height:44px;font-size:16px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(19em,100%),1fr));gap:14px}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.gcard h4{color:var(--blue);font-size:22px;margin-bottom:2px}
+.gcard p{margin:.4em 0;font-size:15.5px}
+.lbl{font-weight:600}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.q>p{font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14em,100%),1fr));gap:8px}
+.opts button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:15px}
+.score{position:sticky;top:70px;z-index:2;display:inline-flex;background:var(--blue);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600;margin-bottom:14px}
+footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);font-size:15px}
+footer a{color:var(--blue)}
+.xdoc{border:1.5px solid #b8c0cc;border-radius:10px;overflow:hidden;margin:8px 0 12px;background:#fff;font-size:14.5px;color:#121417}
+.xbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;background:#dbe6ff;padding:8px 12px;font-weight:700;color:#13245c}
+.xbar span:last-child{font-weight:600;color:#1747d1}
+.xr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:3px 10px;padding:7px 12px;border-top:1px solid #e3e7ee}
+.xr:nth-child(odd){background:#fafbfd}
+.xf{font-weight:600;color:#3b4350}
+.xv{justify-self:start;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:#fff8e1;border:1px solid #f0d58a;border-radius:4px;padding:1px 6px;overflow-wrap:anywhere}
+.xm{grid-column:2;color:#545b67;font-size:13.5px}
+.dlbl{font-weight:700;color:var(--blue);margin:14px 0 0}
+@media(max-width:600px){.xr{grid-template-columns:minmax(0,1fr)}.xm{grid-column:1}}
+.pts,section ul:not([class]){margin:0 0 14px;padding-left:0;list-style:none;max-width:72ch}
+.pts li,section ul:not([class])>li{position:relative;padding-left:22px;margin-bottom:7px}
+.pts li::before,section ul:not([class])>li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--red);transform:rotate(45deg)}
+.explain .pts{margin:6px 0 0}
+.kw{background:linear-gradient(transparent 52%,#d6e4ff 52%);padding:0 2px;border-radius:2px}
+section li b,.out b,.card b{background:linear-gradient(transparent 58%,#ffe58a 58%);padding:0 1px}
+.kstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px;margin:6px 0 18px}
+.kmini{display:block;text-align:left;border:1.5px solid #cfdaf5;border-radius:12px;background:#fff;padding:8px 10px 10px;cursor:pointer;color:var(--ink);font:inherit;font-size:14px;line-height:1.4}
+.kmini:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(23,71,209,.12)}
+.kmini .ill{margin:0 0 6px;background:var(--tint)}
+.kmini b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;color:var(--blue)}
+.kmini span{display:block;color:#3b4350}
+.kmini em{display:block;font-style:normal;font-size:13px;color:var(--red);font-weight:600;margin-top:4px}
+/* lesson 3 parts */
+.fform{display:grid}
+.fform button{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:44px;border:0;border-left:5px solid transparent;border-bottom:1px solid #dfe3ea;background:none;color:#121417;padding:6px 12px;cursor:pointer}
+.fform button:hover{background:#eaf0ff}
+.fform button.on{background:#fff4d6;border-left-color:var(--red)}
+.fform em{font-style:normal;background:#fff;border:1px solid #b8c0cc;border-radius:4px;padding:4px 8px;font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.out h4{color:var(--blue)}
+.checks{display:grid;gap:2px;margin-bottom:12px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.ladder{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.ladder li{margin:0;display:flex;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;color:var(--muted)}
+.ladder li span{font-weight:400;font-size:14px}
+.ladder li.hit{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));color:var(--ink)}
+.codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.codes div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.codes span{display:block;font-size:13.5px;color:var(--muted);line-height:1.3}
+.codes strong{font:700 26px "Barlow Condensed",sans-serif;color:var(--blue)}
+.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.sign button{border:2px solid var(--amber);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;min-height:96px;font-size:14px;line-height:1.35;cursor:pointer}
+.sign button:disabled{cursor:default;border-color:var(--line)}
+.sign strong{display:block;font:700 26px "Barlow Condensed",sans-serif}
+.sign span{display:block;font-weight:600;margin-top:4px}
+.sign .na{color:var(--muted);border-style:dashed}
+.sign button.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.sign .done span{color:var(--ok)}
+.split{display:flex;height:44px;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.split span{display:grid;place-items:center;font-weight:600;font-size:14px;transition:width .4s;white-space:nowrap;overflow:hidden}
+.life{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.life button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;padding:4px}
+.life .past{border-color:var(--ok);color:var(--ok)}
+.life .on{background:var(--blue);border-color:var(--blue);color:#fff}
+.faq details{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.faq summary{cursor:pointer;font-weight:600;padding:11px 14px}
+.faq p{padding:0 14px 12px;margin:0}
+.hero .pts{font-size:18px}
+.ladder li.bad2{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg));color:var(--ink)}
+#mC strong{overflow-wrap:anywhere}
+.kmini{display:flex;flex-direction:column;justify-content:flex-start}
+.grid2+.kstrip{margin-top:18px}
+@media(max-width:600px){.fform button{grid-template-columns:minmax(0,1fr);gap:2px}.sign button{padding:8px 4px}}
+@media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.asm{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}.hbar{grid-template-columns:6.5em minmax(0,1fr) 6.5em}.sf{grid-template-columns:minmax(0,1fr)}.err button{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}.lvl:nth-child(n),.bpl button:nth-child(n){margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+.lbar{display:flex;flex-wrap:wrap;gap:4px 6px;padding:8px max(5vw,16px);background:#fff;border-bottom:1px solid #d5dae3}
+.lbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;font-size:15px;color:#1747d1;text-decoration:underline;text-underline-offset:3px}
+.lbar a:hover{background:#e8f0ff}
+.lbar a[aria-current]{background:#1747d1;color:#fff;text-decoration:none}
+@media(max-width:600px){.lbar{gap:2px;padding:6px 8px}.lbar a{padding:0 9px}}
+</style>
+</head>
+<body>
+<div class="lbar" role="navigation" aria-label="Lessons"><a href="https://slxnjdhv.github.io/erp-sims/">All lessons</a><a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Lesson 1</a><a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Lesson 2</a><a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a><a href="https://slxnjdhv.github.io/erp-sims/L4-MM-Goods-Receipt-Inventory.html" aria-current="page">Lesson 4</a></div>
+
+<header class="band hero">
+  <div class="wrap lede">
+    <div>
+      <span class="tag" style="color:var(--blue)">Materials Management · Lesson 4</span>
+      <h1>MM Lesson 4: The truck arrives. Goods receipt and inventory</h1>
+      <ul class="pts">
+        <li>In Lesson 3 Priya ordered 500 tyres. On 16 December the truck from Punjab Tyre Works reaches the Ludhiana gate.</li>
+        <li>Today we post the <button class="kw" data-k="gr">goods receipt</button>, follow every <button class="kw" data-k="mvttype">movement</button> of the tyres inside the company, and count them on the shelf.</li>
+        <li>One posting updates <b>stock, money and the order</b> at the same moment. That is ERP at work.</li>
+      </ul>
+      <p style="font-size:16px">Click any highlighted word for a moving drawing and an example document.</p>
+    </div>
+    <div class="panel" id="heroSvg"></div>
+  </div>
+</header>
+
+<nav aria-label="Lesson sections"><div class="wrap">
+  <a href="#story">1 · Big picture</a><a href="#gr">2 · Goods receipt</a><a href="#mvt">3 · Movement types</a><a href="#stock">4 · Stock types</a><a href="#money">5 · The money side</a><a href="#gate">6 · Checks at the gate</a><a href="#issue">7 · Issues &amp; transfers</a><a href="#journey">8 · Follow the stock</a><a href="#count">9 · Counting stock</a><a href="#check">10 · Mistakes &amp; doubts</a><a href="#sap">11 · SAP walkthrough</a><a href="#words">12 · Key words</a><a href="#quiz">13 · Quiz</a>
+</div></nav>
+
+<!-- 1 -->
+<section class="band" id="story"><div class="wrap">
+  <h2>A goods receipt is the moment the company says "Yes, it is here"</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts">
+        <li>A <b>goods receipt (GR)</b> records that goods have physically arrived and been accepted into the company.</li>
+        <li><b>Inventory management</b> records every later movement of those goods, and checks that the record matches the shelf.</li>
+      </ul></div>
+      <h3>You already do this with online shopping</h3>
+      <ul class="pts">
+        <li><b>The parcel arrives:</b> you check the box is the one you ordered and is not damaged. That is the <b>check at the gate</b>.</li>
+        <li><b>You accept it:</b> you share the OTP with the delivery person. That is <b>posting the goods receipt</b>.</li>
+        <li><b>The app updates:</b> the order now says "Delivered". That is the <b>PO history</b>.</li>
+        <li><b>Something is wrong:</b> you click "Return". That is a <b>return delivery</b>.</li>
+      </ul>
+      <h3>Who does it at Bharat Cycles</h3>
+      <ul class="pts">
+        <li><b>Security</b> notes the truck in the gate register.</li>
+        <li><b>Ramesh in stores</b> counts the tyres and posts the GR in <kbd>MIGO</kbd>.</li>
+        <li><b>Quality</b> may check a sample before the tyres can be used.</li>
+        <li><b>Accounts</b> does nothing yet: SAP posts the value for them automatically.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">What one goods receipt changes</h3>
+      <div class="scroll"><table><thead><tr><th>Area</th><th>Before the GR</th><th>After the GR</th></tr></thead><tbody>
+        <tr><td>Stock in RM00</td><td>40 tyres</td><td><b>540 tyres</b></td></tr>
+        <tr><td>Stock value</td><td>₹9,200</td><td><b>₹1,29,200</b></td></tr>
+        <tr><td>Price (moving average)</td><td>₹230.00</td><td><b>₹239.26</b></td></tr>
+        <tr><td>PO 4500000123</td><td>500 still to come</td><td><b>Delivered</b></td></tr>
+        <tr><td>Accounts</td><td>Nothing</td><td><b>Stock ↑, GR/IR ↑</b></td></tr>
+        <tr><td>Planning (MRP)</td><td>500 expected</td><td><b>500 available</b></td></tr>
+      </tbody></table></div>
+      <div class="explain" style="margin-top:16px"><b>Remember</b><ul class="pts"><li><b>The PO promises. The GR proves.</b></li><li>Stock and value change only when something is posted in SAP, never when a document is merely created.</li></ul></div>
+    </div>
+  </div>
+  <h3>Try it: material document, accounting document or both?</h3>
+  <p class="note">One GR can create two documents. Choose an answer for each sentence.</p>
+  <div class="sort" id="which"></div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="gr"><div class="wrap">
+  <h2>Posting the goods receipt in MIGO, with the PO as the starting point</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Ramesh types only the PO number. <button class="kw" data-k="migo">MIGO</button> copies the supplier, material, quantity and storage location from the order. He checks the truck against it, ticks each line and posts.</li></ul></div>
+      <h3>The three choices at the top of MIGO</h3>
+      <ul class="pts">
+        <li><b>Action:</b> Goods Receipt. Other actions are Display, Cancellation and Return Delivery.</li>
+        <li><b>Reference:</b> Purchase Order, then the PO number 4500000123.</li>
+        <li><b>Movement type:</b> 101, a goods receipt for a purchase order.</li>
+      </ul>
+      <h3>Paper that comes with the truck in India</h3>
+      <ul class="pts">
+        <li>The <button class="kw" data-k="delnote">delivery note</button> or delivery challan: the supplier's list of what is in the truck.</li>
+        <li>The tax invoice: often travels with the goods. Accounts uses it in Lesson 5.</li>
+        <li>The <button class="kw" data-k="ewaybill">e-way bill</button>: the GST document for moving goods, usually needed above ₹50,000.</li>
+        <li>The <button class="kw" data-k="gateentry">gate entry</button>: security's record of the truck. Many factories keep one; standard SAP starts at MIGO.</li>
+        <li>After posting, stores prints a <button class="kw" data-k="grn">GRN</button> (goods receipt note) as proof.</li>
+      </ul>
+    </div>
+    <div><div class="bigill" data-ill="gr"></div>
+      <ul class="pts">
+        <li>The posting creates a <button class="kw" data-k="matdoc">material document</button>: the record of the movement.</li>
+        <li>Because the stock value changed, it also creates an <button class="kw" data-k="acctdoc">accounting document</button>.</li>
+        <li>The <button class="kw" data-k="postingdate">posting date</button> decides which month the stock and value fall in.</li>
+        <li>No line is posted until its <button class="kw" data-k="itemok">Item OK</button> box is ticked.</li>
+      </ul></div>
+  </div>
+  <h3>Click a field to see what it does</h3>
+  <p class="note">This is a simplified MIGO screen. Each explanation says who fills the field and what goes wrong if it is missing.</p>
+  <div class="tabs" id="gT" role="tablist"></div>
+  <div class="grid2"><div class="sapwin"><div class="sapbar"><span id="gH"></span><span>MIGO</span></div><div class="fform" id="gF"></div></div><div class="out" id="gX" aria-live="polite"></div></div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="mvt"><div class="wrap">
+  <h2>Every stock movement has a three-digit code that says what happened</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>A <button class="kw" data-k="mvttype">movement type</button> is like a railway code for a train: one number tells SAP where the goods come from, where they go, and which accounts to touch.</li></ul></div>
+      <h3>An easy pattern</h3>
+      <ul class="pts">
+        <li><b>1xx</b> receipts: 101 from a supplier.</li>
+        <li><b>2xx</b> issues for use: 201 to a cost centre, 261 to a production order.</li>
+        <li><b>3xx</b> transfers: 311 between godowns, 301 between plants, 344 into blocked stock.</li>
+        <li><b>5xx</b> other receipts and scrapping: 551 scrap.</li>
+        <li><b>7xx</b> counting differences: 701 more found, 702 less found.</li>
+        <li><b>Add one to cancel:</b> 102 reverses 101, 262 reverses 261. Always cancel with the matching code, never with a new receipt.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Which movement type?</h4>
+      <p class="note">Pick what happened to the tyres. See the code, where they move, and whether money moves.</p>
+      <select class="sel" id="mSel" aria-label="What happened?"></select>
+      <div class="codes" id="mC"></div>
+      <div class="out" id="mO" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="scroll" style="margin-top:20px"><table><thead><tr><th>Code</th><th>What happens</th><th>Quantity</th><th>Value posted?</th></tr></thead><tbody id="mT"></tbody></table></div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="stock"><div class="wrap">
+  <h2>Not all stock can be used: SAP keeps it in different stock types</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Think of three shelves in the store. One is free to use, one is waiting for the quality check, and one is behind a locked door. The tyres are all ours, but only the first shelf can go to production.</li></ul></div>
+      <ul class="pts">
+        <li><button class="kw" data-k="stocktype">Stock type</button> is chosen at goods receipt and changed later with a transfer posting.</li>
+        <li><button class="kw" data-k="unrestricted">Unrestricted-use stock</button>: free for production and sale. This is normal stock.</li>
+        <li><button class="kw" data-k="qistock">Quality inspection stock</button>: received, valued, but waiting for quality's decision.</li>
+        <li><button class="kw" data-k="blocked">Blocked stock</button>: damaged or disputed. It may not be used.</li>
+        <li>All three are <b>our stock with value</b>. They differ only in whether we may use it.</li>
+        <li><button class="kw" data-k="grblocked">GR blocked stock</button> is different: goods accepted only "on condition", not yet our stock and not valued.</li>
+      </ul>
+      <h3>Stock that belongs to someone else, or is kept for someone</h3>
+      <ul class="pts">
+        <li><button class="kw" data-k="specialstock">Special stock</button> is tracked separately with a letter.</li>
+        <li><b>K</b> consignment: the supplier's tyres in our store. <b>O</b>: our frames lying at the powder-coating supplier. <b>E</b>: stock kept for one customer's order.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Move tyres between the shelves</h4>
+      <p class="note">540 tyres arrived. Try each button and watch the three shelves and the code used.</p>
+      <div class="shelves" id="sh"></div>
+      <div class="seg" id="shB" style="margin-top:12px"></div>
+      <div class="out" id="shO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="money"><div class="wrap">
+  <h2>The money side: what accounts sees after the goods receipt</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>When tyres arrive, the company owns more stock but has not yet paid. SAP records both facts at once: stock goes up, and a "we owe for goods received" account goes up.</li></ul></div>
+      <ul class="pts">
+        <li><b>Debit stock</b> (<button class="kw" data-k="invposting">inventory posting</button>): the raw material stock account rises by the value received.</li>
+        <li><b>Credit <button class="kw" data-k="grir">GR/IR clearing</button></b>: a waiting account that says "goods received, invoice not yet received".</li>
+        <li>When the invoice is posted in Lesson 5, GR/IR is cleared and the supplier's account takes over.</li>
+        <li><b>Price control V:</b> stock is valued at the PO price, and the moving average price changes.</li>
+        <li><b>Price control S:</b> stock is valued at the standard price. The difference goes to a <button class="kw" data-k="prd">price difference</button> account.</li>
+        <li>The valuation class from Lesson 2 tells SAP which stock account to use.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Posting calculator</h4>
+      <div class="ctl">
+        <div><label for="pQ">Quantity received (EA)</label><input id="pQ" type="number" min="1" value="500"></div>
+        <div><label for="pP">PO price (₹ per EA)</label><input id="pP" type="number" min="0" step="0.5" value="240"></div>
+        <div><label for="pC">Price control</label><select id="pC"><option value="V">V moving average</option><option value="S">S standard</option></select></div>
+        <div><label for="pS">Standard price (if S)</label><input id="pS" type="number" min="0" step="0.5" value="235"></div>
+        <div><label for="pBQ">Stock before (EA)</label><input id="pBQ" type="number" min="0" value="40"></div>
+        <div><label for="pBV">Value before (₹)</label><input id="pBV" type="number" min="0" value="9200"></div>
+      </div>
+      <div id="pO"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="gate"><div class="wrap">
+  <h2>Checks at the gate: right goods, right quantity, good condition</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Stores is the company's last chance to say no. Once goods are accepted, the company owes money for them.</li></ul></div>
+      <h3>Three questions before posting</h3>
+      <ul class="pts">
+        <li><b>Right goods?</b> Compare material and size with the PO, not with the supplier's paper.</li>
+        <li><b>Right quantity?</b> Count. The info record allowed 5% less and 10% more: 475 to 550 tyres.</li>
+        <li><b>Good condition?</b> Damaged pieces go to blocked stock, or are refused at the gate.</li>
+      </ul>
+      <h3>What SAP allows</h3>
+      <ul class="pts">
+        <li><button class="kw" data-k="partial">Partial delivery</button>: 300 today, 200 next week. Each truck gets its own GR. The PO stays open for the rest.</li>
+        <li>More than 550: SAP stops the posting with an error.</li>
+        <li>Fewer than 475 with the last delivery: tick delivery completed so planning stops waiting.</li>
+        <li>Not sure yet? Post with movement 103 into GR blocked stock, then 105 to accept.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>The truck at the gate</h4>
+      <p class="note">PO quantity 500 EA, tolerance −5% / +10%. Set what is on the truck.</p>
+      <label for="tQ" style="font-weight:600">Tyres on the truck: <span id="tV"></span></label>
+      <input id="tQ" type="range" min="400" max="600" step="10" value="500" style="width:100%;min-height:44px">
+      <div class="checks"><label><input type="checkbox" id="tD"> 10 tyres are cut or bent</label><label><input type="checkbox" id="tW"> The label says 24 inch, not 26 inch</label></div>
+      <ol class="ladder" id="tL"></ol>
+      <div class="out" id="tO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="issue"><div class="wrap">
+  <h2>After the receipt: stock is issued, moved, and sometimes thrown away</h2>
+  <div class="grid2">
+    <div>
+      <ul class="pts">
+        <li><button class="kw" data-k="gi">Goods issue</button>: stock leaves the store to be used. 261 to a production order, 201 to a cost centre. Stock and value fall; the cost goes to the user.</li>
+        <li><button class="kw" data-k="reservation">Reservation</button>: a request to the store to keep goods ready for a date. Production orders make them automatically.</li>
+        <li><button class="kw" data-k="transfer">Transfer posting</button>: stock changes place or type inside the company. 311 between godowns, 344 into blocked stock.</li>
+        <li><button class="kw" data-k="transit">Stock in transfer</button>: between two plants, goods on the road are still tracked until the other plant receives them.</li>
+        <li><button class="kw" data-k="scrap">Scrapping</button>: 551 removes unusable stock. Its value becomes a loss.</li>
+      </ul>
+      <div class="explain"><b>Who uses what</b><ul class="pts"><li><b>Production:</b> 261 to build cycles.</li><li><b>Office or maintenance:</b> 201 for items used up.</li><li><b>Stores:</b> 311 and 301 to put stock where it is needed.</li></ul></div>
+    </div>
+    <div>
+      <div class="bigill" data-ill="gi"></div>
+      <div class="scroll"><table><thead><tr><th>Movement</th><th>Accounting entry</th></tr></thead><tbody>
+        <tr><td><kbd>261</kbd> to production</td><td>Debit consumption, credit stock</td></tr>
+        <tr><td><kbd>201</kbd> to a cost centre</td><td>Debit expense on the cost centre, credit stock</td></tr>
+        <tr><td><kbd>311</kbd> godown to godown</td><td>None: same plant, same value</td></tr>
+        <tr><td><kbd>301</kbd> plant to plant</td><td>Stock moves from one plant's account to the other's</td></tr>
+        <tr><td><kbd>551</kbd> scrapping</td><td>Debit scrap expense, credit stock</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="journey"><div class="wrap">
+  <h2>Follow the tyre stock through December</h2>
+  <ul class="pts"><li>Step through six events at Bharat Cycles. After each one, look at the shelves, the plants and the list of <b>material documents</b>.</li><li>This is what reports like <button class="kw" data-k="mmbe">stock overview</button> and <button class="kw" data-k="mb51">material document list</button> show in SAP.</li></ul>
+  <div class="dots" id="jD"></div>
+  <div class="grid2">
+    <div class="panel">
+      <h4 id="jT"></h4>
+      <div class="out" id="jO" aria-live="polite"></div>
+      <div class="jbars" id="jB" style="margin-top:14px"></div>
+      <div class="seg" style="margin:12px 0 0"><button class="btn" id="jP" type="button">Previous</button><button class="btn" id="jN" type="button">Next event</button></div>
+    </div>
+    <div class="panel">
+      <h4>Material documents so far (like MB51)</h4>
+      <div class="scroll"><table><thead><tr><th>Document</th><th>Date</th><th>Mvt</th><th class="num">Qty</th></tr></thead><tbody id="jL"></tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="count"><div class="wrap">
+  <h2>Counting stock: does the shelf match SAP?</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li><button class="kw" data-k="physinv">Physical inventory</button> means counting what is really on the shelf and correcting SAP if it differs. Theft, damage and wrong postings all show up here.</li></ul></div>
+      <h3>Three steps in SAP</h3>
+      <ol>
+        <li><b>Create the count document</b> (<kbd>MI01</kbd>) and print the count sheet. A <button class="kw" data-k="freeze">posting block</button> can stop movements while counting.</li>
+        <li><b>Enter the count</b> (<kbd>MI04</kbd>). The counter writes what is on the shelf, without seeing SAP's figure.</li>
+        <li><b>Post the difference</b> (<kbd>MI07</kbd>). SAP posts an <button class="kw" data-k="invdiff">inventory difference</button>: 701 if more, 702 if less.</li>
+      </ol>
+      <h3>When to count</h3>
+      <ul class="pts">
+        <li><b>Annual count:</b> everything, once a year, usually near the financial year end, 31 March in India.</li>
+        <li><button class="kw" data-k="cyclecount">Cycle counting</button>: valuable items often, cheap items rarely, spread over the year.</li>
+        <li>Auditors normally want to see that stock was counted during the year.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Count the tyres in RM00</h4>
+      <p class="note">SAP says 280 tyres. Type what the counter found.</p>
+      <div class="ctl"><div><label for="cN">Counted quantity (EA)</label><input id="cN" type="number" min="0" value="278"></div><div><label for="cP">Price per EA (₹)</label><input id="cP" type="number" min="0" step="0.01" value="239.26"></div></div>
+      <div class="dots" id="cS" aria-hidden="true"></div>
+      <div class="out" id="cO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="check"><div class="wrap">
+  <h2>Common mistakes and common doubts</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h4>Spot the errors in this goods receipt</h4>
+      <p class="note">500 tyres for PO 4500000123 arrived at the Ludhiana raw material store on 16.12.2026. A trainee filled in MIGO like this. Click every wrong field, then check.</p>
+      <div class="err" id="err"></div>
+      <div class="seg" style="margin:12px 0"><button class="btn" id="eChk" type="button">Check</button><button class="btn" id="eRst" type="button">Try again</button></div>
+      <div class="out" id="eOut" aria-live="polite"></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Fixing a wrong posting</h3>
+      <ul class="pts">
+        <li>A material document <b>cannot be edited</b>. Only its header text can change.</li>
+        <li>Posted by mistake? Use <b>Cancellation</b> in MIGO. SAP posts a <button class="kw" data-k="reversal">reversal</button>, 102 for a 101.</li>
+        <li>Goods really go back to the supplier? Use <b>Return Delivery</b>. SAP posts a <button class="kw" data-k="returndel">return delivery</button>, 122, and prints a return note for the truck.</li>
+      </ul>
+      <h3>Doubts students often ask</h3>
+      <div class="faq">
+        <details open><summary>Can I post a GR before the truck arrives?</summary><p>No. The GR is the proof that goods are physically here. Posting early shows stock that does not exist, and planning will use it.</p></details>
+        <details><summary>Why can't I find my PO in MIGO?</summary><p>Check four things: is it released, is the goods receipt tick set on the item, is it already fully delivered, and did you choose Purchase Order as the reference?</p></details>
+        <details><summary>Why did the price of the tyre change after the GR?</summary><p>With price control V, every receipt is mixed into the moving average price: (old value + new value) ÷ (old quantity + new quantity).</p></details>
+        <details><summary>Cancellation or return delivery?</summary><p>Cancellation (102) says "this posting was a mistake". Return delivery (122) says "the goods came, and we are sending them back". The second tells the supplier and is counted in supplier evaluation.</p></details>
+        <details><summary>Does a 311 transfer post anything to accounts?</summary><p>No. The stock stays in the same plant, so the value does not change. Only the material document is created.</p></details>
+        <details><summary>The count is 2 short. Do we just post it?</summary><p>First recount. Many differences are counting mistakes or a posting that was forgotten. Post the difference only when the recount agrees.</p></details>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 11 -->
+<section class="band" id="sap"><div class="wrap">
+  <h2>SAP walkthrough: receive your order and follow the stock</h2>
+  <ul class="pts"><li>The field marked red is the one to look at on each screen.</li><li>You receive the purchase order you created in Lesson 3.</li><li>Values here are typical examples. Follow your exercise sheet for exact ones; <kbd>###</kbd> is your user number.</li></ul>
+  <div class="dots" id="stDots"></div>
+  <div class="grid2">
+    <div>
+      <div class="sapwin" id="stWin"></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="stPrev" type="button">Previous</button><button class="btn" id="stNext" type="button">Next step</button></div>
+    </div>
+    <div class="out" id="stTxt"></div>
+  </div>
+</div></section>
+
+<!-- 12 -->
+<section class="band alt" id="words"><div class="wrap">
+  <h2>Every key word of this lesson, explained</h2>
+  <ul class="pts"><li>Each card has a moving drawing, the meaning in simple words, an example document with every field explained, and an Indian example.</li></ul>
+  <div class="gsearch">
+    <label for="gq" class="note">Search</label><input id="gq" type="search" placeholder="e.g. 101, blocked, GR/IR">
+    <div class="seg" id="gcats" style="margin:0"></div>
+  </div>
+  <div class="glist" id="glist"></div>
+  <p class="note" id="gempty" hidden>No key word matches. Try a shorter word.</p>
+</div></section>
+
+<!-- 13 -->
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Check yourself before the SAP exercise</h2>
+  <div class="score" id="score">0 / 0 answered</div>
+  <div id="qs"></div>
+  <button class="btn" id="qReset" type="button">Try again</button>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <h3 style="margin-top:0">T-code cheat sheet</h3>
+  <ul class="pts">
+    <li><b>Movements:</b> <kbd>MIGO</kbd> receive, issue, transfer, cancel, return, display · <kbd>MB21</kbd> create a reservation</li>
+    <li><b>Stock reports:</b> <kbd>MMBE</kbd> stock overview · <kbd>MB52</kbd> stock per godown · <kbd>MB51</kbd> material document list · <kbd>MB5B</kbd> stock on a past date · <kbd>MD04</kbd> stock and requirements</li>
+    <li><b>Counting:</b> <kbd>MI01</kbd> create count document · <kbd>MI04</kbd> enter count · <kbd>MI20</kbd> difference list · <kbd>MI07</kbd> post difference</li>
+  </ul>
+  <p><b>Next lesson:</b> invoice verification and payment, when the supplier's bill arrives. <a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Back to Lesson 3</a></p>
+  <p style="margin:0;color:var(--muted)">Bharat Cycles, its suppliers, document numbers and amounts are samples for teaching. Movement types are SAP standard; your system may add its own. GBI is a teaching company by SAP University Alliances; follow your exercise sheet for exact values.</p>
+</div></footer>
+
+<aside id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
+  <button class="x" id="popX" type="button" aria-label="Close">×</button>
+  <h3 id="popT"></h3>
+  <div id="popI"></div>
+  <dl class="gl" id="popB"></dl>
+  <p style="margin:12px 0 0"><a href="#words" id="popAll">See all key words</a></p>
+</aside>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- illustration helpers ---------- */
+const A=s=>RM?'':s;
+let uid=0;
+const fl=o=>/fill=/.test(o)?'':'fill="var(--ink)"';
+const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const tl_=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const bx=(x,y,w,h,s,c='var(--blue)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${s?tx(x+w/2,y+h/2+4.5,s):''}`;
+const fb=(x,y,w,h,s,c='var(--blue)',an='')=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}"/>${s?tx(x+w/2,y+h/2+4.5,s,'fill="#fff" font-weight="600"'):''}${an}</g>`;
+const ar=(x1,y1,x2,y2,c='var(--muted)')=>{const a=Math.atan2(y2-y1,x2-x1),h=8;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2"/><polygon points="${x2},${y2} ${(x2-h*Math.cos(a-.45)).toFixed(1)},${(y2-h*Math.sin(a-.45)).toFixed(1)} ${(x2-h*Math.cos(a+.45)).toFixed(1)},${(y2-h*Math.sin(a+.45)).toFixed(1)}" fill="${c}"/>`};
+const doc=(x,y,s,c='var(--blue)',w=40,h=50)=>`<path d="M${x} ${y}h${w-10}l10 10v${h-10}h-${w}z" fill="var(--bg)" stroke="${c}" stroke-width="2"/><path d="M${x+6} ${y+20}h${w-12}M${x+6} ${y+28}h${w-12}M${x+6} ${y+36}h${w-18}" stroke="${c}" stroke-opacity=".5"/>${s?tx(x+w/2,y+h+15,s):''}`;
+const per=(x,y,c='var(--blue)')=>`<circle cx="${x}" cy="${y-22}" r="7" fill="${c}"/><path d="M${x-11} ${y}v-6a11 9 0 0 1 22 0v6z" fill="${c}"/>`;
+const mv=(x,y,path,dur,shape,begin=0)=>RM?`<g transform="translate(${x},${y})">${shape}</g>`:`<g>${shape}<animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${path}"/></g>`;
+const dot=(c='var(--red)',r=6)=>`<circle r="${r}" fill="${c}"/>`;
+const op=(vals,kt,dur,begin=0)=>A(`<animate attributeName="opacity" values="${vals}" keyTimes="${kt}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`);
+const pulse=(dur,begin)=>op('1;.35;1','0;.5;1',dur,begin);
+const seq=(i,n,dur)=>op('0;0;1;1',`0;${(i/n*.8+.01).toFixed(3)};${(i/n*.8+.08).toFixed(3)};1`,dur);
+const coin=`<circle r="12" fill="#e3a21a"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">₹</text>`;
+const minidoc=(s,c='var(--blue)')=>`<rect x="-14" y="-16" width="28" height="32" rx="3" fill="var(--bg)" stroke="${c}" stroke-width="2"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${s}</text>`;
+const tyre=r=>`<circle r="${r}" fill="none" stroke="var(--ink)" stroke-width="5"/><circle r="${r*.35}" fill="var(--muted)"/>`;
+const helmet=`<path d="M-16 0a16 14 0 0 1 32 0z" fill="#d9362b"/><rect x="-18" y="-1" width="36" height="4" rx="2" fill="var(--ink)"/>`;
+const ok=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--ok)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✓</text>`;
+const no=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#d9362b"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✕</text>`;
+
+const MU='fill="var(--muted)"',BO='font-weight="700"',RD='#d9362b',AM='#e3a21a',SK='#3fa7d6',GR='#4f8f3f',GY='#7b8794';
+const truck=`<rect x="-26" y="-18" width="32" height="18" fill="var(--blue)"/><path d="M8 -12h10l7 7v5H8z" fill="#d9362b"/><circle cx="-16" cy="2" r="5" fill="var(--ink)"/><circle cx="14" cy="2" r="5" fill="var(--ink)"/>`;
+const fade=(d,b=0)=>op('.3;1;1;.3','0;.25;.8;1',d,b);
+const row=(y,a,b,c='var(--line)')=>`<rect x="20" y="${y}" width="280" height="26" rx="5" fill="var(--bg)" stroke="${c}" stroke-width="1.5"/>${tl_(30,y+18,a)}${tl_(290,y+18,b,'text-anchor="end" font-weight="600"')}`;
+const shed=(x,y,c='var(--blue)',w=60)=>`<path d="M${x} ${y}V${y-34}l${w/2}-20l${w/2} 20V${y}z" fill="${c}"/><rect x="${x+w/2-10}" y="${y-22}" width="20" height="22" fill="var(--bg)" opacity=".85"/>`;
+const shelf=(x,y,w,s,n,c)=>`<rect x="${x}" y="${y}" width="${w}" height="46" rx="6" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${[...Array(n)].map((_,i)=>`<g transform="translate(${x+14+i*16},${y+24})">${tyre(6)}</g>`).join('')}${tx(x+w/2,y+64,s,BO)}`;
+const page=(x,y,w,h,c)=>`<path d="M${x} ${y}h${w-12}l12 12v${h-12}h-${w}z" fill="var(--bg)" stroke="${c}" stroke-width="2"/>`;
+const IL={
+ gr:()=>`<line x1="10" y1="96" x2="310" y2="96" stroke="var(--ink)" stroke-width="3"/>`+shed(236,96)+tx(266,116,'RM00 store')+mv(40,88,'M30 88H200',4,truck)+`<rect x="150" y="40" width="6" height="56" fill="${GY}"/>`+tx(153,32,'gate',MU)+`<g>${op('0;0;1;1','0;.7;.75;1',4)}${ok(266,30)}</g>`+tx(150,140,'checked, accepted, posted in MIGO',MU),
+ migo:()=>`<rect x="14" y="10" width="292" height="104" rx="8" fill="var(--bg)" stroke="#354a5f" stroke-width="2"/><rect x="14" y="10" width="292" height="22" rx="8" fill="#354a5f"/>`+tl_(24,26,'MIGO','fill="#fff" font-weight="700"')+[['Goods Receipt',22,100],['Purchase Order',128,104],['101',238,58]].map(([s,x,w],i)=>`<g>${pulse(4.5,-i*1.5)}<rect x="${x}" y="44" width="${w}" height="26" rx="5" fill="#fff7e0" stroke="${RD}" stroke-width="1.5"/>${tx(x+w/2,62,s,'font-size="12"')}</g>`).join('')+tx(160,98,'action · reference · movement type','fill="var(--muted)"')+tx(160,140,'one screen for every goods movement',MU),
+ matdoc:()=>page(16,24,84,90,'var(--blue)')+tx(56,52,'Mat. doc','font-size="11"')+tx(56,70,'5000000456','font-size="11" font-weight="700"')+tl_(110,40,'Header: 16.12.2026, DN-7781',BO)+[['Item 1','TYRE 26 · +500 EA'],['Mvt 101','LD00 / RM00']].map(([a,b],i)=>`<g>${op('.3;.3;1;1',`0;${.1+i*.3};${.2+i*.3};1`,4)}${tl_(110,68+i*22,a+':',MU)}${tl_(170,68+i*22,b)}</g>`).join('')+tx(160,140,'the record of what moved, never edited',MU),
+ acctdoc:()=>tx(160,22,'Accounting document 5000000789',BO)+row(34,'Dr  Raw material stock','₹1,20,000','var(--blue)')+row(66,'Cr  GR/IR clearing','₹1,20,000',RD)+`<g>${pulse(3,0)}${tx(160,118,'debits = credits','fill="var(--ok)" font-weight="700"')}</g>`+tx(160,142,'created only when value changes',MU),
+ mvttype:()=>[['101','receive',GR],['261','use',RD],['311','move','var(--blue)'],['702','lost',AM]].map(([c,s,k],i)=>`<g>${pulse(6,-i*1.5)}${fb(14+i*76,36,68,44,c,k)}</g>${tx(48+i*76,100,s)}`).join('')+tx(160,22,'three digits say what happened',BO)+tx(160,138,'add 1 to cancel: 101 → 102',MU),
+ reversal:()=>fb(20,40,100,40,'101  +500',GR)+ar(126,60,190,60)+fb(196,40,100,40,'102  −500',RD)+tx(158,50,'mistake',MU)+`<g>${fade(3)}${tx(160,112,'stock back to where it was',BO)}</g>`+tx(160,138,'MIGO → Cancellation',MU),
+ returndel:()=>`<line x1="10" y1="96" x2="310" y2="96" stroke="var(--ink)" stroke-width="3"/>`+shed(20,96)+tx(50,116,'our store')+shed(240,96,GR)+tx(270,116,'supplier')+mv(110,88,'M100 88H220',4,truck)+tx(160,30,'122: 10 damaged tyres go back',BO)+tx(160,140,'the supplier sends a credit note',MU),
+ grblocked:()=>shed(26,92,GY)+tx(56,116,'103: on hold')+`<rect x="22" y="30" width="68" height="66" rx="6" fill="none" stroke="${AM}" stroke-width="3" stroke-dasharray="6 4"/>`+ar(108,70,184,70)+tx(146,60,'105: accept',BO)+shed(210,92)+tx(240,112,'our stock')+tx(160,140,'not our stock yet, not valued',MU),
+ stocktype:()=>shelf(10,30,94,'Unrestricted',5,GR)+shelf(113,30,94,'Quality',3,AM)+shelf(216,30,94,'Blocked',2,RD)+mv(57,22,'M57 22C100 4 120 4 160 22',3,`<g>${tyre(6)}</g>`)+tx(160,136,'same tyres, different permission',MU),
+ unrestricted:()=>shelf(10,26,140,'Unrestricted RM00',8,GR)+ar(158,50,206,50)+`<g transform="translate(250,50)"><circle r="26" fill="var(--blue)"/>${tx(0,5,'use','fill="#fff" font-weight="700"')}</g>`+mv(170,50,'M170 50H220',2.5,`<g>${tyre(5)}</g>`)+tx(160,136,'free for production and sale',MU),
+ qistock:()=>shelf(14,26,120,'Quality inspection',6,AM)+per(200,82,AM)+`<g transform="translate(232,46)"><circle r="14" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="10" y1="10" x2="22" y2="22" stroke="var(--ink)" stroke-width="4"/>${A('<animateTransform attributeName="transform" type="translate" values="232,46;250,52;232,46" dur="3s" repeatCount="indefinite"/>')}</g>`+tx(160,136,'321 releases it once quality says yes',MU),
+ blocked:()=>shelf(14,26,120,'Blocked',4,RD)+`<g transform="translate(220,54)">${pulse(2.5,0)}<rect x="-20" y="-6" width="40" height="32" rx="5" fill="${RD}"/><path d="M-12 -6v-8a12 12 0 0 1 24 0v8" fill="none" stroke="${RD}" stroke-width="5"/></g>`+tx(220,110,'cannot be used',`fill="${RD}" font-weight="700"`)+tx(160,140,'damaged or disputed, still valued',MU),
+ specialstock:()=>[['K','supplier\'s tyres in our store',AM],['O','our frames at the coater','var(--blue)'],['E','kept for one customer order',GR]].map(([c,s,k],i)=>`<g>${pulse(5,-i*1.6)}${fb(20,14+i*38,36,30,c,k)}</g>${tl_(68,34+i*38,s)}`).join('')+tx(160,142,'tracked apart with a letter',MU),
+ grir:()=>`<rect x="104" y="30" width="112" height="76" rx="8" fill="var(--tint)" stroke="${AM}" stroke-width="2"/>`+tx(160,52,'GR/IR clearing',BO)+tx(160,72,'₹1,20,000',BO)+tx(160,92,'waiting for the bill',MU)+tx(52,46,'GR (L4)')+mv(52,64,'M52 64H104',3,coin)+tx(268,46,'invoice (L5)')+mv(216,64,'M216 64H268',3,coin,-1.5)+tx(160,138,'in at goods receipt, out at invoice',MU),
+ invposting:()=>bx(10,50,84,44,'GR 101')+ar(94,72,124,72)+fb(128,50,74,44,'','#d9362b')+tx(165,68,'class','fill="#fff" font-weight="600"')+tx(165,86,'3000','fill="#fff"')+ar(202,72,226,72)+bx(228,50,84,44,'')+tx(270,68,'stock acct',BO)+tx(270,86,'+₹1,20,000')+mv(30,72,'M30 72H300',3.5,coin)+tx(160,136,'valuation class finds the account',MU),
+ prd:()=>fb(14,30,120,34,'Standard ₹235')+fb(14,76,120,34,'PO price ₹240',RD)+ar(140,93,186,93)+`<rect x="190" y="70" width="118" height="46" rx="8" fill="var(--tint)" stroke="${RD}" stroke-width="2"/>`+tx(249,90,'price difference',BO)+tx(249,107,'500 × ₹5 = ₹2,500')+mv(150,93,'M150 93H200',2.5,coin)+tx(160,140,'stock stays at standard',MU),
+ delnote:()=>page(30,20,80,100,'var(--blue)')+tx(68,44,'DN-7781','font-size="11" font-weight="700"')+tx(68,62,'TYRE 26','font-size="11"')+tx(68,78,'500 EA','font-size="11" font-weight="700"')+ar(128,70,170,70)+`<g>${fade(3)}<rect x="180" y="52" width="124" height="36" rx="6" fill="#fff7e0" stroke="${RD}" stroke-width="2"/>${tx(242,75,'MIGO: DN-7781')}</g>`+tx(160,140,'the supplier\'s slip number goes into the GR',MU),
+ ewaybill:()=>`<rect x="18" y="22" width="132" height="92" rx="8" fill="var(--bg)" stroke="${GR}" stroke-width="2"/>`+tx(84,42,'e-way bill',BO)+tx(84,62,'1611 2233 4455','font-size="12"')+tx(84,80,'valid till 17.12','font-size="12"')+tx(84,98,'vehicle PB10 AB 1234','font-size="11"')+mv(230,86,'M180 86H290',4,truck)+tx(234,40,'over ₹50,000?',MU)+tx(160,142,'GST rule for moving goods by road',MU),
+ grn:()=>page(36,16,80,104,'var(--ok)')+tx(76,40,'GRN',`font-weight="700" fill="var(--ok)"`)+tx(76,60,'5000000456','font-size="11"')+tx(76,78,'500 EA OK','font-size="11"')+tx(76,96,'Ramesh','font-size="11"')+`<g>${pulse(2.5,0)}${ok(150,72)}</g>`+tl_(172,66,'printed after')+tl_(172,84,'posting, signed')+tx(160,142,'proof that stores received the goods',MU),
+ gateentry:()=>`<line x1="10" y1="96" x2="310" y2="96" stroke="var(--ink)" stroke-width="3"/><rect x="150" y="52" width="8" height="44" fill="${GY}"/><rect x="154" y="56" width="80" height="7" rx="3" fill="${RD}">${A('<animateTransform attributeName="transform" type="rotate" values="0 154 60;-30 154 60;-30 154 60;0 154 60" keyTimes="0;.35;.7;1" dur="5s" repeatCount="indefinite"/>')}</rect>`+mv(60,88,'M30 88H126',5,truck)+`<rect x="236" y="24" width="78" height="42" rx="5" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.5"/>`+tx(275,41,'PB10 AB 1234','font-size="11"')+tx(275,58,'in 10:40','font-size="11"')+tx(275,16,'gate register','font-size="11" fill="var(--muted)"')+tx(160,122,'security notes the truck before unloading')+tx(160,142,'not part of standard SAP MM',MU),
+ itemok:()=>row(20,'10  TYRE 26X1.5  500 EA','RM00','var(--blue)')+`<rect x="34" y="66" width="24" height="24" rx="4" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/><g>${op('0;0;1;1','0;.4;.45;1',4)}<path d="M39 78l5 6l10-12" fill="none" stroke="var(--ok)" stroke-width="4"/></g>`+tl_(70,83,'Item OK',BO)+`<g>${op('0;0;1;1','0;.6;.65;1',4)}${fb(196,64,96,28,'Post','#127a46')}</g>`+tx(160,134,'no tick, no posting',MU),
+ postingdate:()=>[['Nov',0],['Dec',1],['Jan',0]].map(([m,o],i)=>`<rect x="${30+i*92}" y="40" width="80" height="58" rx="8" fill="${o?'var(--blue)':'var(--bg)'}" stroke="var(--blue)" stroke-width="2"/>${tx(70+i*92,64,m,o?'fill="#fff" font-weight="700"':BO)}${tx(70+i*92,84,o?'open':'closed',o?'fill="#fff"':MU)}`).join('')+mv(162,30,'M162 10V30',2,`<path d="M-7 -8h14l-7 10z" fill="${RD}"/>`)+tx(160,124,'posting date 16.12.2026 → December')+tx(160,142,'the period must be open',MU),
+ partial:()=>`<rect x="20" y="40" width="280" height="30" fill="var(--line)"/><rect x="20" y="40" width="168" height="30" fill="var(--blue)"/><rect x="188" y="40" width="112" height="30" fill="${SK}">${op('.25;1;1;.25','0;.4;.8;1',5)}</rect>`+tx(104,60,'GR 1: 300','fill="#fff" font-weight="700"')+tx(244,60,'GR 2: 200','fill="#fff" font-weight="700"')+tx(160,28,'PO 500',BO)+tx(104,92,'16.12')+tx(244,92,'23.12')+tx(160,136,'one PO, two trucks, two receipts',MU),
+ gi:()=>shelf(10,30,110,'RM00',5,GR)+ar(128,52,176,52)+tx(152,42,'261',BO)+`<g transform="translate(220,58)"><circle r="30" fill="none" stroke="${AM}" stroke-width="8" stroke-dasharray="8 6">${A('<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>')}</circle></g>`+tx(220,62,'order','font-size="11" font-weight="700"')+mv(128,52,'M128 52H190',2.5,`<g>${tyre(5)}</g>`)+tx(220,108,'→ cycles',MU)+tx(160,140,'stock out, cost to the user',MU),
+ reservation:()=>page(18,24,76,84,'var(--blue)')+tx(56,48,'Res. 1234','font-size="11" font-weight="700"')+tx(56,66,'200 EA','font-size="11"')+tx(56,84,'for 17.12','font-size="11"')+ar(100,64,140,64)+shelf(150,40,150,'set aside in RM00',6,AM)+tx(160,140,'"Keep these ready for me"',MU),
+ transfer:()=>shed(28,90)+tx(58,110,'RM00')+shed(232,90,SK)+tx(262,110,'SF00')+mv(100,80,'M100 80H220',3.5,`<g>${tyre(7)}</g>`)+tx(160,40,'311 inside plant LD00',BO)+tx(160,140,'place changes, value does not',MU),
+ transit:()=>shed(18,90)+tx(48,110,'DL01')+shed(244,90,GR)+tx(274,110,'LD00')+`<line x1="80" y1="84" x2="240" y2="84" stroke="var(--ink)" stroke-width="2"/>`+mv(100,76,'M96 76H226',5,truck)+`<g>${pulse(2.5,0)}${tx(160,46,'in transfer: 100',`fill="${AM}" font-weight="700"`)}</g>`+tx(160,140,'on the road, still counted',MU),
+ scrap:()=>shelf(14,30,110,'Blocked',3,RD)+ar(132,52,186,52)+tx(158,42,'551',BO)+`<path d="M210 30h60l-6 60h-48z" fill="${GY}"/><rect x="204" y="24" width="72" height="8" rx="3" fill="${GY}"/>`+mv(150,40,'M140 40C180 0 220 0 240 40',3,`<g>${tyre(5)}</g>`)+tx(160,140,'value becomes a loss',MU),
+ physinv:()=>shelf(14,26,150,'RM00 shelf',8,GR)+per(212,86)+`<rect x="236" y="40" width="56" height="70" rx="4" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`+tx(264,58,'Count','font-size="11" font-weight="700"')+`<text x="264" y="86" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">278${A('<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.5;.55;1" dur="4s" repeatCount="indefinite"/>')}</text>`+tx(160,140,'count the shelf, compare with SAP',MU),
+ cyclecount:()=>[['A','often',GR,5],['B','sometimes',AM,3],['C','rarely',GY,1]].map(([c,s,k,n],i)=>fb(16,18+i*38,36,30,c,k)+tl_(62,38+i*38,s)+[...Array(n)].map((_,j)=>`<circle cx="${170+j*28}" cy="${33+i*38}" r="9" fill="${k}">${A(`<animate attributeName="opacity" values="1;.3;1" dur="${2+j*.3}s" repeatCount="indefinite"/>`)}</circle>`).join('')).join('')+tx(160,142,'counts per year by value class',MU),
+ freeze:()=>shelf(14,26,130,'counting now',6,AM)+`<g transform="translate(216,56)">${pulse(2.5,0)}<circle r="30" fill="none" stroke="${RD}" stroke-width="6"/><line x1="-21" y1="21" x2="21" y2="-21" stroke="${RD}" stroke-width="6"/></g>`+tx(216,108,'no movements',`fill="${RD}" font-weight="700"`)+tx(160,140,'the book figure stays still while counting',MU),
+ invdiff:()=>bx(20,30,120,40,'SAP: 280')+bx(180,30,120,40,'Shelf: 278',AM)+`<g>${fade(3.5)}${fb(80,86,160,32,'702: −2 EA, −₹478.52',RD)}</g>`+tx(160,140,'SAP is corrected to the shelf',MU),
+ mmbe:()=>tx(160,20,'Stock overview: TYRE 26',BO)+[['Client total','330',0],['Plant LD00','280',14],['RM00 unrestricted','280',28],['Plant DL01','50',14]].map(([a,b,x],i)=>`<g>${op('.3;.3;1;1',`0;${.05+i*.2};${.12+i*.2};1`,5)}<rect x="${20+x}" y="${30+i*26}" width="${280-x}" height="22" rx="4" fill="var(--bg)" stroke="var(--line)"/>${tl_(28+x,46+i*26,a)}${tl_(292,46+i*26,b,'text-anchor="end" font-weight="700"')}</g>`).join('')+tx(160,146,'MMBE: every level, one screen',MU),
+ mb51:()=>tx(160,20,'Material documents: TYRE 26 · LD00',BO)+[['5000000456','101','+500',GR],['4900000101','261','−200',RD],['4900000102','344','10',AM],['4900000103','301','−50','var(--blue)']].map(([a,b,c,k],i)=>`<g>${op('.3;.3;1;1',`0;${.05+i*.2};${.12+i*.2};1`,5)}${tl_(24,44+i*24,a)}${fb(140,31+i*24,40,18,b,k)}${tl_(296,44+i*24,c,'text-anchor="end" font-weight="700"')}</g>`).join('')+tx(160,146,'MB51: the full history of moves',MU)
+};
+const ill=k=>IL[k]?`<svg class="ill" viewBox="0 0 320 152" aria-hidden="true">${IL[k]()}</svg>`:'';
+
+/* ---------- example documents (sample values) ---------- */
+const DOCS={
+ gr:["Goods receipt for a PO (MIGO display)","Material doc 5000000456",[["Movement type","101","Goods receipt for a purchase order"],["Purchase order","4500000123 / 10","The order being received"],["Document date","16.12.2026","Date on the delivery note"],["Posting date","16.12.2026","Date in the books"],["Delivery note","DN-7781","Supplier's slip number"],["Quantity","500 EA","Counted at the gate"],["Plant / storage location","LD00 / RM00","Where stock rises"],["Stock type","Unrestricted use","Free to use at once"]]],
+ migo:["MIGO top line","Transaction MIGO",[["Action","A01 Goods Receipt","What you want to do"],["Reference","R01 Purchase Order","What the movement is based on"],["Document number","4500000123","PO to copy from"],["Movement type","101","Proposed from action and reference"],["Other actions","Display, Cancellation, Return Delivery","Same screen, different job"]]],
+ matdoc:["Material document","5000000456 / 2026",[["Document number","5000000456","Given by SAP"],["Year","2026","Number + year is the full key"],["Posting date","16.12.2026","Period of the movement"],["Entered by","RAMESH","Who posted"],["Item 1","TYRE 26X1.5 BLACK · 500 EA · 101","What moved and how"],["Plant / storage location","LD00 / RM00","Where"],["Reference","PO 4500000123 / 10","Link to the order"]]],
+ acctdoc:["Accounting document from the GR","5000000789 / IN00 / 2026",[["Document type","WE","Goods receipt document"],["Company code","IN00","Books it is posted in"],["Line 1 (Dr)","Raw material stock ₹1,20,000","Transaction key BSX"],["Line 2 (Cr)","GR/IR clearing ₹1,20,000","Transaction key WRX"],["Reference","Material doc 5000000456","Link back to stores"]]],
+ mvttype:["Common movement types","SAP standard",[["101 / 102","GR for PO / its reversal","Receipt and cancel"],["122","Return delivery to supplier","Send goods back"],["201 / 261","Issue to cost centre / production order","Use stock"],["311 / 301","Godown to godown / plant to plant","Move stock"],["344 / 343","Unrestricted ↔ blocked","Change stock type"],["551","Scrapping","Throw away"],["701 / 702","Count gain / loss","Physical inventory"]]],
+ reversal:["Cancellation in MIGO","Material doc 5000000470",[["Action","Cancellation","Undo a posting"],["Original document","5000000456 / 2026","What is reversed"],["Movement type","102","101 plus one"],["Quantity","−500 EA","Exactly the original"],["Accounting","Dr GR/IR, Cr stock","Mirror of the original"],["Reason","Text, e.g. wrong PO","For the audit trail"]]],
+ returndel:["Return delivery","Material doc 5000000460",[["Action","Return Delivery","Goods go back"],["Original GR","5000000456","Which receipt it relates to"],["Movement type","122","Return to supplier"],["Quantity","10 EA","Damaged tyres"],["Reason for movement","0001 Poor quality","Counts in supplier evaluation"],["Output","Return delivery note","Paper for the truck"]]],
+ grblocked:["GR into GR blocked stock","Material doc 5000000480",[["Movement type","103","Receipt into GR blocked stock"],["Quantity","500 EA","Accepted on condition"],["Valued?","No","Not in the stock value yet"],["Later","105 releases it","Then stock and value rise"],["Or","124 returns it","If it is rejected"]]],
+ stocktype:["Stock type field in MIGO","Item 1 · Where tab",[["Unrestricted use","(blank)","Normal, free stock"],["Quality inspection","X","Waiting for quality"],["Blocked stock","S","Not to be used"],["Default","From the material master","QM settings can force X"],["Change later","Movement 321, 344, 343…","A transfer posting"]]],
+ unrestricted:["Stock overview line","TYRE 26 · LD00 / RM00",[["Unrestricted use","280 EA","Can be issued now"],["Quality inspection","0 EA","Waiting"],["Blocked","0 EA","Locked"],["Value (all three)","₹66,993","At ₹239.26"],["Used by MRP","Yes","Counted as available"]]],
+ qistock:["Release from quality inspection","Material doc 4900000120",[["Movement type","321","Quality → unrestricted"],["Quantity","60 EA","Sample passed"],["From","Quality inspection","Before"],["To","Unrestricted use","After"],["Accounting","None","Value was already in stock"]]],
+ blocked:["Transfer to blocked stock","Material doc 4900000102",[["Movement type","344","Unrestricted → blocked"],["Quantity","10 EA","Damaged tyres"],["Plant / storage location","LD00 / RM00","Same place"],["Text","Cut sidewall","Why it is blocked"],["Accounting","None","Still our stock, same value"]]],
+ specialstock:["Special stock indicators","SAP standard",[["K","Supplier consignment","Supplier owns it, we keep it"],["O","Material provided to supplier","Ours, at the subcontractor"],["E","Sales order stock","Reserved for one customer order"],["Q","Project stock","Belongs to a project"],["W","Customer consignment","Ours, at the customer"]]],
+ grir:["GR/IR clearing account","Company code IN00",[["16.12.2026 GR","Cr ₹1,20,000","Goods received, no bill yet"],["16.12.2026 Invoice","Dr ₹1,20,000","Bill received (Lesson 5)"],["Balance","₹0","Cleared: all matched"],["If not zero","Check open items","Goods without bill or bill without goods"]]],
+ invposting:["Account determination at GR (simplified)","Valuation class 3000",[["Movement type","101","Receipt"],["Valuation class","3000","From the Accounting view"],["Transaction key","BSX","Inventory posting"],["G/L account","Raw material stock (as configured)","Account found"],["Offset key","WRX","GR/IR clearing"]]],
+ prd:["GR at standard price","Accounting doc 5000000790",[["Dr BSX stock","₹1,17,500","500 × standard ₹235"],["Dr PRD price difference","₹2,500","500 × (₹240 − ₹235)"],["Cr WRX GR/IR","₹1,20,000","500 × PO price ₹240"],["Material price","₹235, unchanged","Standard is fixed"]]],
+ delnote:["Supplier's delivery challan","DN-7781",[["Supplier","Punjab Tyre Works","Who sent it"],["Our PO","4500000123","Their reference to our order"],["Item","TYRE 26X1.5 BLACK · 500 EA","What they say they sent"],["Vehicle","PB10 AB 1234","The truck"],["Entered in MIGO as","Delivery note DN-7781","Links paper and posting"]]],
+ ewaybill:["E-way bill (sample)","EWB 1611 2233 4455",[["From GSTIN","03ABCCP1234K1Z5","Supplier (sample)"],["To","Bharat Cycles, Ludhiana","Receiver"],["Invoice value","₹1,41,600","Goods value with GST"],["Vehicle","PB10 AB 1234","Truck number"],["Valid till","17.12.2026","Validity depends on distance"],["Made by","Supplier or transporter","On the GST e-way bill portal"]]],
+ grn:["Goods receipt note (GRN)","GRN for 5000000456",[["Material document","5000000456","SAP number"],["PO / supplier","4500000123 / Punjab Tyre Works","What was received"],["Received","500 EA","Counted"],["Accepted","500 EA","Passed the gate check"],["Received by","Ramesh, stores","Signature"],["Printed from","GR slip output in MIGO","Or a local form"]]],
+ gateentry:["Gate register entry (sample)","Gate in no. G-2026-1288",[["Date / time","16.12.2026 · 10:40","Truck arrived"],["Vehicle","PB10 AB 1234","Truck number"],["Driver","Gurpreet","Name"],["Documents seen","DN-7781, invoice, e-way bill","Papers checked"],["Sent to","Raw material store","Where it unloads"]]],
+ itemok:["Item line in MIGO","Item 1",[["Material","TYRE 26X1.5 BLACK","From the PO"],["Qty in unit of entry","500 EA","What you counted"],["Storage location","RM00","From the PO, can change"],["Item OK","☑","Must be ticked to post"],["Status light","Green","No open errors"]]],
+ postingdate:["Header of a goods receipt","Material doc 5000000456",[["Document date","15.12.2026","Date on the supplier's paper"],["Posting date","16.12.2026","Date in the books"],["Period","December 2026","From the posting date"],["Open period","Dec 2026 open","Set by the MM period close"],["Wrong year","Error: period closed","SAP refuses the posting"]]],
+ partial:["PO history with two receipts","PO 4500000140 · item 10",[["GR 5000000501","16.12.2026 · 300 EA","First truck"],["GR 5000000512","23.12.2026 · 200 EA","Second truck"],["Total received","500 EA","Equals the order"],["Still to deliver","0 EA","Item is complete"]]],
+ gi:["Goods issue to a production order","Material doc 4900000101",[["Movement type","261","Issue for an order"],["Order","1000456","Production order for 100 cycles"],["Quantity","200 EA","Two tyres per cycle"],["From","LD00 / RM00","Where stock falls"],["Accounting","Dr consumption, Cr stock ₹47,852","200 × ₹239.26"]]],
+ reservation:["Reservation","Reservation 1234",[["Movement type","261","What will happen"],["Requirement date","17.12.2026","When it is needed"],["Material / quantity","TYRE 26 · 200 EA","What"],["Plant / storage location","LD00 / RM00","From where"],["Order","1000456","Who needs it"],["Issued so far","0 EA","Updated by the goods issue"]]],
+ transfer:["Transfer posting between godowns","Material doc 4900000130",[["Movement type","311","Godown to godown, one step"],["Quantity","40 EA","Moved"],["From","LD00 / RM00","Sending godown"],["To","LD00 / SF00","Receiving godown"],["Accounting","None","Same plant, same value"]]],
+ transit:["Stock in transfer","TYRE 26 · plant LD00",[["Movement 1","303 issued at DL01","Leaves Delhi"],["Stock in transfer","100 EA","On the road"],["Movement 2","305 received at LD00","Arrives in Ludhiana"],["One step instead","301","When transport is instant"],["With an order","UB order, 641 and 101","Stock transport order (Lesson 3)"]]],
+ scrap:["Scrapping","Material doc 4900000140",[["Movement type","551","Withdrawal for scrapping"],["Quantity","4 EA","Burst tyres"],["Stock type","Blocked","Scrapped from blocked stock"],["Reason","0002 Damaged","Required text"],["Accounting","Dr scrap expense, Cr stock ₹957","4 × ₹239.26"]]],
+ physinv:["Physical inventory document","PI doc 100000012",[["Plant / storage location","LD00 / RM00","Where to count"],["Planned count date","31.12.2026","When"],["Posting block","☑","Stops movements while counting"],["Item 1","TYRE 26X1.5 BLACK","What to count"],["Book quantity","(hidden from counter)","So the count is honest"],["Count","278 EA","Entered in MI04"]]],
+ cyclecount:["Cycle counting setup (sample)","Plant LD00",[["A","12 times a year","Most valuable items"],["B","4 times a year","Middle value"],["C","Once a year","Cheap items"],["Field","CC phys. inv. ind.","In the plant data / storage view"],["Transaction","MICN","Creates the count documents"]]],
+ freeze:["Posting block on a count","PI doc 100000012",[["Posting block","☑","Set in MI01"],["Effect","Goods movements stopped","For this material and godown"],["Book stock frozen","280 EA","Snapshot when counting starts"],["Ends","When the difference is posted","MI07"]]],
+ invdiff:["Posting an inventory difference (MI07)","Material doc 4900000110",[["Book quantity","280 EA","What SAP said"],["Counted","278 EA","What the shelf had"],["Difference","−2 EA","Loss"],["Movement type","702","Inventory loss"],["Value","−₹478.52","2 × ₹239.26"],["Accounting","Dr inventory difference, Cr stock","Loss is expensed"]]],
+ mmbe:["Stock overview (MMBE)","TYRE 26X1.5 BLACK",[["Client / company code","330 EA","All plants"],["Plant LD00","280 EA","Ludhiana"],["  RM00 unrestricted","280 EA","Free"],["  RM00 blocked","0 EA","Locked"],["Plant DL01","50 EA","Delhi"]]],
+ mb51:["Material document list (MB51)","TYRE 26 · December 2026",[["5000000456 · 16.12","101 · +500","Goods receipt"],["4900000101 · 17.12","261 · −200","To production"],["4900000102 · 18.12","344 · 10","To blocked"],["5000000460 · 19.12","122 · −10","Returned"],["4900000103 · 20.12","301 · −50","To Delhi"],["4900000110 · 31.12","702 · −2","Count loss"]]]
+};
+const docH=k=>{const d=DOCS[k];if(!d)return '';return `<div class="xdoc"><div class="xbar"><span>${esc(d[0])}</span><span>${esc(d[1])}</span></div>${d[2].map(([f,v,m])=>`<div class="xr"><span class="xf">${esc(f)}</span><span class="xv">${esc(v)}</span><span class="xm">${esc(m)}</span></div>`).join('')}</div>`};
+
+/* ---------- glossary ---------- */
+const G=[
+ ["gr","Goods receipt (GR)","Basics","The posting that records goods have arrived and been accepted. Stock and value rise at that moment.","500 tyres from Punjab Tyre Works reach the Ludhiana store on 16 December.","MIGO, action Goods Receipt, movement type 101.","Without it SAP does not know the goods exist, and the bill cannot be matched."],
+ ["migo","MIGO","Basics","The one SAP screen for goods movements: receive, issue, transfer, cancel, return and display.","Ramesh opens MIGO, types the PO number and posts.","Transaction MIGO; older codes like MB01 are replaced by it.","Learn one screen and you can post almost every movement."],
+ ["matdoc","Material document","Basics","The record of one goods movement: what moved, how much, from where to where, when and by whom.","5000000456 for the 500 tyres.","Created by MIGO; display in MIGO or MB03.","It is the proof behind every stock figure and cannot be edited."],
+ ["acctdoc","Accounting document","Basics","The finance record created when a movement changes stock value.","Stock up ₹1,20,000, GR/IR up ₹1,20,000.","Shown from the material document with the Doc. info tab.","It keeps the books in step with the store, without anyone typing."],
+ ["postingdate","Posting date","MIGO","The date that decides which period the movement is booked in.","16.12.2026 puts the receipt in December.","MIGO header; the period must be open.","A wrong date puts stock and money in the wrong month."],
+ ["itemok","Item OK","MIGO","A tick on each MIGO line confirming it was checked. Only ticked lines are posted.","Ramesh ticks the tyre line after counting.","Checkbox on the item line.","It stops lines being posted without being checked."],
+ ["delnote","Delivery note (challan)","Gate","The supplier's paper listing what is in the truck. Its number is typed into MIGO.","DN-7781 from Punjab Tyre Works.","MIGO header field Delivery Note.","It links the paper in the file with the posting in SAP."],
+ ["ewaybill","E-way bill","Gate","A GST document generated online for moving goods by road, usually above ₹50,000 in value.","EWB 1611 2233 4455 for the tyre truck (sample).","Made on the GST portal, outside standard SAP MM.","Without it the truck can be stopped and fined on the way."],
+ ["gateentry","Gate entry","Gate","Security's record of a truck coming in, made before unloading.","Truck PB10 AB 1234 entered at 10:40.","Common in Indian factories; not part of standard SAP MM.","It shows the truck really came, and when."],
+ ["grn","Goods receipt note (GRN)","Gate","The printed proof that stores received the goods, signed by the receiver.","GRN for 500 tyres, signed by Ramesh.","GR slip output from MIGO, or a local form.","Accounts and the supplier ask for it when there is a dispute."],
+ ["partial","Partial delivery","Gate","An order delivered in several lots, each with its own goods receipt.","300 tyres on 16.12, 200 on 23.12.","Two GRs against the same PO item; PO history shows both.","The PO stays open until everything has come."],
+ ["grblocked","GR blocked stock","Stock","Goods accepted only on condition. Not yet our stock and not valued.","Tyres received while a price dispute is open.","Movement 103 in, 105 to release, 124 to return.","You can keep goods safe without owning them yet."],
+ ["mvttype","Movement type","Movement types","A three-digit key that says what kind of movement it is and which accounts to use.","101 receive, 261 use, 311 move, 702 lost.","Field in MIGO, proposed from the action.","The right code means the right stock and the right books."],
+ ["reversal","Reversal (cancellation)","Movement types","Undoing a wrong posting with the matching code, usually the original plus one.","101 posted twice by mistake; 102 cancels one.","MIGO action Cancellation.","The mistake and its correction both stay visible."],
+ ["returndel","Return delivery","Movement types","Sending received goods back to the supplier.","10 damaged tyres go back to Punjab Tyre Works.","MIGO action Return Delivery, movement 122, with a reason.","The supplier is informed and the quantity owed is reduced."],
+ ["stocktype","Stock type","Stock","Says whether our own stock may be used: unrestricted, quality inspection or blocked.","Same tyre, three different shelves.","Field in MIGO; changed with 3xx transfers.","Only usable stock is given to production."],
+ ["unrestricted","Unrestricted-use stock","Stock","Our stock that is free to use or sell.","280 tyres ready for the assembly line.","Shown in MMBE.","It is what planning counts as available."],
+ ["qistock","Quality inspection stock","Stock","Our stock that is valued but waiting for a quality decision.","60 tyres held until the lab tests a sample.","Stock type X in MIGO; 321 releases it.","Untested parts never reach the line."],
+ ["blocked","Blocked stock","Stock","Our stock that must not be used, often damaged or disputed.","10 tyres with cut sidewalls.","344 into it, 343 out of it.","Bad parts stay apart but are still counted and valued."],
+ ["specialstock","Special stock","Stock","Stock tracked apart because it is owned by, or kept for, someone else.","K: the supplier's tyres in our store.","Letters K, O, E, Q, W.","Ownership and payment stay clear."],
+ ["invposting","Inventory posting","Accounts","The stock account entry SAP makes automatically, chosen through the valuation class.","Raw material stock rises by ₹1,20,000.","Account determination key BSX.","No one in accounts has to type it."],
+ ["grir","GR/IR clearing account","Accounts","A waiting account between goods receipt and invoice receipt.","₹1,20,000 sits there from GR until the bill is posted.","Key WRX; cleared by MIRO in Lesson 5.","Its balance shows goods without bills, or bills without goods."],
+ ["prd","Price difference","Accounts","The gap between PO price and standard price, posted to its own account.","500 × ₹5 = ₹2,500.","Key PRD, only for price control S.","The standard price stays stable for costing."],
+ ["gi","Goods issue","Issues & transfers","Stock leaving the store to be used. Stock and value fall and the user carries the cost.","200 tyres issued to production order 1000456.","261 to an order, 201 to a cost centre.","Costs reach the product or department that used the goods."],
+ ["reservation","Reservation","Issues & transfers","A request to keep stock ready for a date and a user.","200 tyres set aside for 17 December.","MB21; production orders create them automatically.","Stores can prepare in time, and planning sees the need."],
+ ["transfer","Transfer posting","Issues & transfers","A change of place or stock type inside the company.","40 tyres moved from RM00 to SF00 with 311.","MIGO action Transfer Posting.","The record always matches where the goods really are."],
+ ["transit","Stock in transfer","Issues & transfers","Stock on the road between two of our plants.","100 helmets travelling from Delhi to Ludhiana.","303 out, 305 in; or a UB order.","Nothing disappears between leaving and arriving."],
+ ["scrap","Scrapping","Issues & transfers","Writing off stock that cannot be used.","4 burst tyres thrown away.","Movement 551 with a reason.","The loss is visible instead of hidden in stock."],
+ ["physinv","Physical inventory","Counting","Counting stock on the shelf and correcting SAP to match.","The year-end count of the tyre store.","MI01 create, MI04 count, MI07 post.","Auditors check it, and planning needs true figures."],
+ ["freeze","Posting block","Counting","A lock that stops movements for a material while it is counted.","No issues from RM00 during the count.","Tick in MI01.","The count is compared with a figure that is not moving."],
+ ["invdiff","Inventory difference","Counting","The posting that corrects stock to the counted quantity.","2 tyres missing: −₹478.52.","Movement 701 gain or 702 loss, via MI07.","Losses become visible and can be investigated."],
+ ["cyclecount","Cycle counting","Counting","Counting valuable items often and cheap items rarely, spread over the year.","Tyres (A) monthly, bells (C) once a year.","CC indicator in the material master; MICN.","Less disruption than counting everything at once."],
+ ["mmbe","Stock overview","Reports","A report showing a material's stock at every level and stock type.","330 tyres: 280 in Ludhiana, 50 in Delhi.","MMBE, or the Fiori app Stock – Single Material.","The first place to look when someone asks how much we have."],
+ ["mb51","Material document list","Reports","A list of all movements for chosen materials, plants and dates.","Every tyre movement in December.","MB51.","It explains how stock reached today's figure."]
+];
+const GI=Object.fromEntries(G.map(g=>[g[0],g]));
+const pop=$('#pop');let lastKw=null;
+const openKw=(k,btn)=>{const g=GI[k];if(!g)return;lastKw=btn||null;$('#popT').textContent=g[1];$('#popI').innerHTML=ill(k);
+  $('#popB').innerHTML=`<dt>In simple words</dt><dd>${esc(g[3])}</dd><dt>Example document and its fields</dt><dd>${docH(k)}</dd><dt>Indian example</dt><dd>${esc(g[4])}</dd><dt>In GBI / SAP</dt><dd>${esc(g[5])}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd>`;
+  pop.hidden=false;$('#popX').focus()};
+const closeKw=()=>{pop.hidden=true;if(lastKw)lastKw.focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('.kw,.kmini');if(b)openKw(b.dataset.k,b)});
+$('#popX').onclick=closeKw;$('#popAll').onclick=()=>{pop.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closeKw()});
+const cats=['All',...new Set(G.map(g=>g[2]))];let gcat='All';
+$('#gcats').innerHTML=cats.map(c=>`<button type="button" class="btn${c==='All'?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+const drawG=()=>{const q=$('#gq').value.trim().toLowerCase();const list=G.filter(g=>(gcat==='All'||g[2]===gcat)&&(!q||g.join(' ').toLowerCase().includes(q)));
+  $('#glist').innerHTML=list.map(g=>`<div class="gcard"><span class="tag">${esc(g[2])}</span><h4>${esc(g[1])}</h4>${ill(g[0])}<p>${esc(g[3])}</p><p class="dlbl">Example document and its fields</p>${docH(g[0])}<p><span class="lbl">Indian example:</span> ${esc(g[4])}</p><p><span class="lbl">In GBI / SAP:</span> ${esc(g[5])}</p><p><span class="lbl">Why it matters:</span> ${esc(g[6])}</p></div>`).join('');
+  $('#gempty').hidden=list.length>0};
+$('#gq').addEventListener('input',drawG);
+$('#gcats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gcat=b.dataset.c;$$('#gcats button').forEach(x=>x.classList.toggle('on',x===b));drawG()});
+drawG();
+$$('[data-ill]').forEach(d=>d.innerHTML=ill(d.dataset.ill));
+
+const form=(F,f,x)=>{const show=i=>{$$(f+' button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});const r=F[i];$(x).innerHTML=`<h4>${r[0]}</h4><ul class="pts"><li><b>What it is:</b> ${r[2]}</li><li><b>Where it comes from:</b> ${r[3]}</li><li><b>If it is wrong or missing:</b> ${r[4]}</li></ul>`};
+ $(f).innerHTML=F.map(r=>`<button type="button"><span>${r[0]}</span><em>${r[1]}</em></button>`).join('');$(f).onclick=e=>{const b=e.target.closest('button');if(b)show([...$(f).children].indexOf(b))};show(0)};
+
+/* ---------- hero: truck, stock and books ---------- */
+{const R=RM;
+ $('#heroSvg').innerHTML=`<svg viewBox="0 0 560 330" style="display:block;width:100%;height:auto" role="img" aria-label="A truck arrives, stock rises from 40 to 540 tyres and the books record ₹1,20,000">
+ <line x1="20" y1="170" x2="540" y2="170" stroke="var(--ink)" stroke-width="4"/>
+ <rect x="236" y="96" width="10" height="74" fill="${GY}"/>${tx(241,86,'gate','font-size="15" fill="var(--muted)"')}
+ <path d="M380 170V108l70-38l70 38V170z" fill="var(--blue)"/>${tx(450,138,'RM00','fill="#fff" font-size="18" font-weight="700"')}
+ <g>${R?'<g transform="translate(330,155)">':'<g>'}<g transform="scale(1.6)">${truck}</g>${R?'</g>':'<animateMotion dur="7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.4;1" calcMode="linear" path="M60 155H330"/>'}</g>
+ <rect x="30" y="200" width="240" height="110" rx="14" fill="#fff" stroke="${GR}" stroke-width="3"/>${tl_(48,228,'Stock in RM00','font-size="16" font-weight="700"')}
+ <text x="150" y="282" text-anchor="middle" font-size="44" font-weight="700" fill="${GR}">40${A('<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.42;.45;1" dur="7s" repeatCount="indefinite"/>')}</text>
+ <text x="150" y="282" text-anchor="middle" font-size="44" font-weight="700" fill="${GR}" ${R?'':'opacity="0"'}>${R?'':'540'}${A('<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.45;.48;1" dur="7s" repeatCount="indefinite"/>')}</text>
+ <rect x="290" y="200" width="240" height="110" rx="14" fill="#fff" stroke="${AM}" stroke-width="3"/>${tl_(308,228,'Accounting document','font-size="16" font-weight="700"')}
+ <g ${R?'':'opacity="0"'}>${A('<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.5;.55;1" dur="7s" repeatCount="indefinite"/>')}${tl_(308,258,'Dr stock','font-size="15"')}${tl_(512,258,'₹1,20,000','font-size="15" text-anchor="end" font-weight="700"')}${tl_(308,286,'Cr GR/IR','font-size="15"')}${tl_(512,286,'₹1,20,000','font-size="15" text-anchor="end" font-weight="700"')}</g>
+ ${tx(150,44,'16.12.2026 · PO 4500000123 · 500 tyres','font-size="16" font-weight="700"')}
+ </svg>`;
+ if(RM){const t=$$('#heroSvg text').find(n=>n.textContent==='40');if(t)t.textContent='540'}}
+
+/* ---------- material document or accounting document ---------- */
+const WH=[['It is created for every goods movement.','Material','Every movement, even a 311 transfer, creates a material document.'],['It records Dr stock and Cr GR/IR.','Accounting','Debits and credits live in the accounting document.'],['A 311 move between two godowns of one plant creates it.','Material','The value does not change, so there is no accounting document.'],['A goods receipt for a PO into stock creates it.','Both','The quantity and the value both change.'],['It shows plant, storage location and quantity.','Material','That is the stores view of the movement.'],['It can be edited after posting.','Neither','Neither can be edited. Mistakes are reversed with a new posting.']];
+$('#which').innerHTML=WH.map((w,i)=>`<div><label for="w${i}"><b>${w[0]}</b></label><select class="sel" id="w${i}" data-i="${i}" style="margin-top:8px"><option value="">Choose…</option>${['Material','Accounting','Both','Neither'].map(o=>`<option>${o}</option>`).join('')}</select><p class="res"></p></div>`).join('');
+$('#which').addEventListener('change',e=>{const s=e.target,w=WH[+s.dataset.i],r=s.parentElement.querySelector('.res');if(!s.value){r.textContent='';return}const g=s.value===w[1];r.innerHTML=`<span class="${g?'good':'bad'}">${g?'Right.':'Not quite, try again.'}</span> ${g?w[2]:''}`});
+
+/* ---------- MIGO fields ---------- */
+const GF=[['Header','MIGO header: true for the whole delivery',[
+ ['Action / reference','Goods Receipt · Purchase Order','what you want to do and what it is based on.','chosen by you from two lists.','another action, such as Display, posts nothing at all.'],
+ ['Purchase order','4500000123','the order you are receiving against.','typed from the delivery note or PO copy.','the wrong order gets the stock, and its bill will not match.'],
+ ['Document date','15.12.2026','the date on the supplier\'s paper.','typed from the delivery note.','harder to find the paper later. No stock effect.'],
+ ['Posting date','16.12.2026','the date in the books.','SAP proposes today.','stock and value land in the wrong month, or SAP refuses if that period is closed.'],
+ ['Delivery note','DN-7781','the supplier\'s slip number.','typed from the delivery challan.','nobody can link the paper to the posting later.'],
+ ['Header text','Truck PB10 AB 1234','a free note.','typed by you.','optional; useful for disputes.']]],
+ ['Item','MIGO item: one line per PO item',[
+ ['Material','TYRE 26X1.5 BLACK','what arrived.','copied from the PO; cannot be changed here.','if the truck has a different item, do not post it. Ask purchase.'],
+ ['Qty in unit of entry','500 EA','what you counted.','proposed from the open PO quantity; overwrite with the count.','posting the PO quantity instead of the count is the most common error.'],
+ ['Plant / storage location','LD00 / RM00','where the stock goes.','plant from the PO; storage location from the PO or typed.','stock sits in the wrong godown and nobody finds it.'],
+ ['Stock type','Unrestricted use','whether the goods may be used.','proposed; quality settings can force quality inspection.','damaged goods could be issued to production.'],
+ ['Movement type','101','what kind of movement.','proposed from the action.','a wrong code posts to the wrong place or account.'],
+ ['Item OK','☑','your confirmation that this line was checked.','ticked by you.','the line is not posted at all.']]]];
+const drawGF=i=>{$('#gT').innerHTML=GF.map((p,j)=>`<button type="button" role="tab" aria-selected="${i===j}" class="${i===j?'on':''}">${p[0]}</button>`).join('');$('#gH').textContent=GF[i][1];form(GF[i][2],'#gF','#gX')};
+$('#gT').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawGF([...$('#gT').children].indexOf(b))});drawGF(0);
+
+/* ---------- movement types ---------- */
+const MV=[['Tyres arrive for PO 4500000123','101','Supplier → RM00','Dr stock, Cr GR/IR','The normal goods receipt.'],['The GR was posted twice by mistake','102','RM00 → back out','Mirror of the 101','Cancel with the matching code.'],['10 damaged tyres go back to the supplier','122','RM00 → supplier','Dr GR/IR, Cr stock','A return, with a reason for the supplier.'],['200 tyres go to production order 1000456','261','RM00 → production','Dr consumption, Cr stock','The cycles carry the cost.'],['Paper for the accounts office from stock','201','Store → cost centre 4100','Dr office expense, Cr stock','The department carries the cost.'],['40 tyres move from RM00 to SF00','311','RM00 → SF00','None','Same plant, same value.'],['50 tyres move from Ludhiana to Delhi','301','LD00 → DL01','Stock moves between plants','Each plant values its own stock.'],['10 tyres found cut on the shelf','344','Unrestricted → blocked','None','Still ours, just locked.'],['4 burst tyres are thrown away','551','Blocked → scrap','Dr scrap expense, Cr stock','A loss.'],['The count finds 2 tyres missing','702','Stock → gone','Dr inventory difference, Cr stock','Posted from MI07.']];
+$('#mSel').innerHTML=MV.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+const drawM=()=>{const m=MV[+$('#mSel').value];$('#mC').innerHTML=[['Movement type',m[1]],['From → to',m[2]],['Accounting',m[3]]].map(([a,b],i)=>`<div><span>${a}</span><strong ${i?'style="font-size:17px;line-height:1.25"':''}>${b}</strong></div>`).join('');$('#mO').innerHTML=`<ul class="pts"><li>${m[4]}</li></ul>`};
+$('#mSel').addEventListener('change',drawM);drawM();
+$('#mT').innerHTML=[['101','Receipt for a purchase order','+','Yes'],['102','Cancels a 101','−','Yes'],['103 / 105','Into GR blocked stock / release from it','0 / +','No / Yes'],['122','Return to supplier','−','Yes'],['201','Issue to a cost centre','−','Yes'],['261','Issue to a production order','−','Yes'],['301','Plant to plant, one step','− / +','Yes'],['311','Godown to godown in one plant','− / +','No'],['321','Quality inspection to unrestricted','type changes','No'],['344 / 343','Unrestricted to blocked / back','type changes','No'],['551','Scrapping','−','Yes'],['561','First stock when SAP starts','+','Yes'],['701 / 702','Count gain / loss','+ / −','Yes']].map(r=>`<tr><td><kbd>${r[0]}</kbd></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+/* ---------- shelves ---------- */
+let SH={u:480,q:60,b:0};
+const SB=[['Quality passes 60 (321)',()=>{if(SH.q<60)return 'Nothing waiting in quality.';SH.q-=60;SH.u+=60;return '<b>321:</b> the sample passed, so 60 tyres become free to use. No accounting document: the value was already in stock.'}],['10 found damaged (344)',()=>{if(SH.u<10)return 'Not enough free stock.';SH.u-=10;SH.b+=10;return '<b>344:</b> 10 tyres are locked away. Still ours and still valued.'}],['Repaired, back to use (343)',()=>{if(SH.b<10)return 'Nothing blocked.';SH.b-=10;SH.u+=10;return '<b>343:</b> the blocked tyres are free again.'}],['Start again',()=>{SH={u:480,q:60,b:0};return 'Back to the receipt: 480 free, 60 waiting for quality.'}]];
+const drawSh=m=>{const T=SH.u+SH.q+SH.b;$('#sh').innerHTML=[['Unrestricted',SH.u,GR],['Quality inspection',SH.q,AM],['Blocked',SH.b,RD]].map(([n,v,c])=>`<div class="hbar"><span>${n}</span><div class="t"><span style="width:${(v/T*100).toFixed(1)}%;background:${c}"></span></div><span class="num">${v} EA</span></div>`).join('')+`<p class="note" style="margin:6px 0 0">Total ${T} EA, all valued. Only the green bar can go to production.</p>`;if(m)$('#shO').innerHTML=m};
+$('#shB').innerHTML=SB.map((b,i)=>`<button class="btn" type="button" data-i="${i}">${b[0]}</button>`).join('');
+$('#shB').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawSh(SB[+b.dataset.i][1]())});drawSh('Received: 480 tyres into unrestricted use and a 60-tyre sample into quality inspection.');
+
+/* ---------- posting calculator ---------- */
+const num=s=>Math.max(0,parseFloat($(s).value)||0);
+const post=()=>{const q=num('#pQ'),p=num('#pP'),S=$('#pC').value==='S',sp=num('#pS'),bq=num('#pBQ'),bv=num('#pBV');const po=q*p,st=S?q*sp:po,d=po-st;
+ const L=[['Dr','Stock (BSX)',st]];if(S&&d)L.push([d>0?'Dr':'Cr','Price difference (PRD)',Math.abs(d)]);L.push(['Cr','GR/IR clearing (WRX)',po]);
+ const nq=bq+q,np=S?sp:(nq?(bv+po)/nq:0);
+ $('#pO').innerHTML=`<div class="scroll"><table><thead><tr><th></th><th>Account</th><th class="num">Amount</th></tr></thead><tbody>${L.map(l=>`<tr><td><b>${l[0]}</b></td><td>${l[1]}</td><td class="num">${inr(l[2])}</td></tr>`).join('')}</tbody></table></div><ul class="pts" style="margin-top:12px"><li><b>New stock:</b> ${nq.toLocaleString('en-IN')} EA</li><li><b>New price:</b> ${inr(np)} ${S?'(standard, unchanged)':'= (old value + receipt) ÷ new quantity'}</li><li><b>New stock value:</b> ${inr(S?nq*sp:bv+po)}</li></ul>`};
+['#pQ','#pP','#pC','#pS','#pBQ','#pBV'].forEach(s=>$(s).addEventListener('input',post));post();
+
+/* ---------- truck at the gate ---------- */
+const gate=()=>{const q=+$('#tQ').value,d=$('#tD').checked,w=$('#tW').checked;$('#tV').textContent=q+' EA';
+ const s=[[!w,'Right goods?',w?'No: wrong size':'Yes'],[q<=550,'Quantity within tolerance?',q>550?'No: above 550':q<475?'Short, but allowed':'Yes'],[!d,'Good condition?',d?'No: 10 damaged':'Yes']];
+ $('#tL').innerHTML=s.map(([g,a,b])=>`<li class="${g?'hit':'bad2'}">${a} <span>${b}</span></li>`).join('');
+ let o;if(w)o='<b>Refuse the truck.</b> Do not post anything. Purchase calls the supplier: the PO asked for 26-inch tyres.';
+ else if(q>550)o=`<b>SAP stops the posting.</b> ${q} is more than 10% over 500. Accept 550 at most and send ${q-550} back, or ask purchase to change the PO first.`;
+ else{const ok=d?q-10:q;o=`<b>Post 101 for ${q} EA.</b> ${d?`Put ${ok} into unrestricted and 10 into blocked stock, then return them with 122.`:'All into unrestricted use.'} ${q<500?`The PO stays open for ${500-q} EA. If no more will come, tick delivery completed.`:q>500?`SAP gives a warning for the extra ${q-500}, but allows it.`:''}`}
+ $('#tO').innerHTML=o};
+['#tQ','#tD','#tW'].forEach(s=>$(s).addEventListener('input',gate));gate();
+
+/* ---------- follow the stock ---------- */
+const JE=[['Before the truck','1.12.2026',null,{lu:40,lb:0,d:0},'40 tyres are left in RM00. The PO for 500 is open.'],
+ ['Goods receipt','16.12.2026',['5000000456','101','+500'],{lu:540,lb:0,d:0},'Ramesh posts the GR. Stock rises to 540 and the moving price becomes ₹239.26.'],
+ ['Issue to production','17.12.2026',['4900000101','261','−200'],{lu:340,lb:0,d:0},'Production takes 200 tyres for 100 cycles. Their cost goes to production order 1000456.'],
+ ['Damage found','18.12.2026',['4900000102','344','10'],{lu:330,lb:10,d:0},'Quality finds 10 tyres with cut sidewalls and moves them to blocked stock.'],
+ ['Returned to supplier','19.12.2026',['5000000460','122','−10'],{lu:330,lb:0,d:0},'The 10 damaged tyres go back. The supplier will send a credit note (Lesson 5).'],
+ ['Sent to Delhi','20.12.2026',['4900000103','301','−50'],{lu:280,lb:0,d:50},'Delhi runs short, so 50 tyres move plant to plant.'],
+ ['Cycle count','31.12.2026',['4900000110','702','−2'],{lu:278,lb:0,d:50},'The monthly cycle count finds 278, not 280. The loss of 2 is posted with 702.']];let ji=0;
+const drawJ=()=>{const e=JE[ji];$('#jD').innerHTML=JE.map((x,i)=>`<button type="button" class="${i===ji?'on':''}" aria-label="Event ${i+1}: ${x[0]}">${i+1}</button>`).join('');$('#jT').textContent=`${e[1]} · ${e[0]}`;$('#jO').innerHTML=`<ul class="pts"><li>${e[4]}</li></ul>`;
+ const s=e[3],m=540;$('#jB').innerHTML=[['LD00 · unrestricted',s.lu,GR],['LD00 · blocked',s.lb,RD],['DL01 · unrestricted',s.d,'var(--blue)']].map(([n,v,c])=>`<div class="hbar"><span>${n}</span><div class="t"><span style="width:${(v/m*100).toFixed(1)}%;background:${c}"></span></div><span class="num">${v} EA</span></div>`).join('')+`<p class="note" style="margin:8px 0 0">Total in the company: ${s.lu+s.lb+s.d} EA, ${ji?`about ${inr((s.lu+s.lb+s.d)*239.26)} at ₹239.26`:'₹9,200.00 at ₹230.00'}.</p>`;
+ const L=JE.slice(1,ji+1);$('#jL').innerHTML=L.length?L.map(x=>`<tr><td>${x[2][0]}</td><td>${x[1].slice(0,5)}</td><td><kbd>${x[2][1]}</kbd></td><td class="num">${x[2][2]}</td></tr>`).join(''):'<tr><td colspan="4" class="note">No movements yet.</td></tr>';
+ $('#jP').disabled=ji===0;$('#jN').textContent=ji===JE.length-1?'Start again':'Next event'};
+$('#jD').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ji=[...$('#jD').children].indexOf(b);drawJ()}});$('#jP').onclick=()=>{if(ji>0){ji--;drawJ()}};$('#jN').onclick=()=>{ji=(ji+1)%JE.length;drawJ()};drawJ();
+
+/* ---------- count ---------- */
+const cnt=()=>{const c=num('#cN'),p=num('#cP'),d=c-280;$('#cS').innerHTML=['MI01','MI04','MI07'].map(s=>`<button type="button" class="on" tabindex="-1" style="width:auto;padding:0 12px;border-radius:999px">${s}</button>`).join('');
+ $('#cO').innerHTML=d===0?'<b>No difference.</b> MI07 posts nothing; the count document is closed. Well done, stores.':`<b>Difference ${d>0?'+':''}${d} EA.</b> SAP posts movement <kbd>${d>0?701:702}</kbd>, ${d>0?'a gain':'a loss'} of ${inr(Math.abs(d)*p)}. ${Math.abs(d)>5?'This is large: recount before posting, and check for forgotten postings.':'Recount once if in doubt, then post.'}`};
+['#cN','#cP'].forEach(s=>$(s).addEventListener('input',cnt));cnt();
+
+/* ---------- spot the error ---------- */
+const ER=[['Movement type','201',1,'201 is an issue to a cost centre. A receipt for a PO is 101.'],['Purchase order','4500000123',0,'Correct order.'],['Posting date','16.12.2025',1,'Wrong year. That period is closed, so SAP would refuse it, and the stock would land a year early.'],['Delivery note','DN-7781',0,'Correct: the supplier\'s slip number.'],['Quantity','50 EA',1,'A zero is missing: 500 arrived.'],['Storage location','FG00',1,'FG00 is the finished cycles godown. Tyres go to RM00.'],['Stock type','Unrestricted use',0,'Correct: the tyres passed the gate check.'],['Item OK','☐ (not ticked)',1,'Without the tick, the line is not posted at all.']];
+let flags=new Set(),checked=false;
+const drawE=()=>{$('#err').innerHTML=ER.map(([f,v,bad,ex],i)=>{let c=flags.has(i)?'flag':'';if(checked)c=(!!bad===flags.has(i))?'right':'wrong';return `<button type="button" class="${c}" data-i="${i}" aria-pressed="${flags.has(i)}"><b>${f}</b><span>${esc(v)}</span>${checked&&(bad||flags.has(i))?`<small>${bad?'❌ Error: ':'✓ This one was fine: '}${ex}</small>`:''}</button>`}).join('');
+ if(checked){const right=ER.filter((e,i)=>!!e[2]===flags.has(i)).length;$('#eOut').innerHTML=`<b>${right} of ${ER.length}</b> fields judged correctly. There were ${ER.filter(e=>e[2]).length} errors.`}else $('#eOut').textContent=`${flags.size} field${flags.size===1?'':'s'} flagged.`};
+$('#err').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||checked)return;const i=+b.dataset.i;flags.has(i)?flags.delete(i):flags.add(i);drawE()});
+$('#eChk').onclick=()=>{checked=true;drawE()};$('#eRst').onclick=()=>{checked=false;flags=new Set();drawE()};drawE();
+
+/* ---------- SAP walkthrough ---------- */
+const STP=[
+ {t:'ME23N',h:'Display Purchase Order',f:[['Purchase order','4500xxxxxx',1],['Item','your helmet HELM-###'],['PO history tab','not there yet']],x:'Open the PO from Lesson 3 and note the number. The PO history tab is missing: nothing has been received yet.'},
+ {t:'MIGO',h:'Goods Receipt Purchase Order',f:[['Action','Goods Receipt'],['Reference','Purchase Order'],['PO number','4500xxxxxx',1],['Movement type','101']],x:'Start MIGO. Choose <b>Goods Receipt</b> and <b>Purchase Order</b>, type the PO number and press <b>Enter</b>. SAP copies the items.'},
+ {t:'MIGO',h:'Header: General',f:[['Document date','today'],['Posting date','today'],['Delivery note','as per sheet',1],['Header text','(optional)']],x:'Fill in the delivery note number from the exercise sheet. Leave both dates as today unless told otherwise.'},
+ {t:'MIGO',h:'Item: Quantity tab',f:[['Qty in unit of entry','as per sheet',1],['Qty in delivery note','(optional)'],['Ordered quantity','from the PO']],x:'Type the quantity that arrived. It can be less than the order: the rest stays open.'},
+ {t:'MIGO',h:'Item: Where tab',f:[['Movement type','101 GR goods receipt'],['Plant','MI00'],['Storage location','TG00',1],['Stock type','Unrestricted use']],x:'Check the plant and storage location. GBI trading goods go to TG00 in Miami.'},
+ {t:'MIGO',h:'Item OK and Check',f:[['Item OK','☑',1],['Check','No errors']],x:'Tick <b>Item OK</b> on the line, then press <b>Check</b>. Fix anything red.'},
+ {t:'MIGO',h:'Post',f:[['Post','button',1]],x:'Post. Write the material document number in your notebook: you need it for Lesson 5.',m:'Material document 50000xxxxx posted'},
+ {t:'MIGO',h:'Display Material Document',f:[['Action','Display'],['Material document','50000xxxxx',1],['Doc. info tab','Accounting documents button']],x:'Choose <b>Display</b> and open your document. On <b>Doc. info</b>, press <b>FI Documents</b> to see the accounting document: stock debited, GR/IR credited.'},
+ {t:'MMBE',h:'Stock Overview',f:[['Material','HELM-###'],['Plant','MI00',1],['Unrestricted use','your quantity']],x:'Look at the stock: it rose by exactly what you posted. Double-click a line to see more detail.'},
+ {t:'ME23N',h:'PO History',f:[['Purchase order','4500xxxxxx'],['PO history tab','WE 101 · your quantity',1]],x:'The PO history tab now exists and lists your goods receipt. The order and the receipt are linked both ways.'},
+ {t:'MIGO',h:'Goods Issue to a Cost Centre',f:[['Action','Goods Issue'],['Reference','Other'],['Movement type','201',1],['Cost centre','as per sheet'],['Quantity','as per sheet']],x:'If your sheet asks for it, issue a few pieces to a cost centre with <b>201</b>. Stock falls and the cost centre carries the cost.'},
+ {t:'MIGO',h:'Transfer Posting',f:[['Action','Transfer Posting'],['Movement type','311',1],['From / to storage location','as per sheet']],x:'If asked, move a few pieces between storage locations with <b>311</b>. Note that no accounting document is created.'},
+ {t:'MB51',h:'Material Document List',f:[['Material','HELM-###',1],['Plant','MI00'],['Posting date','today']],x:'Run MB51. Every movement you posted today is listed with its movement type.'},
+ {t:'MMBE',h:'Check the final stock',f:[['Unrestricted use','receipt − issue',1],['Per storage location','after the 311']],x:'Do the arithmetic: the stock must equal receipt minus issues. Keep all numbers for Lesson 5, invoice verification.'}];
+let si=0;
+const drawSt=()=>{const s=STP[si];$('#stDots').innerHTML=STP.map((x,i)=>`<button type="button" class="${i===si?'on':''}" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+ $('#stWin').innerHTML=`<div class="sapbar"><span>${esc(s.h)}</span><span>${esc(s.t)}</span></div><div class="sapbody">${s.f.map(([l,v,h])=>`<div class="sf ${h?'hl':''}"><span>${esc(l)}</span><em>${esc(v)}</em></div>`).join('')}</div>${s.m?`<div class="sapmsg">✓ ${esc(s.m)}</div>`:''}`;
+ $('#stTxt').innerHTML=`<p class="tag">Step ${si+1} of ${STP.length} · <kbd>${s.t}</kbd></p><h4>${esc(s.h)}</h4><p>${s.x}</p>`;$('#stPrev').disabled=si===0;$('#stNext').textContent=si===STP.length-1?'Start again':'Next step'};
+$('#stDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;drawSt()}});
+$('#stPrev').onclick=()=>{if(si>0){si--;drawSt()}};$('#stNext').onclick=()=>{si=si<STP.length-1?si+1:0;drawSt()};drawSt();
+
+/* ---------- quiz ---------- */
+const Q=[
+ ["When does the stock figure rise for a purchase?",["When the PO is saved","When the goods receipt is posted","When the invoice is posted","When the supplier confirms"],1,"Stock changes only when the GR is posted."],
+ ["Which movement type is a goods receipt for a purchase order?",["101","201","261","311"],0,"101 = GR for a PO."],
+ ["A GR was posted twice by mistake. How do you fix it?",["Edit the material document","Cancel it in MIGO with 102","Post a 201","Delete the PO"],1,"Material documents cannot be edited; reverse with the matching code, 101 + 1 = 102."],
+ ["What is credited when goods are received against a PO?",["The supplier's account","GR/IR clearing","The bank","Sales revenue"],1,"Dr stock, Cr GR/IR. The supplier's account comes with the invoice in Lesson 5."],
+ ["Stock 40 EA worth ₹9,200; receipt 500 EA at ₹240; price control V. New price?",["₹230.00","₹239.26","₹240.00","₹235.00"],1,"(9,200 + 1,20,000) ÷ 540 = ₹239.26."],
+ ["A 311 move from RM00 to SF00 in the same plant creates…",["A material document only","An accounting document only","Both","Nothing"],0,"Same plant means same value, so no accounting document."],
+ ["Which stock can production use?",["Quality inspection","Blocked","Unrestricted use","GR blocked"],2,"Only unrestricted-use stock is free to use."],
+ ["Which stock is NOT yet valued?",["Unrestricted","Quality inspection","Blocked","GR blocked stock (103)"],3,"103 holds goods on condition. They are valued only after 105."],
+ ["10 damaged tyres are sent back to the supplier. Movement type?",["102","122","551","702"],1,"122 is a return delivery; 102 is a cancellation of a mistake."],
+ ["200 tyres are issued to a production order. Movement type?",["201","261","301","311"],1,"261 = issue to an order; 201 = issue to a cost centre."],
+ ["PO 500 EA, over-delivery tolerance 10%. The truck has 570. What happens?",["Posted with a warning","SAP stops the posting","SAP posts 500 automatically","Nothing"],1,"Above 550 is over tolerance, so SAP gives an error."],
+ ["Which field decides the month in which the GR is booked?",["Document date","Posting date","Delivery date","PO date"],1,"The posting date sets the period."],
+ ["The count finds 2 fewer tyres than SAP. Which movement type is posted?",["701","702","551","344"],1,"702 = inventory loss; 701 = gain."],
+ ["Which transaction shows a material's stock at every plant and stock type?",["MB51","MMBE","MIGO","ME23N"],1,"MMBE is the stock overview."],
+ ["Why is a posting block set during a count?",["To hide the stock","To stop movements so the book figure stays still","To lock the price","To stop the supplier"],1,"Counting a moving target would give false differences."]];
+let ans={};
+const drawQ=()=>{$('#qs').innerHTML=Q.map(([q,o,a,ex],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>{const d=ans[i]!==undefined;const cls=d?(j===a?'right':(j===ans[i]?'wrong':'')):'';return `<button type="button" class="${cls}" data-q="${i}" data-o="${j}" ${d?'aria-disabled="true"':''}>${t}</button>`}).join('')}</div>${ans[i]!==undefined?`<p class="fb"><b>${ans[i]===a?'Correct.':'Not quite.'}</b> ${ex}</p>`:''}</div>`).join('');
+ const n=Object.keys(ans).length,r=Object.keys(ans).filter(i=>ans[i]===Q[i][2]).length;$('#score').textContent=`${r} correct · ${n} / ${Q.length} answered`};
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(ans[i]!==undefined)return;ans[i]=+b.dataset.o;drawQ()});
+$('#qReset').onclick=()=>{ans={};drawQ()};drawQ();
+
+
+/* ---------- animated picture cards beside key words ---------- */
+{const seen=new Set($$('[data-ill]').map(d=>d.dataset.ill));
+ $$('section:not(#words):not(#quiz) .kw').forEach(b=>{const k=b.dataset.k;if(seen.has(k)||!GI[k]||!IL[k]||b.closest('.tabs,.sapwin,#p2pTxt,.detail,.err,.lvls'))return;seen.add(k);
+  const g=GI[k],h=`<button type="button" class="kmini" data-k="${k}">${ill(k)}<b>${esc(g[1])}</b><span>${esc(g[3].split('. ')[0].replace(/\.$/,''))}.</span><em>Tap to see the example document</em></button>`;
+  const card=b.closest('.card');let st;
+  if(card){st=card.querySelector('.kstrip');if(!st){st=document.createElement('div');st.className='kstrip';card.append(st)}}
+  else{const blk=b.closest('.grid2')||b.closest('.scroll')||b.closest('.explain')||b.closest('ul,ol')||b.closest('p,.out')||b.parentElement;st=blk.nextElementSibling;if(!st||!st.classList.contains('kstrip')){st=document.createElement('div');st.className='kstrip';blk.after(st)}}
+  st.insertAdjacentHTML('beforeend',h)})}
+/* ---------- nav ---------- */
+const links=$$('nav a');
+const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+$$('section[id]').forEach(s=>io.observe(s));
+}
+</script>
+<script>
+/* inside an embedded viewer, lesson links must open in a new tab */
+if(window.self!==window.top)document.querySelectorAll('a[href^="https://slxnjdhv.github.io"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
+</script>
+</body>
+</html>
