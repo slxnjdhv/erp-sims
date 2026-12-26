@@ -8,6 +8,7 @@ Interactive teaching pages for an SAP MM (Materials Management) course.
 
 - `L3-MM-Requisition-Order.html` — Lesson 3: purchase requisition and purchase order. Clickable PR and PO screens, source determination, order value with GST, document types, item categories and account assignment, approval simulator, PR to PO conversion, the life of a PO, a spot-the-error exercise and an SAP walkthrough.
 - `L4-MM-Goods-Receipt-Inventory.html` — Lesson 4: goods receipt and inventory management. A clickable MIGO screen, a movement type picker, stock type shelves, a posting calculator with moving average and standard price, a truck-at-the-gate check, a month of tyre movements, a stock count, a spot-the-error exercise and an SAP walkthrough.
+- `L5-MM-Invoice-Payment.html` — Lesson 5: invoice verification and payment. A clickable MIRO screen, three-way match cases, an invoice posting calculator with GST and price variance, tolerance limits and payment blocks, special cases, a due date calculator, a payment run simulator, a step-by-step view of the postings, a spot-the-error exercise and an SAP walkthrough.
 
 Open the HTML file in any browser; it needs no build step.
 

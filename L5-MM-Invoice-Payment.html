@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L5 MM Invoice Verification and Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lesson handout students click through, clear and friendly
+   IDEA a cycle-maker's workshop manual: record cards, parts lists, a glossary at the back
+   PICTURE order, receipt and bill line up, a tick appears, and the money travels to the bank
+   COLOUR white ground, cobalt blue dominant, signal red accent, amber for prices, ink black
+   TYPE Barlow Condensed (jersey lettering) + Barlow
+   LAYOUT blue hero band; full-width bands, two columns above 900px, stacked below 600px; keyword card pops up at the bottom */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121417,#eef0f2);--muted:light-dark(#545b67,#a7aeba);--blue:light-dark(#1747d1,#7b9dff);--hero:#e8f0ff;--red:light-dark(#d9362b,#ff6b5e);--amber:light-dark(#b97800,#f2b632);--tint:light-dark(#eef2fc,#161b27);--line:light-dark(#d5dae3,#2b313d);--ok:light-dark(#127a46,#4fd18e);--sun:light-dark(#fff4d6,#2a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(30px,4vw,42px)}
+h3{font-size:24px;margin-top:1.4em}
+h4{font-size:20px}
+p{margin:0 0 1em;max-width:72ch}
+ul,ol{padding-left:1.3em}
+li{margin-bottom:.3em}
+a{color:var(--blue)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--tint)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;font-size:15px}
+nav a:hover,nav a.on{background:var(--blue);color:#fff}
+.hero{background:linear-gradient(180deg,#e8f0ff,#f7faff);color:var(--ink)}
+.hero p{color:#2a3140;font-size:18px}
+.hero a{color:var(--blue)}
+.lede{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+button,select,input{font:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-weight:600;cursor:pointer}
+.btn.on,.btn:hover{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kw{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;font-weight:600;text-decoration:underline dotted var(--blue) 2px;text-underline-offset:3px}
+.kw:hover{color:var(--blue)}
+.hero .kw{text-decoration-color:var(--blue)}
+.hero .kw:hover{color:var(--blue)}
+.explain{background:var(--sun);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.explain>b:first-child{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.out{border-left:4px solid var(--red);padding:10px 16px;background:var(--bg);border-radius:0 10px 10px 0}
+.out p{margin:.3em 0}
+kbd{font:600 14px ui-monospace,Menlo,monospace;background:var(--tint);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ill{display:block;width:100%;height:auto;background:var(--tint);border-radius:10px;margin:10px 0 6px}
+.alt .ill{background:var(--bg)}
+.bigill{max-width:460px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h4{color:var(--blue)}
+/* hero assembly */
+.asm{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(23,71,209,.10)}
+.srcs{display:grid;gap:10px}
+.scard,.pocard{background:#f7f9fd;border:1px solid var(--line);color:#121417;border-radius:12px;padding:10px 12px;border-top:6px solid var(--c)}
+.scard h4,.pocard h4{font-size:18px;margin-bottom:6px;color:#121417}
+.f{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;font-size:14px;background:#f1f3f7}
+.pocard{--c:#121417}
+.pocard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}
+.pocard dt{color:#545b67}
+.pocard dd{margin:0}
+.arr{font-size:34px;text-align:center;color:var(--blue)}
+/* explorers */
+.lvls{display:grid;gap:8px}
+.lvl{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lvl b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.lvl.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.lvl:nth-child(2){margin-left:18px}.lvl:nth-child(3){margin-left:36px}.lvl:nth-child(4){margin-left:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{min-height:44px;border-radius:10px 10px 0 0;border:1.5px solid var(--line);border-bottom:3px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;cursor:pointer;font-weight:600}
+.tabs button.on{border-color:var(--blue);border-bottom-color:var(--red);color:var(--blue)}
+.fields td:first-child{font-weight:600;width:38%}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--blue);color:#fff}
+.chip.r{background:var(--red)}
+.chip.a{background:var(--amber);color:#fff}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11em,100%),1fr));gap:12px;margin-bottom:14px}
+.ctl label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.ctl input,.ctl select,.sel{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--blue);font-weight:700}
+.hbar{display:grid;grid-template-columns:9em minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hbar .t{height:22px;border-radius:5px;background:var(--line);overflow:hidden}
+.hbar .t span{display:block;height:100%;transition:width .5s}
+.pieces{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.pieces i{width:16px;height:16px;border-radius:4px;background:var(--blue);animation:pop .4s both}
+.pieces i.bx{background:var(--amber)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));gap:10px}
+.sort div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.sort .res{font-size:14px;margin:6px 0 0;min-height:1.4em}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+.gst{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}
+.gst span{display:grid;place-items:center;width:30px;height:40px;border-radius:6px;font:700 18px ui-monospace,Menlo,monospace;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bpl{display:grid;gap:8px}
+.bpl button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;cursor:pointer}
+.bpl button:nth-child(2){margin-left:18px}.bpl button:nth-child(3){margin-left:36px}
+.bpl button.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.bpl b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block}
+.src tr.pick td{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.src tr.no td{opacity:.45}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tokens span{min-width:60px;padding:6px 8px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;text-align:center;animation:pop .35s both}
+.err{display:grid;gap:6px}
+.err button{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;text-align:left;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;cursor:pointer}
+.err button.flag{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--bg))}
+.err button.right{border-color:var(--ok)}
+.err button.wrong{border-color:var(--red)}
+.err small{grid-column:1/-1;font-size:14px}
+/* SAP mock */
+.sapwin{border:1px solid #9aa3b2;border-radius:10px;overflow:hidden;background:#f5f6f8;color:#121417;font-size:15px}
+.sapbar{background:#354a5f;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.sapbody{padding:14px;display:grid;gap:8px}
+.sf{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px;align-items:center}
+.sf span{color:#3b4350}
+.sf em{font-style:normal;background:#fff;border:1px solid #b8c0cc;border-radius:4px;padding:4px 8px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:30px}
+.sf.hl em{border:2px solid #d9362b;background:#fff7e0;animation:hl 1.6s ease-in-out infinite}
+@keyframes hl{50%{box-shadow:0 0 0 5px rgba(217,54,43,.18)}}
+.sapmsg{background:#e6f4ea;color:#127a46;padding:8px 12px;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dots button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.dots button.on{background:var(--red);border-color:var(--red);color:#fff}
+/* glossary, popup, quiz */
+#pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(460px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:18px 20px;box-shadow:0 12px 36px rgba(0,0,0,.22)}
+#pop[hidden]{display:none}
+#pop h3{font-size:28px;color:var(--blue);margin:0 44px 0 0}
+#pop .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.gl dt{font-weight:600;color:var(--muted);font-size:14px;margin-top:10px}
+.gl dd{margin:2px 0 0}
+.gsearch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.gsearch input{min-height:44px;font-size:16px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(19em,100%),1fr));gap:14px}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.gcard h4{color:var(--blue);font-size:22px;margin-bottom:2px}
+.gcard p{margin:.4em 0;font-size:15.5px}
+.lbl{font-weight:600}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.q>p{font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14em,100%),1fr));gap:8px}
+.opts button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.fb{margin:10px 0 0;font-size:15px}
+.score{position:sticky;top:70px;z-index:2;display:inline-flex;background:var(--blue);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600;margin-bottom:14px}
+footer{background:var(--hero);color:var(--ink);border-top:4px solid var(--blue);font-size:15px}
+footer a{color:var(--blue)}
+.xdoc{border:1.5px solid #b8c0cc;border-radius:10px;overflow:hidden;margin:8px 0 12px;background:#fff;font-size:14.5px;color:#121417}
+.xbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;background:#dbe6ff;padding:8px 12px;font-weight:700;color:#13245c}
+.xbar span:last-child{font-weight:600;color:#1747d1}
+.xr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:3px 10px;padding:7px 12px;border-top:1px solid #e3e7ee}
+.xr:nth-child(odd){background:#fafbfd}
+.xf{font-weight:600;color:#3b4350}
+.xv{justify-self:start;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:#fff8e1;border:1px solid #f0d58a;border-radius:4px;padding:1px 6px;overflow-wrap:anywhere}
+.xm{grid-column:2;color:#545b67;font-size:13.5px}
+.dlbl{font-weight:700;color:var(--blue);margin:14px 0 0}
+@media(max-width:600px){.xr{grid-template-columns:minmax(0,1fr)}.xm{grid-column:1}}
+.pts,section ul:not([class]){margin:0 0 14px;padding-left:0;list-style:none;max-width:72ch}
+.pts li,section ul:not([class])>li{position:relative;padding-left:22px;margin-bottom:7px}
+.pts li::before,section ul:not([class])>li::before{content:"";position:absolute;left:4px;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--red);transform:rotate(45deg)}
+.explain .pts{margin:6px 0 0}
+.kw{background:linear-gradient(transparent 52%,#d6e4ff 52%);padding:0 2px;border-radius:2px}
+section li b,.out b,.card b{background:linear-gradient(transparent 58%,#ffe58a 58%);padding:0 1px}
+.kstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px;margin:6px 0 18px}
+.kmini{display:block;text-align:left;border:1.5px solid #cfdaf5;border-radius:12px;background:#fff;padding:8px 10px 10px;cursor:pointer;color:var(--ink);font:inherit;font-size:14px;line-height:1.4}
+.kmini:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(23,71,209,.12)}
+.kmini .ill{margin:0 0 6px;background:var(--tint)}
+.kmini b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;color:var(--blue)}
+.kmini span{display:block;color:#3b4350}
+.kmini em{display:block;font-style:normal;font-size:13px;color:var(--red);font-weight:600;margin-top:4px}
+/* lesson 3 parts */
+.fform{display:grid}
+.fform button{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:44px;border:0;border-left:5px solid transparent;border-bottom:1px solid #dfe3ea;background:none;color:#121417;padding:6px 12px;cursor:pointer}
+.fform button:hover{background:#eaf0ff}
+.fform button.on{background:#fff4d6;border-left-color:var(--red)}
+.fform em{font-style:normal;background:#fff;border:1px solid #b8c0cc;border-radius:4px;padding:4px 8px;font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.out h4{color:var(--blue)}
+.checks{display:grid;gap:2px;margin-bottom:12px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.ladder{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.ladder li{margin:0;display:flex;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;color:var(--muted)}
+.ladder li span{font-weight:400;font-size:14px}
+.ladder li.hit{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));color:var(--ink)}
+.codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.codes div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.codes span{display:block;font-size:13.5px;color:var(--muted);line-height:1.3}
+.codes strong{font:700 26px "Barlow Condensed",sans-serif;color:var(--blue)}
+.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.sign button{border:2px solid var(--amber);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;min-height:96px;font-size:14px;line-height:1.35;cursor:pointer}
+.sign button:disabled{cursor:default;border-color:var(--line)}
+.sign strong{display:block;font:700 26px "Barlow Condensed",sans-serif}
+.sign span{display:block;font-weight:600;margin-top:4px}
+.sign .na{color:var(--muted);border-style:dashed}
+.sign button.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.sign .done span{color:var(--ok)}
+.split{display:flex;height:44px;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.split span{display:grid;place-items:center;font-weight:600;font-size:14px;transition:width .4s;white-space:nowrap;overflow:hidden}
+.life{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.life button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;padding:4px}
+.life .past{border-color:var(--ok);color:var(--ok)}
+.life .on{background:var(--blue);border-color:var(--blue);color:#fff}
+.faq details{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.faq summary{cursor:pointer;font-weight:600;padding:11px 14px}
+.faq p{padding:0 14px 12px;margin:0}
+.hero .pts{font-size:18px}
+.ladder li.bad2{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg));color:var(--ink)}
+#mC strong{overflow-wrap:anywhere}
+.kmini{display:flex;flex-direction:column;justify-content:flex-start}
+.grid2+.kstrip{margin-top:18px}
+@media(max-width:600px){.fform button{grid-template-columns:minmax(0,1fr);gap:2px}.sign button{padding:8px 4px}}
+@media(max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.asm{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}.hbar{grid-template-columns:6.5em minmax(0,1fr) 6.5em}.sf{grid-template-columns:minmax(0,1fr)}.err button{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}#pop{right:8px;bottom:8px;width:calc(100vw - 16px)}.lvl:nth-child(n),.bpl button:nth-child(n){margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+.lbar{display:flex;flex-wrap:wrap;gap:4px 6px;padding:8px max(5vw,16px);background:#fff;border-bottom:1px solid #d5dae3}
+.lbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;font-size:15px;color:#1747d1;text-decoration:underline;text-underline-offset:3px}
+.lbar a:hover{background:#e8f0ff}
+.lbar a[aria-current]{background:#1747d1;color:#fff;text-decoration:none}
+@media(max-width:600px){.lbar{gap:2px;padding:6px 8px}.lbar a{padding:0 9px}}
+</style>
+</head>
+<body>
+<div class="lbar" role="navigation" aria-label="Lessons"><a href="https://slxnjdhv.github.io/erp-sims/">All lessons</a><a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Lesson 1</a><a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Lesson 2</a><a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a><a href="https://slxnjdhv.github.io/erp-sims/L4-MM-Goods-Receipt-Inventory.html">Lesson 4</a><a href="https://slxnjdhv.github.io/erp-sims/L5-MM-Invoice-Payment.html" aria-current="page">Lesson 5</a></div>
+
+<header class="band hero">
+  <div class="wrap lede">
+    <div>
+      <span class="tag" style="color:var(--blue)">Materials Management · Lesson 5</span>
+      <h1>MM Lesson 5: The bill arrives. Invoice verification and payment</h1>
+      <ul class="pts">
+        <li>In Lesson 4 the 500 tyres reached Ludhiana. Now Punjab Tyre Works wants its money.</li>
+        <li>Today we check the bill with <button class="kw" data-k="iv">invoice verification</button>, compare it with the order and the receipt in a <button class="kw" data-k="threeway">three-way match</button>, and pay it on the right day.</li>
+        <li>This closes the circle that began with Ramesh's request: <b>from need to paid bill</b>.</li>
+      </ul>
+      <p style="font-size:16px">Click any highlighted word for a moving drawing and an example document.</p>
+    </div>
+    <div class="panel" id="heroSvg"></div>
+  </div>
+</header>
+
+<nav aria-label="Lesson sections"><div class="wrap">
+  <a href="#story">1 · Big picture</a><a href="#miro">2 · Entering the bill</a><a href="#match">3 · Three-way match</a><a href="#money">4 · The money side</a><a href="#block">5 · Limits &amp; blocks</a><a href="#special">6 · Special cases</a><a href="#due">7 · When to pay</a><a href="#run">8 · Payment run</a><a href="#journey">9 · Follow the money</a><a href="#check">10 · Mistakes &amp; doubts</a><a href="#sap">11 · SAP walkthrough</a><a href="#words">12 · Key words</a><a href="#quiz">13 · Quiz</a>
+</div></nav>
+
+<!-- 1 -->
+<section class="band" id="story"><div class="wrap">
+  <h2>Invoice verification asks one question: should we pay this bill?</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts">
+        <li><b>Invoice verification</b> checks the supplier's bill before any money leaves the company.</li>
+        <li>We pay only for what we <b>ordered</b>, at the price we <b>agreed</b>, and only for what we <b>received</b>.</li>
+      </ul></div>
+      <h3>You already do this in a restaurant</h3>
+      <ul class="pts">
+        <li><b>You order</b> two dosas from the menu at ₹80 each. That is the <b>purchase order</b>.</li>
+        <li><b>The plates arrive</b> and you see two dosas. That is the <b>goods receipt</b>.</li>
+        <li><b>The bill comes</b> and says three dosas. You compare and object. That is <b>invoice verification</b>.</li>
+        <li><b>The bill is corrected</b> and you pay by UPI. That is the <b>payment</b>.</li>
+      </ul>
+      <h3>Who does it at Bharat Cycles</h3>
+      <ul class="pts">
+        <li><b>Neha in accounts payable</b> enters the bill in <kbd>MIRO</kbd>.</li>
+        <li><b>SAP</b> compares it with the order and the receipt.</li>
+        <li><b>Priya in purchase</b> clears up any difference in price.</li>
+        <li><b>Ramesh in stores</b> clears up any difference in quantity.</li>
+        <li><b>The finance team</b> runs the payment on the due date.</li>
+      </ul>
+    </div>
+    <div><div class="bigill" data-ill="iv"></div>
+      <h3 style="margin-top:8px">Where we are in procure-to-pay</h3>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Document</th><th>Date</th></tr></thead><tbody>
+        <tr><td>Requisition (Lesson 3)</td><td>0010000123</td><td>10.12.2026</td></tr>
+        <tr><td>Purchase order (Lesson 3)</td><td>4500000123</td><td>11.12.2026</td></tr>
+        <tr><td>Goods receipt (Lesson 4)</td><td>5000000456</td><td>16.12.2026</td></tr>
+        <tr><td><b>Supplier invoice (today)</b></td><td><b>5105600789</b></td><td>16.12.2026</td></tr>
+        <tr><td><b>Payment (today)</b></td><td><b>1500000012</b></td><td>15.01.2027</td></tr>
+      </tbody></table></div>
+      <div class="explain" style="margin-top:16px"><b>Remember</b><ul class="pts"><li><b>The PO promises. The GR proves. The invoice asks.</b></li><li>Posting the bill does not pay it. It only records that we owe the money.</li></ul></div>
+    </div>
+  </div>
+  <h3>Try it: which document gives the answer?</h3>
+  <p class="note">Accounts has three papers on the desk. Choose the one that answers each question.</p>
+  <div class="sort" id="which"></div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="miro"><div class="wrap">
+  <h2>Entering the bill in MIRO, with the PO number as the key</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Neha copies five things from the paper: dates, reference, amount, tax and PO number. <button class="kw" data-k="miro">MIRO</button> brings in everything else from the order and the receipt.</li></ul></div>
+      <h3>What Neha looks at on an Indian tax invoice</h3>
+      <ul class="pts">
+        <li>The <button class="kw" data-k="invoice">supplier's tax invoice</button> must show both GSTINs, an invoice number, a date, the HSN code, and CGST/SGST or IGST.</li>
+        <li>Larger suppliers must send an <button class="kw" data-k="einvoice">e-invoice</button>: the GST portal gives the bill a reference number and a QR code.</li>
+        <li>The supplier's bill number goes into the <button class="kw" data-k="refno">Reference</button> field. SAP uses it to catch the same bill entered twice.</li>
+        <li>The <button class="kw" data-k="baseline">baseline date</button> is the day from which the payment days are counted.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Five steps in MIRO</h3>
+      <ol>
+        <li><b>Choose</b> Invoice as the transaction type.</li>
+        <li><b>Header:</b> type the invoice date, reference, total amount and tax.</li>
+        <li><b>PO reference:</b> type 4500000123 and press Enter. SAP proposes 500 EA and ₹1,20,000.</li>
+        <li><b>Look at the <button class="kw" data-k="balance">balance</button>:</b> it must be zero and the light green.</li>
+        <li><b>Simulate, then post.</b> SAP creates an <button class="kw" data-k="invdoc">invoice document</button> and an accounting document.</li>
+      </ol>
+      <div class="explain"><b>Why the balance matters</b><ul class="pts"><li>Total on the paper ₹1,41,600 − items ₹1,20,000 − tax ₹21,600 = <b>₹0</b>. If it is not zero, something was typed wrong or the bill differs from the order.</li></ul></div>
+    </div>
+  </div>
+  <h3>Click a field to see what it does</h3>
+  <p class="note">This is a simplified MIRO screen. Each explanation says where the value comes from and what goes wrong if it is missing.</p>
+  <div class="tabs" id="gT" role="tablist"></div>
+  <div class="grid2"><div class="sapwin"><div class="sapbar"><span id="gH"></span><span>MIRO</span></div><div class="fform" id="gF"></div></div><div class="out" id="gX" aria-live="polite"></div></div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="match"><div class="wrap">
+  <h2>The three-way match: ordered, received and billed must agree</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Think of three friends telling the same story. If all three agree, believe it and pay. If one says something different, ask before paying.</li></ul></div>
+      <h3>Who supplies which fact</h3>
+      <ul class="pts">
+        <li><b>The purchase order</b> says the agreed price: ₹240 per tyre.</li>
+        <li><b>The goods receipt</b> says the quantity that came: 500 tyres.</li>
+        <li><b>The invoice</b> says what the supplier wants: 500 × ₹240 plus GST.</li>
+      </ul>
+      <h3>Two ways to compare quantity</h3>
+      <ul class="pts">
+        <li><button class="kw" data-k="grbased">GR-based invoice verification</button>: each bill is matched with one particular goods receipt. No receipt, no bill.</li>
+        <li><b>PO-based:</b> the bill is matched with the order and the total received. The bill may come before the goods, but it is then blocked for payment.</li>
+        <li>For Punjab Tyre Works the GR-based tick is on, so SAP offers only what was received.</li>
+        <li><b>Services</b> have no truck. The approved service entry takes the place of the goods receipt.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Do the three papers agree?</h4>
+      <p class="note">Pick a case. Compare the three boxes before you read the answer.</p>
+      <select class="sel" id="mSel" aria-label="Choose a case"></select>
+      <div class="codes" id="mC"></div>
+      <div class="out" id="mO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="money"><div class="wrap">
+  <h2>The money side: the waiting account empties and the supplier is owed</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>At goods receipt SAP wrote "we owe somebody for these goods". The bill now tells us exactly whom and how much, so the note moves from the waiting account to the supplier's account.</li></ul></div>
+      <ul class="pts">
+        <li><b>Debit <button class="kw" data-k="grirclear">GR/IR clearing</button></b> ₹1,20,000: the waiting account from Lesson 4 goes back to zero.</li>
+        <li><b>Debit <button class="kw" data-k="itc">input GST</button></b> ₹21,600: tax we can normally claim back, so it is not a cost.</li>
+        <li><b>Credit <button class="kw" data-k="payable">accounts payable</button></b> ₹1,41,600: we now owe Punjab Tyre Works the full bill.</li>
+        <li>If the billed price differs from the PO price, there is a <button class="kw" data-k="pricevar">price variance</button>.</li>
+        <li><b>Price control V:</b> the variance goes into the stock value, as long as the tyres are still in stock.</li>
+        <li><b>Price control S:</b> the variance goes to the price difference account.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Invoice posting calculator</h4>
+      <div class="ctl">
+        <div><label for="pQ">Quantity billed (EA)</label><input id="pQ" type="number" min="1" value="500"></div>
+        <div><label for="pP">PO price (₹)</label><input id="pP" type="number" min="0" step="0.5" value="240"></div>
+        <div><label for="pI">Billed price (₹)</label><input id="pI" type="number" min="0" step="0.5" value="240"></div>
+        <div><label for="pG">GST rate (sample, %)</label><input id="pG" type="number" min="0" max="40" value="18"></div>
+        <div><label for="pT">Supplier's state</label><select id="pT"><option value="1">Same state (Punjab)</option><option value="0">Another state</option></select></div>
+        <div><label for="pC">Price control</label><select id="pC"><option value="V">V moving average</option><option value="S">S standard</option></select></div>
+        <div><label for="pK">Tyres still in stock (EA)</label><input id="pK" type="number" min="0" value="540"></div>
+      </div>
+      <div id="pO"></div>
+      <p class="note" style="margin:10px 0 0">Try a billed price of ₹246. Then lower the stock to 200.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="block"><div class="wrap">
+  <h2>When the bill is wrong, SAP books it but locks the payment</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>A difference of a few paise should not stop work. A difference of thousands should. <button class="kw" data-k="tolerance">Tolerance limits</button> draw the line between the two.</li></ul></div>
+      <h3>What happens outside the limit</h3>
+      <ul class="pts">
+        <li>The invoice is <b>posted</b>, so the books show the debt and the GST.</li>
+        <li>It carries a <button class="kw" data-k="blocked">payment block</button>, so the payment run skips it.</li>
+        <li>Someone finds the reason: purchase for price, stores for quantity.</li>
+        <li>The block is removed by <button class="kw" data-k="release">releasing the invoice</button> in <kbd>MRBR</kbd>.</li>
+      </ul>
+      <h3>Common blocking reasons</h3>
+      <div class="scroll"><table><thead><tr><th>Reason</th><th>Meaning</th><th>Who clears it</th></tr></thead><tbody>
+        <tr><td><b>Quantity</b></td><td>Billed more than received</td><td>Stores</td></tr>
+        <tr><td><b>Price</b></td><td>Billed above the PO price</td><td>Purchase</td></tr>
+        <tr><td><b>Date</b></td><td>Bill came much earlier than the delivery date</td><td>Purchase</td></tr>
+        <tr><td><b>Manual</b></td><td>Neha ticked the block herself</td><td>Accounts</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel">
+      <h4>Will this bill be paid?</h4>
+      <p class="note">Received 500 EA, PO price ₹240. Sample limits: quantity 0 above the receipt, price up to 1% above the PO.</p>
+      <label for="tQ" style="font-weight:600">Quantity billed: <span id="tV"></span></label>
+      <input id="tQ" type="range" min="460" max="540" step="10" value="500" style="width:100%;min-height:44px">
+      <label for="tP" style="font-weight:600">Price billed: <span id="tU"></span></label>
+      <input id="tP" type="range" min="236" max="250" step="1" value="240" style="width:100%;min-height:44px">
+      <div class="checks"><label><input type="checkbox" id="tD"> The same bill number was entered last week</label></div>
+      <ol class="ladder" id="tL"></ol>
+      <div class="out" id="tO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="special"><div class="wrap">
+  <h2>Not every bill is simple: credit notes, extra costs and advances</h2>
+  <div class="grid2">
+    <div>
+      <ul class="pts">
+        <li><button class="kw" data-k="creditmemo">Credit memo</button>: the supplier owes us. The 10 tyres returned in Lesson 4 come off the bill.</li>
+        <li><button class="kw" data-k="subsdebit">Subsequent debit</button>: an extra charge for goods already billed. The quantity does not change, only the value.</li>
+        <li><button class="kw" data-k="delcost">Delivery costs</button>: freight, loading or insurance. Planned costs are in the PO; unplanned ones first appear on the bill.</li>
+        <li><button class="kw" data-k="downpay">Down payment</button>: an advance paid before the goods arrive. It is subtracted from the final bill.</li>
+        <li><button class="kw" data-k="park">Parked invoice</button>: saved but not posted, while Neha waits for an answer.</li>
+        <li><button class="kw" data-k="ers">ERS</button>: no bill at all. SAP creates the invoice itself from the order and the receipt.</li>
+        <li><button class="kw" data-k="cancelinv">Cancelling an invoice</button>: a posted bill cannot be deleted. <kbd>MR8M</kbd> posts the opposite.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>What would you do?</h4>
+      <p class="note">Pick a situation to see what to choose in SAP and how the amount owed changes.</p>
+      <select class="sel" id="sSel" aria-label="Choose a situation"></select>
+      <div class="codes" id="sC"></div>
+      <div class="out" id="sO" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="due"><div class="wrap">
+  <h2>When to pay: not too early, never too late</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>Pay a credit card bill on the first day and you lose the use of your money. Pay it late and you are charged interest. The best day is the due date.</li></ul></div>
+      <ul class="pts">
+        <li><button class="kw" data-k="payterms">Payment terms</button> say how many days we have. Z030 means 30 days net.</li>
+        <li><b>Due date</b> = baseline date + days. 16.12.2026 + 30 days = <b>15.01.2027</b>.</li>
+        <li><button class="kw" data-k="discount">Cash discount</button>: a small reduction for paying early. Compare it with what the money could earn elsewhere.</li>
+      </ul>
+      <h3>Rules that matter in India</h3>
+      <ul class="pts">
+        <li><button class="kw" data-k="msme">MSME suppliers</button>: micro and small suppliers must be paid within 45 days at most, and within 15 days if no terms were agreed in writing.</li>
+        <li><button class="kw" data-k="tds">TDS</button>: for some payments, part of the money goes to the income tax department instead of the supplier.</li>
+        <li><b>180 days:</b> if a supplier is not paid within 180 days of the invoice date, the GST credit taken on that bill must be given back until payment.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Due date calculator</h4>
+      <div class="ctl">
+        <div><label for="dB">Baseline date</label><input id="dB" type="date" value="2026-12-16"></div>
+        <div><label for="dN">Net days</label><select id="dN"><option>0</option><option>15</option><option selected>30</option><option>45</option><option>60</option><option>90</option></select></div>
+        <div><label for="dA">Bill amount (₹)</label><input id="dA" type="number" min="0" value="141600"></div>
+        <div><label for="dD">Discount if paid in 10 days (%)</label><input id="dD" type="number" min="0" max="10" step="0.5" value="0"></div>
+      </div>
+      <div class="checks"><label><input type="checkbox" id="dM" checked> The supplier is a micro or small enterprise</label></div>
+      <div id="dO"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="run"><div class="wrap">
+  <h2>The payment run pays every bill that is due, in one go</h2>
+  <div class="grid2">
+    <div>
+      <div class="explain"><b>In plain words</b><ul class="pts"><li>A company with hundreds of bills does not pay them one by one. Every Friday the <button class="kw" data-k="payrun">payment run</button> in <kbd>F110</kbd> looks for bills that cannot wait until next Friday and pays them together.</li></ul></div>
+      <h3>Four steps</h3>
+      <ol>
+        <li><b>Parameters:</b> company code, payment methods, suppliers and the date of the next run.</li>
+        <li><b><button class="kw" data-k="proposal">Payment proposal</button>:</b> SAP lists what it would pay. A person checks and corrects it.</li>
+        <li><b>Payment run:</b> SAP posts the payments and closes the bills.</li>
+        <li><b>Bank file and advice:</b> the file goes to the bank, and a <button class="kw" data-k="advice">payment advice</button> tells each supplier what was paid.</li>
+      </ol>
+      <h3>Words you will hear</h3>
+      <ul class="pts">
+        <li><button class="kw" data-k="paymethod">Payment method</button>: NEFT, RTGS or cheque. RTGS is for ₹2,00,000 and above.</li>
+        <li><button class="kw" data-k="openitem">Open item</button>: a bill or credit note that has not been settled.</li>
+        <li><button class="kw" data-k="clearing">Clearing</button>: the payment and the bill are linked, and both are closed.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Run the payments at Bharat Cycles</h4>
+      <p class="note">Runs happen every Friday. A bill is paid in the last run before it would become late.</p>
+      <label for="rD" style="font-weight:600">Date of this run</label>
+      <select class="sel" id="rD" style="margin:6px 0 10px"><option value="8">08.01.2027 (next run 15.01.2027)</option><option value="15" selected>15.01.2027 (next run 22.01.2027)</option><option value="22">22.01.2027 (next run 29.01.2027)</option></select>
+      <div class="checks"><label><input type="checkbox" id="rB"> Purchase has released the blocked paint bill</label></div>
+      <div class="scroll"><table><thead><tr><th>Open item</th><th>Due</th><th class="num">Amount</th><th>Result</th></tr></thead><tbody id="rL"></tbody></table></div>
+      <div class="out" id="rO" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="journey"><div class="wrap">
+  <h2>Follow the money from the goods receipt to the bank</h2>
+  <ul class="pts"><li>Step through five postings for PO 4500000123. Watch the <b>GR/IR account</b> fill and empty, and the amount we owe rise and fall.</li><li>If GR/IR never reaches zero, someone must find out why. At month end accounts does this with <button class="kw" data-k="mr11">GR/IR maintenance</button>.</li><li>Lesson 2 showed a payment of ₹1,41,600. That was the simple story, before 10 tyres went back. With the credit note we pay <b>₹1,38,768</b>.</li></ul>
+  <div class="dots" id="jD"></div>
+  <div class="grid2">
+    <div class="panel">
+      <h4 id="jT"></h4>
+      <div class="out" id="jO" aria-live="polite"></div>
+      <div id="jB" style="margin-top:14px"></div>
+      <div class="seg" style="margin:12px 0 0"><button class="btn" id="jP" type="button">Previous</button><button class="btn" id="jN" type="button">Next posting</button></div>
+    </div>
+    <div class="panel">
+      <h4>Accounting entries of this step</h4>
+      <div class="scroll"><table><thead><tr><th></th><th>Account</th><th class="num">Amount</th></tr></thead><tbody id="jL"></tbody></table></div>
+      <p class="note" id="jR" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="check"><div class="wrap">
+  <h2>Common mistakes and common doubts</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h4>Spot the errors in this invoice entry</h4>
+      <p class="note">Punjab Tyre Works sent bill PTW/2026/889 dated 16.12.2026: 500 tyres at ₹240 plus 18% GST, total ₹1,41,600, payable in 30 days. A trainee filled in MIRO like this. Click every wrong field, then check.</p>
+      <div class="err" id="err"></div>
+      <div class="seg" style="margin:12px 0"><button class="btn" id="eChk" type="button">Check</button><button class="btn" id="eRst" type="button">Try again</button></div>
+      <div class="out" id="eOut" aria-live="polite"></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Doubts students often ask</h3>
+      <div class="faq">
+        <details open><summary>Does posting in MIRO pay the supplier?</summary><p>No. MIRO records the debt. Money leaves the bank only with the payment, usually weeks later.</p></details>
+        <details><summary>Why does MIRO show no items for my PO?</summary><p>Usually the goods receipt is missing and the item is GR-based, or everything received has already been billed. Look at the PO history first.</p></details>
+        <details><summary>The balance is not zero. What now?</summary><p>Check that the amount includes GST, then the tax code, then quantity and price against the paper. Do not change the total just to make the light green.</p></details>
+        <details><summary>The supplier charged more. Should I change the PO?</summary><p>Only if purchase really agreed to the new price. Otherwise the bill is wrong: ask for a credit note.</p></details>
+        <details><summary>Is a blocked invoice posted or not?</summary><p>It is posted. The books show what we owe. Only the payment is stopped until someone releases it.</p></details>
+        <details><summary>Who is MM and who is FI here?</summary><p>Checking the bill against the order is MM (logistics invoice verification). The payment is FI (accounts payable). They share the same supplier account.</p></details>
+        <details><summary>Why is GST not added to the price of the tyre?</summary><p>Because the company can normally claim it back as input tax credit. Tax that cannot be claimed does become part of the cost.</p></details>
+      </div>
+      <div class="explain" style="margin-top:16px"><b>Keep the duties apart</b><ul class="pts"><li>The person who orders should not also receive the goods and enter the bill. With three people, a false bill needs three people to agree.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 11 -->
+<section class="band" id="sap"><div class="wrap">
+  <h2>SAP walkthrough: enter the bill for your order and pay it</h2>
+  <ul class="pts"><li>The field marked red is the one to look at on each screen.</li><li>You need the PO number from Lesson 3 and the goods receipt from Lesson 4.</li><li>Values here are typical examples. Follow your exercise sheet for exact ones; <kbd>###</kbd> is your user number.</li></ul>
+  <div class="dots" id="stDots"></div>
+  <div class="grid2">
+    <div>
+      <div class="sapwin" id="stWin"></div>
+      <div class="seg" style="margin-top:12px"><button class="btn" id="stPrev" type="button">Previous</button><button class="btn" id="stNext" type="button">Next step</button></div>
+    </div>
+    <div class="out" id="stTxt"></div>
+  </div>
+</div></section>
+
+<!-- 12 -->
+<section class="band alt" id="words"><div class="wrap">
+  <h2>Every key word of this lesson, explained</h2>
+  <ul class="pts"><li>Each card has a moving drawing, the meaning in simple words, an example document with every field explained, and an Indian example.</li></ul>
+  <div class="gsearch">
+    <label for="gq" class="note">Search</label><input id="gq" type="search" placeholder="e.g. block, credit, F110">
+    <div class="seg" id="gcats" style="margin:0"></div>
+  </div>
+  <div class="glist" id="glist"></div>
+  <p class="note" id="gempty" hidden>No key word matches. Try a shorter word.</p>
+</div></section>
+
+<!-- 13 -->
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Check yourself before the SAP exercise</h2>
+  <div class="score" id="score">0 / 0 answered</div>
+  <div id="qs"></div>
+  <button class="btn" id="qReset" type="button">Try again</button>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <h3 style="margin-top:0">T-code cheat sheet</h3>
+  <ul class="pts">
+    <li><b>Invoices:</b> <kbd>MIRO</kbd> enter · <kbd>MIR7</kbd> park · <kbd>MIR4</kbd> display · <kbd>MIR6</kbd> overview · <kbd>MR8M</kbd> cancel · <kbd>MRRL</kbd> ERS</li>
+    <li><b>Blocks and clearing:</b> <kbd>MRBR</kbd> release blocked invoices · <kbd>MR11</kbd> GR/IR maintenance</li>
+    <li><b>Payment:</b> <kbd>FBL1N</kbd> supplier items · <kbd>F110</kbd> payment run · <kbd>F-53</kbd> single payment · <kbd>F-48</kbd> down payment</li>
+  </ul>
+  <p><b>The circle is closed:</b> need, order, receipt, bill, payment. <a href="https://slxnjdhv.github.io/erp-sims/L4-MM-Goods-Receipt-Inventory.html">Back to Lesson 4</a> · <a href="https://slxnjdhv.github.io/erp-sims/">All lessons</a></p>
+  <p style="margin:0;color:var(--muted)">Bharat Cycles, its people, suppliers, document numbers, tolerance limits and the 18% GST rate are samples for teaching. Indian tax rules are simplified and change; check the current rule before using it at work. GBI is a teaching company by SAP University Alliances; follow your exercise sheet for exact values.</p>
+</div></footer>
+
+<aside id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
+  <button class="x" id="popX" type="button" aria-label="Close">×</button>
+  <h3 id="popT"></h3>
+  <div id="popI"></div>
+  <dl class="gl" id="popB"></dl>
+  <p style="margin:12px 0 0"><a href="#words" id="popAll">See all key words</a></p>
+</aside>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- illustration helpers ---------- */
+const A=s=>RM?'':s;
+let uid=0;
+const fl=o=>/fill=/.test(o)?'':'fill="var(--ink)"';
+const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const tl_=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${/font-size=/.test(o)?'':'font-size="13"'} ${fl(o)} ${o}>${s}</text>`;
+const bx=(x,y,w,h,s,c='var(--blue)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${s?tx(x+w/2,y+h/2+4.5,s):''}`;
+const fb=(x,y,w,h,s,c='var(--blue)',an='')=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}"/>${s?tx(x+w/2,y+h/2+4.5,s,'fill="#fff" font-weight="600"'):''}${an}</g>`;
+const ar=(x1,y1,x2,y2,c='var(--muted)')=>{const a=Math.atan2(y2-y1,x2-x1),h=8;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2"/><polygon points="${x2},${y2} ${(x2-h*Math.cos(a-.45)).toFixed(1)},${(y2-h*Math.sin(a-.45)).toFixed(1)} ${(x2-h*Math.cos(a+.45)).toFixed(1)},${(y2-h*Math.sin(a+.45)).toFixed(1)}" fill="${c}"/>`};
+const doc=(x,y,s,c='var(--blue)',w=40,h=50)=>`<path d="M${x} ${y}h${w-10}l10 10v${h-10}h-${w}z" fill="var(--bg)" stroke="${c}" stroke-width="2"/><path d="M${x+6} ${y+20}h${w-12}M${x+6} ${y+28}h${w-12}M${x+6} ${y+36}h${w-18}" stroke="${c}" stroke-opacity=".5"/>${s?tx(x+w/2,y+h+15,s):''}`;
+const per=(x,y,c='var(--blue)')=>`<circle cx="${x}" cy="${y-22}" r="7" fill="${c}"/><path d="M${x-11} ${y}v-6a11 9 0 0 1 22 0v6z" fill="${c}"/>`;
+const mv=(x,y,path,dur,shape,begin=0)=>RM?`<g transform="translate(${x},${y})">${shape}</g>`:`<g>${shape}<animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${path}"/></g>`;
+const dot=(c='var(--red)',r=6)=>`<circle r="${r}" fill="${c}"/>`;
+const op=(vals,kt,dur,begin=0)=>A(`<animate attributeName="opacity" values="${vals}" keyTimes="${kt}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`);
+const pulse=(dur,begin)=>op('1;.35;1','0;.5;1',dur,begin);
+const seq=(i,n,dur)=>op('0;0;1;1',`0;${(i/n*.8+.01).toFixed(3)};${(i/n*.8+.08).toFixed(3)};1`,dur);
+const coin=`<circle r="12" fill="#e3a21a"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">₹</text>`;
+const minidoc=(s,c='var(--blue)')=>`<rect x="-14" y="-16" width="28" height="32" rx="3" fill="var(--bg)" stroke="${c}" stroke-width="2"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${s}</text>`;
+const tyre=r=>`<circle r="${r}" fill="none" stroke="var(--ink)" stroke-width="5"/><circle r="${r*.35}" fill="var(--muted)"/>`;
+const helmet=`<path d="M-16 0a16 14 0 0 1 32 0z" fill="#d9362b"/><rect x="-18" y="-1" width="36" height="4" rx="2" fill="var(--ink)"/>`;
+const ok=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--ok)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✓</text>`;
+const no=(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#d9362b"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">✕</text>`;
+
+const MU='fill="var(--muted)"',BO='font-weight="700"',RD='#d9362b',AM='#e3a21a',SK='#3fa7d6',GR='#4f8f3f',GY='#7b8794';
+const truck=`<rect x="-26" y="-18" width="32" height="18" fill="var(--blue)"/><path d="M8 -12h10l7 7v5H8z" fill="#d9362b"/><circle cx="-16" cy="2" r="5" fill="var(--ink)"/><circle cx="14" cy="2" r="5" fill="var(--ink)"/>`;
+const fade=(d,b=0)=>op('.3;1;1;.3','0;.25;.8;1',d,b);
+const row=(y,a,b,c='var(--line)')=>`<rect x="20" y="${y}" width="280" height="26" rx="5" fill="var(--bg)" stroke="${c}" stroke-width="1.5"/>${tl_(30,y+18,a)}${tl_(290,y+18,b,'text-anchor="end" font-weight="600"')}`;
+const shed=(x,y,c='var(--blue)',w=60)=>`<path d="M${x} ${y}V${y-34}l${w/2}-20l${w/2} 20V${y}z" fill="${c}"/><rect x="${x+w/2-10}" y="${y-22}" width="20" height="22" fill="var(--bg)" opacity=".85"/>`;
+const shelf=(x,y,w,s,n,c)=>`<rect x="${x}" y="${y}" width="${w}" height="46" rx="6" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${[...Array(n)].map((_,i)=>`<g transform="translate(${x+14+i*16},${y+24})">${tyre(6)}</g>`).join('')}${tx(x+w/2,y+64,s,BO)}`;
+const page=(x,y,w,h,c)=>`<path d="M${x} ${y}h${w-12}l12 12v${h-12}h-${w}z" fill="var(--bg)" stroke="${c}" stroke-width="2"/>`;
+const OKC='#127a46';
+const cap=s=>tx(160,142,s,MU);
+const papers=(ls,x,y,w,h,c)=>page(x,y,w,h,c)+ls.map((s,i)=>tx(x+w/2-(i?0:3),y+22+i*17,s,`font-size="11"${i?'':' font-weight="700"'}`)).join('');
+const on=(i,n,d,s)=>`<g>${op('.25;.25;1;1',`0;${(.05+i*.8/n).toFixed(3)};${(.12+i*.8/n).toFixed(3)};1`,d)}${s}</g>`;
+const bank=(x,y)=>`<path d="M${x} ${y-30}l32-18l32 18z" fill="var(--blue)"/><path d="M${x+8} ${y-28}v22M${x+24} ${y-28}v22M${x+40} ${y-28}v22M${x+56} ${y-28}v22" stroke="var(--blue)" stroke-width="6"/><rect x="${x}" y="${y-6}" width="64" height="6" fill="var(--blue)"/>`;
+const lock=(x,y,c=RD)=>`<g transform="translate(${x},${y})"><rect x="-16" y="-4" width="32" height="26" rx="4" fill="${c}"/><path d="M-9 -4v-7a9 9 0 0 1 18 0v7" fill="none" stroke="${c}" stroke-width="4"/></g>`;
+const IL={
+ iv:()=>papers(['Invoice','₹1,41,600'],16,34,82,64,RD)+ar(106,66,136,66)+`<g transform="translate(166,62)"><circle r="18" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/><line x1="13" y1="13" x2="26" y2="26" stroke="var(--ink)" stroke-width="5"/>${tx(0,6,'?','font-size="18" font-weight="700"')}</g>`+on(0,2,4,fb(212,26,96,32,'pay',OKC))+on(1,2,4,fb(212,74,96,32,'ask first',RD))+cap('check the bill before money leaves'),
+ invoice:()=>page(20,12,130,112,'var(--blue)')+tx(82,32,'TAX INVOICE','font-size="12" font-weight="700"')+[['No.','PTW/2026/889'],['Net','1,20,000'],['GST','21,600'],['Total','1,41,600']].map(([a,b],i)=>on(i,4,5,tl_(30,54+i*18,a,'font-size="12"')+tl_(142,54+i*18,b,'text-anchor="end" font-size="12" font-weight="600"'))).join('')+tl_(168,46,'GSTIN of both')+tl_(168,68,'HSN code')+tl_(168,90,'date and number')+tl_(168,112,'CGST, SGST or IGST')+cap('the supplier asks for the money'),
+ miro:()=>`<rect x="14" y="10" width="292" height="108" rx="8" fill="var(--bg)" stroke="#354a5f" stroke-width="2"/><rect x="14" y="10" width="292" height="22" rx="8" fill="#354a5f"/>`+tl_(24,26,'MIRO','fill="#fff" font-weight="700"')+[['Reference','PTW/2026/889'],['Amount','1,41,600'],['PO','4500000123']].map(([a,b],i)=>on(i,3,5,tl_(28,54+i*22,a)+`<rect x="104" y="${40+i*22}" width="112" height="19" rx="4" fill="#fff7e0" stroke="${RD}"/>`+tl_(110,54+i*22,b,'font-size="12"'))).join('')+`<g>${op('0;0;1;1','0;.85;.9;1',5)}${ok(260,66)}${tx(260,96,'balance 0','font-size="12"')}</g>`+cap('one screen for the supplier\'s bill'),
+ threeway:()=>[['PO','500 × ₹240','var(--blue)'],['GR','500 came',GR],['Invoice','500 × ₹240',RD]].map(([a,b,c],i)=>`<rect x="${10+i*104}" y="22" width="92" height="54" rx="8" fill="var(--bg)" stroke="${c}" stroke-width="2"/>${tx(56+i*104,44,a,BO)}${tx(56+i*104,64,b,'font-size="12"')}`).join('')+tx(108,55,'=',BO)+tx(212,55,'=',BO)+`<g>${op('0;0;1;1','0;.45;.55;1',4)}${ok(160,98)}</g>`+tx(160,124,'all three agree: pay',`fill="${OKC}" font-weight="700"`)+tx(160,146,'one differs: ask first',MU),
+ invdoc:()=>papers(['Invoice doc','5105600789','MM view'],40,24,92,76,'var(--blue)')+ar(140,58,180,58)+papers(['Acct. doc','5100000321','Dr = Cr'],188,24,92,76,RD)+mv(160,58,'M136 58H184',2.5,dot(AM,5))+tx(160,122,'one posting, two linked documents')+cap('number + year finds it again'),
+ einvoice:()=>papers(['Invoice','PTW/889'],14,34,72,60,'var(--blue)')+ar(92,64,118,64)+bx(122,42,84,44,'GST portal')+ar(210,64,236,64)+`<g transform="translate(244,34)">${op('.2;.2;1;1','0;.5;.6;1',4)}<rect width="58" height="58" fill="#fff" stroke="var(--ink)" stroke-width="2"/>${[...Array(25)].map((_,i)=>[0,1,2,4,5,7,10,12,14,17,18,20,21,23,24].includes(i)?`<rect x="${6+(i%5)*9.4}" y="${6+Math.floor(i/5)*9.4}" width="8.4" height="8.4" fill="var(--ink)"/>`:'').join('')}</g>`+mv(100,64,'M90 64H232',4,dot(RD,5))+tx(273,110,'IRN + QR code',BO)+cap('the portal registers the bill'),
+ refno:()=>papers(['Bill','889'],20,12,64,52,'var(--blue)')+papers(['Bill','889'],20,72,64,52,RD)+ar(92,40,150,54)+ar(92,96,150,78)+bx(154,40,86,48,'SAP')+ok(268,50)+`<g>${pulse(2,0)}${no(268,86)}</g>`+tx(268,112,'duplicate',`fill="${RD}" font-size="12" font-weight="700"`)+tx(196,112,'same number?','font-size="12"')+tx(160,146,'stops us paying the same bill twice',MU),
+ baseline:()=>`<line x1="24" y1="74" x2="296" y2="74" stroke="var(--ink)" stroke-width="3"/><circle cx="40" cy="74" r="9" fill="var(--blue)"/><circle cx="280" cy="74" r="9" fill="${RD}"/>`+tx(58,50,'16.12.2026',BO)+tx(262,50,'15.01.2027',BO)+tx(58,104,'baseline date')+tx(262,104,'due date')+mv(160,74,'M40 74H280',4,`<g transform="scale(.8)">${coin}</g>`)+tx(160,62,'30 days',MU)+cap('counting starts here'),
+ balance:()=>`<path d="M160 30v64M130 98h60" stroke="var(--ink)" stroke-width="4" fill="none"/><g><line x1="80" y1="40" x2="240" y2="40" stroke="var(--ink)" stroke-width="4"/>${A('<animateTransform attributeName="transform" type="rotate" values="-6 160 40;5 160 40;-2 160 40;0 160 40;0 160 40" keyTimes="0;.25;.45;.6;1" dur="4s" repeatCount="indefinite"/>')}</g>`+bx(18,54,112,38,'bill 1,41,600')+bx(190,54,116,38,'')+tx(248,70,'items 1,20,000','font-size="12"')+tx(248,86,'+ tax 21,600','font-size="12"')+tx(160,122,'balance ₹0: green light',`fill="${OKC}" font-weight="700"`)+cap('paper total = items + tax'),
+ grbased:()=>papers(['GR 1','300 EA'],14,18,70,46,GR)+papers(['GR 2','200 EA'],14,76,70,46,GR)+papers(['Bill 1','300 EA'],236,18,70,46,RD)+papers(['Bill 2','200 EA'],236,76,70,46,RD)+ar(94,42,228,42)+ar(94,100,228,100)+mv(160,42,'M94 42H226',3,dot(AM,5))+mv(160,100,'M94 100H226',3,dot(AM,5),-1.5)+tx(160,76,'one to one',BO)+cap('each bill meets its own receipt'),
+ itc:()=>bx(14,24,100,40,'')+tx(64,41,'GST we pay','font-size="12"')+tx(64,57,'₹21,600',BO)+bx(14,78,100,40,'',AM)+tx(64,95,'GST we collect','font-size="12"')+tx(64,111,'₹50,000',BO)+ar(122,71,160,71)+fb(166,46,140,50,'','#127a46')+tx(236,68,'pay only','fill="#fff"')+tx(236,87,'₹28,400','fill="#fff" font-weight="700" font-size="16"')+mv(140,44,'M116 44L170 66',2.5,dot(OKC,5))+cap('tax on purchases is set off'),
+ grirclear:()=>tx(160,22,'GR/IR clearing',BO)+`<path d="M40 32H280M160 32V104" stroke="var(--ink)" stroke-width="2"/>`+tx(100,50,'Debit',MU)+tx(220,50,'Credit',MU)+tx(220,74,'GR 1,20,000')+`<g>${op('0;0;1;1','0;.35;.42;1',4)}${tx(100,74,'Invoice 1,20,000')}</g><g>${op('0;0;1;1','0;.6;.68;1',4)}${fb(110,88,100,28,'balance 0',OKC)}</g>`+cap('goods and bill meet here'),
+ payable:()=>tx(160,20,'Punjab Tyre Works · 1000101',BO)+row(32,'Invoice 5105600789','₹1,41,600',RD)+on(1,3,4,row(64,'Credit memo 5105600801','−₹2,832',OKC))+on(2,3,4,tx(160,116,'we owe ₹1,38,768','font-weight="700" font-size="15"'))+cap('what we owe, supplier by supplier'),
+ pricevar:()=>fb(16,24,128,34,'PO ₹240')+fb(16,72,134,34,'billed ₹246',RD)+`<g>${pulse(2.5,0)}<rect x="144" y="72" width="6" height="34" fill="${AM}"/></g>`+ar(158,66,190,66)+bx(194,40,114,52,'',AM)+tx(251,62,'500 × ₹6')+tx(251,81,'= ₹3,000',BO)+cap('the bill is above the order'),
+ tolerance:()=>`<rect x="20" y="52" width="280" height="26" rx="6" fill="${RD}" opacity=".25"/><rect x="20" y="52" width="180" height="26" fill="#127a46" opacity=".35"/><line x1="200" y1="42" x2="200" y2="88" stroke="var(--ink)" stroke-width="3"/>`+tx(200,34,'limit +1%',BO)+tx(110,70,'small: post','font-weight="600"')+tx(252,70,'large: block','font-weight="600"')+mv(60,98,'M40 98H280H40',6,`<path d="M0 -12l8 14h-16z" fill="var(--blue)"/>`)+tx(160,120,'billed price')+cap('small differences do not stop work'),
+ blocked:()=>papers(['Invoice','5105600795','posted'],20,24,88,76,'var(--blue)')+`<g>${pulse(2.5,0)}${lock(160,60)}</g>`+bank(232,92)+ar(182,64,222,64)+tx(160,112,'block R',`fill="${RD}" font-weight="700"`)+tx(264,112,'no payment')+cap('in the books, but not paid'),
+ release:()=>papers(['Invoice','price OK?'],16,30,84,58,'var(--blue)')+per(138,92)+tx(138,112,'Priya')+ar(156,62,192,62)+fb(196,44,110,36,'MRBR: release',OKC)+`<g>${op('1;1;0;0','0;.4;.5;1',4)}${lock(116,38)}</g>`+tx(250,104,'ready to be paid',`fill="${OKC}" font-weight="700" font-size="12"`)+cap('reason found, block removed'),
+ creditmemo:()=>[...Array(5)].map((_,i)=>`<g transform="translate(${34+i*20},58)">${tyre(8)}</g>`).join('')+tx(74,88,'10 tyres returned')+ar(136,58,170,58)+papers(['Credit note','−₹2,400','GST −₹432'],178,20,120,68,OKC)+mv(150,58,'M136 58H172',2.4,dot(OKC,5))+tx(238,110,'we owe ₹2,832 less',BO)+cap('a bill in the other direction'),
+ subsdebit:()=>papers(['Bill 1','500 EA','₹1,20,000'],16,22,92,72,'var(--blue)')+tx(130,64,'+','font-size="24" font-weight="700"')+on(1,2,4,papers(['Bill 2','0 EA extra','+₹1,000'],150,22,92,72,RD))+tx(280,54,'value ↑',`fill="${RD}" font-weight="700"`)+tx(280,76,'qty same')+tx(160,118,'₹2 more per tyre, agreed later')+cap('more money, no more tyres'),
+ delcost:()=>`<line x1="10" y1="84" x2="310" y2="84" stroke="var(--ink)" stroke-width="3"/>`+mv(80,76,'M30 76H290',5,truck)+tx(160,30,'tyres ₹1,20,000 + freight ₹1,500',BO)+tx(82,106,'planned: in the PO')+tx(234,106,'unplanned: on the bill')+cap('bringing goods in also costs money'),
+ downpay:()=>`<line x1="30" y1="66" x2="290" y2="66" stroke="var(--ink)" stroke-width="3"/>`+[['advance','₹40,000',60,AM],['goods','arrive',160,GR],['rest','₹1,01,600',260,RD]].map(([a,b,x,c],i)=>on(i,3,5,`<circle cx="${x}" cy="66" r="11" fill="${c}"/>`+tx(x,44,a,BO)+tx(x,98,b))).join('')+cap('part of the money before the goods'),
+ park:()=>papers(['Invoice','not posted'],24,30,88,62,AM)+`<g transform="translate(170,62)"><circle r="26" fill="var(--blue)"/>${tx(0,10,'P','fill="#fff" font-size="28" font-weight="700"')}</g>`+ar(204,62,232,62)+on(1,2,4,fb(236,44,70,36,'post',OKC))+tx(160,114,'saved, books unchanged')+cap('parked like a scooter, ready to go'),
+ ers:()=>bx(14,22,76,34,'PO price')+bx(14,72,76,34,'GR qty',GR)+ar(94,40,132,58)+ar(94,88,132,70)+`<g transform="translate(160,64)"><circle r="22" fill="none" stroke="${AM}" stroke-width="7" stroke-dasharray="8 6">${A('<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>')}</circle></g>`+ar(190,64,216,64)+papers(['Invoice','by SAP'],224,36,80,54,RD)+tx(160,120,'no paper bill from the supplier')+cap('SAP writes the bill itself'),
+ cancelinv:()=>fb(16,42,116,40,'5105600790',RD)+ar(138,62,180,62)+tx(158,52,'MR8M',`font-size="11" fill="var(--muted)"`)+fb(186,42,118,40,'credit memo',OKC)+`<g>${fade(3)}${tx(160,112,'effect: zero',BO)}</g>`+cap('nothing is deleted, only reversed'),
+ payterms:()=>[...Array(30)].map((_,i)=>`<rect x="${24+(i%10)*20}" y="${22+Math.floor(i/10)*24}" width="16" height="18" rx="3" fill="${i===29?RD:'var(--blue)'}">${op('.15;.15;1;1',`0;${(i/30*.85+.001).toFixed(3)};${(i/30*.85+.02).toFixed(3)};1`,6)}</rect>`).join('')+tx(268,48,'Z030',BO)+tx(268,68,'net 30 days')+tx(160,118,'day 30: pay','font-weight="700"')+cap('how long we may wait'),
+ discount:()=>bx(18,30,126,62,'',OKC)+tx(81,52,'pay by day 10')+tx(81,76,'₹1,40,184','font-weight="700" font-size="16"')+bx(176,30,126,62,'')+tx(239,52,'pay on day 30')+tx(239,76,'₹1,41,600','font-weight="700" font-size="16"')+`<g>${pulse(2.5,0)}${tx(160,116,'1% discount = ₹1,416 saved',`fill="${OKC}" font-weight="700"`)}</g>`+cap('a reward for paying early'),
+ msme:()=>`<rect x="20" y="50" width="280" height="26" rx="6" fill="var(--line)"/><rect x="20" y="50" width="93" height="26" fill="${OKC}"/><rect x="113" y="50" width="187" height="26" fill="${AM}"/><rect x="20" y="50" width="4" height="26" fill="var(--ink)">${A('<animate attributeName="x" values="20;296" dur="5s" repeatCount="indefinite"/>')}</rect>`+tx(66,68,'15 days','fill="#fff" font-weight="700"')+tx(206,68,'up to 45 days',BO)+tx(66,96,'no agreement','font-size="12"')+tx(206,96,'written agreement','font-size="12"')+tx(160,34,'micro and small suppliers',BO)+tx(160,120,'after that: interest',`fill="${RD}" font-weight="700"`)+cap('the law protects small suppliers'),
+ tds:()=>papers(['Bill','₹1,00,000'],14,38,84,58,'var(--blue)')+ar(104,56,196,38)+ar(104,78,196,92)+mv(150,46,'M104 56L190 38',2.6,coin)+mv(150,86,'M104 78L190 92',2.6,`<circle r="7" fill="${GY}"/>`)+bx(200,20,110,36,'')+tx(255,43,'supplier 99,000','font-size="12.5"')+bx(200,76,110,36,'',RD)+tx(255,99,'tax dept 1,000','font-size="12.5"')+cap('tax is cut before paying (1% sample)'),
+ payrun:()=>[['Paint','14.01'],['Tyres','15.01'],['Rubber','12.01']].map(([a,b],i)=>bx(12,14+i*36,88,30,a+' '+b)+mv(104,29+i*36,`M102 ${29+i*36}L150 64`,2.4,dot(AM,4),-i*.8)).join('')+fb(154,44,62,40,'F110')+ar(220,64,240,64)+bank(246,92)+tx(278,112,'one file')+cap('all bills that are due, together'),
+ proposal:()=>tx(160,18,'Payment proposal 15.01.2027',BO)+[['Punjab Tyre Works','₹1,38,768',1],['Ludhiana Paints','blocked',0]].map(([a,b,g],i)=>on(i,3,4.5,row(28+i*32,a,b,g?OKC:RD)+(g?ok(160,41+i*32):no(160,41+i*32)))).join('')+per(60,122)+tl_(82,116,'a person checks the list')+cap('look before you pay'),
+ paymethod:()=>[['NEFT','any amount','var(--blue)'],['RTGS','₹2 lakh and up',RD],['Cheque','on paper',GY]].map(([a,b,c],i)=>`<g>${pulse(4.5,-i*1.5)}${fb(20,14+i*38,86,30,a,c)}</g>${tl_(122,34+i*38,b)}`).join('')+mv(260,64,'M230 64H300',2.5,coin)+cap('how the money travels'),
+ advice:()=>bank(16,86)+ar(88,62,118,62)+papers(['Advice','₹1,38,768','UTR number'],124,22,92,74,OKC)+ar(222,62,250,62)+per(280,84,GR)+tx(280,104,'supplier')+mv(236,40,'M218 40H280',2.5,`<path d="M-9 -6h18v12h-18zM-9 -6l9 7l9-7" fill="var(--bg)" stroke="${RD}" stroke-width="2"/>`)+cap('"we paid you, and this is for what"'),
+ openitem:()=>[['5105600789','1,41,600',1],['5105600801','−2,832',1],['5105600702','88,500',0]].map(([a,b,o],i)=>row(14+i*34,a,b,o?RD:OKC)+(o?`<g>${pulse(3,-i)}<circle cx="172" cy="${27+i*34}" r="7" fill="${RD}"/></g>`:ok(172,27+i*34))).join('')+tx(160,124,'red = open, green = settled')+cap('bills still waiting for money'),
+ clearing:()=>bx(14,28,120,40,'bill 1,38,768',RD)+bx(186,28,120,40,'paid 1,38,768',OKC)+ar(138,48,152,48)+ar(182,48,168,48)+`<g>${op('0;0;1;1','0;.5;.6;1',3.5)}${ok(160,48)}${fb(90,86,140,30,'both closed',OKC)}</g>`+cap('payment and bill find each other'),
+ mr11:()=>`<rect x="20" y="24" width="124" height="84" rx="8" fill="var(--bg)" stroke="${AM}" stroke-width="2"/>`+tx(82,46,'GR/IR left over',BO)+tx(82,68,'received 500')+tx(82,88,'billed 498')+ar(150,66,184,66)+tx(167,56,'MR11','font-size="11" fill="var(--muted)"')+`<g>${fade(3.5)}${fb(190,46,116,40,'write off ₹480',RD)}</g>`+tx(248,106,'no more bills')+cap('month-end cleaning of old leftovers')
+};
+const ill=k=>IL[k]?`<svg class="ill" viewBox="0 0 320 152" aria-hidden="true">${IL[k]()}</svg>`:'';
+
+/* ---------- example documents (sample values) ---------- */
+const DOCS={
+ iv:["Invoice check for one bill","Invoice doc 5105600789",[["Supplier bill","PTW/2026/889","What we were asked to pay"],["PO","4500000123 / 10","What we ordered"],["Goods receipt","5000000456","What came"],["Quantity check","500 = 500","Billed equals received"],["Price check","₹240 = ₹240","Billed equals ordered"],["Result","Posted, no block","Can be paid on the due date"]]],
+ invoice:["Tax invoice from the supplier (sample)","PTW/2026/889",[["Supplier / GSTIN","Punjab Tyre Works / 03ABCCP1234K1Z5","Who bills us (sample number)"],["Buyer","Bharat Cycles, Ludhiana, with GSTIN","Needed for our GST credit"],["Invoice date","16.12.2026","Starts the payment days"],["Our PO number","4500000123","Without it accounts cannot match the bill"],["Item / HSN","Cycle tyre / 4011","HSN is the GST goods code"],["Taxable value","500 × ₹240 = ₹1,20,000","Before tax"],["CGST 9% + SGST 9%","₹10,800 + ₹10,800","Same state; sample rate"],["Invoice total","₹1,41,600","Amount asked for"]]],
+ miro:["MIRO entry screen","Transaction MIRO",[["Transaction","Invoice","Or credit memo, subsequent debit, subsequent credit"],["Invoice date","16.12.2026","From the paper"],["Reference","PTW/2026/889","Supplier's bill number"],["Amount","1,41,600.00 INR","Total with GST"],["Tax amount","21,600.00","From the paper or calculated"],["Purchase order","4500000123","Brings in the items"],["Balance","0.00 (green)","Ready to post"]]],
+ threeway:["Three-way match","PO 4500000123 · item 10",[["Purchase order","500 EA × ₹240","Agreed quantity and price"],["Goods receipt","500 EA","Really received"],["Invoice","500 EA × ₹240","Billed"],["Quantity difference","0 EA","Received minus billed"],["Price difference","₹0","Billed minus ordered"],["Result","Match","No payment block"]]],
+ invdoc:["Supplier invoice document (MIR4)","5105600789 / 2026",[["Invoice document","5105600789","Number in MM"],["Fiscal year","2026","Number + year is the full key"],["Posting date","16.12.2026","Period in the books"],["Gross amount","₹1,41,600","What we owe"],["Follow-on document","5100000321","Accounting document, type RE"],["Entered by","NEHA","Who posted"]]],
+ einvoice:["E-invoice details (sample)","IRN on bill PTW/2026/889",[["IRN","64-character number","Invoice Reference Number from the portal"],["Acknowledgement","No. and date","Proof of registration"],["QR code","Signed by the portal","Scan to check the bill is genuine"],["Who must do it","Suppliers above the turnover limit","₹5 crore at the time of writing"],["If missing","Not a valid tax invoice","Our GST credit is at risk"]]],
+ refno:["Duplicate invoice check","Reference PTW/2026/889",[["Reference field","PTW/2026/889","Supplier's bill number"],["Setting on the supplier","Check double invoice ☑","Company code data of the BP"],["Compared fields","Supplier, reference, date, amount, currency, company code","What SAP looks at (can be configured)"],["Second entry","Message: invoice may be a duplicate","Warning or error, as configured"]]],
+ baseline:["Payment tab in MIRO","Invoice doc 5105600789",[["Baseline date","16.12.2026","Day zero"],["Payment terms","Z030","Net 30 days"],["Due on","15.01.2027","16.12 + 30 days"],["Default","From the payment terms","Often the invoice date"],["Can it change?","Yes, in MIRO","For example if goods came late"]]],
+ balance:["Balance in MIRO","Bill PTW/2026/889",[["Amount typed","₹1,41,600","Total on the paper"],["Items from PO/GR","− ₹1,20,000","500 × ₹240"],["Tax","− ₹21,600","CGST + SGST"],["Balance","₹0","Must be zero to post"],["Light","Green","Red means not balanced"],["Small difference","A few rupees can be allowed","Booked to a small-difference account"]]],
+ grbased:["GR-based invoice verification","PO 4500000140 · item 10",[["Setting","GR-Bsd IV ☑","Invoice tab of the PO item"],["GR 5000000501","300 EA → bill for 300","First pair"],["GR 5000000512","200 EA → bill for 200","Second pair"],["No GR yet","MIRO proposes nothing","The bill must wait"],["Default from","Supplier's purchasing data","Set in Lesson 2"]]],
+ itc:["Input GST lines (sample)","Accounting doc 5100000321",[["Input CGST","₹10,800 Dr","Asset: we can claim it"],["Input SGST","₹10,800 Dr","Asset: we can claim it"],["Conditions","Goods received, valid invoice, shown in GSTR-2B","Main conditions for the credit"],["180-day rule","Pay the supplier in time","Or give the credit back until paid"],["If not claimable","Added to the cost","Then it is part of the stock value"]]],
+ grirclear:["GR/IR account for one PO item","PO 4500000123 / 10",[["16.12.2026 WE","₹1,20,000 Cr","Goods receipt, Lesson 4"],["16.12.2026 RE","₹1,20,000 Dr","Invoice, today"],["Balance","₹0","Goods and bill have met"],["Cr balance means","Goods without a bill","Wait for the invoice"],["Dr balance means","Bill without goods","Ask stores"]]],
+ payable:["Supplier line items (FBL1N)","1000101 Punjab Tyre Works",[["5100000321","₹1,41,600 Cr","Invoice, due 15.01.2027"],["5100000334","₹2,832 Dr","Credit memo for 10 tyres"],["Balance","₹1,38,768 Cr","What we owe now"],["Reconciliation account","Accounts payable – domestic","Total of all suppliers in the G/L"]]],
+ pricevar:["Invoice above the PO price","Invoice doc 5105600795",[["PO price","₹240.00","Agreed"],["Billed price","₹246.00","₹6 more"],["Variance","500 × ₹6 = ₹3,000","Before GST"],["Price control V","Dr stock ₹3,000","If the tyres are still in stock"],["Price control S","Dr price difference ₹3,000","Standard price stays"],["Block","Price","Because 2.5% is above the 1% limit"]]],
+ tolerance:["Tolerance keys (sample limits)","Company code IN00",[["DQ","Quantity variance","Billed more than received"],["PP","Price variance: 1% upper limit","Billed above the PO price"],["ST","Date variance","Bill earlier than the delivery date"],["BD","Small differences: ₹10","Posted automatically"],["Outside the limit","Payment block R","Invoice is posted but not paid"]]],
+ blocked:["Blocked invoice","5105600795 / 2026",[["Status","Posted","The debt is in the books"],["Payment block","R","Blocked by invoice verification"],["Blocking reason","Price","Billed ₹246, ordered ₹240"],["Payment run","Skipped","Not paid while blocked"],["Who acts","Priya, purchase","Agrees or asks for a credit note"]]],
+ release:["Release blocked invoices (MRBR)","Company code IN00",[["Invoice","5105600795","Blocked document"],["Reason","Price","Selected in the list"],["Action","Release invoice","Removes the block"],["Released by","PRIYA / 20.12.2026","For the audit"],["Automatic release","When the reason has gone","For example the missing goods arrive"]]],
+ creditmemo:["Credit memo in MIRO","Invoice doc 5105600801",[["Transaction","Credit memo","Not Invoice"],["Reason","10 EA returned, movement 122","Lesson 4, document 5000000460"],["Net amount","10 × ₹240 = ₹2,400","PO price"],["GST 18%","₹432","GST credit goes down too"],["Total","₹2,832","We owe this much less"],["Accounting","Dr supplier, Cr GR/IR, Cr input GST","Mirror of the invoice"]]],
+ subsdebit:["Subsequent debit","Invoice doc 5105600810",[["Transaction","Subsequent debit","Extra charge on billed goods"],["PO","4500000123 / 10","Same item"],["Quantity","500 EA, for reference only","Billed quantity does not rise"],["Net amount","₹1,000","₹2 per tyre agreed later"],["With GST 18%","₹1,180","Total of the bill"],["Opposite","Subsequent credit","When the price is reduced later"]]],
+ delcost:["Freight on a tyre delivery","PO 4500000123",[["Planned","Condition in the PO","Expected; adds to the stock value at GR"],["Unplanned","Details tab in MIRO: ₹1,500","First seen on the bill"],["Unplanned goes to","Stock value or an expense account","As configured"],["Freight supplier","Can be different","The transporter sends its own bill"]]],
+ downpay:["Down payment (sample)","Doc 1500000009",[["Agreed in","PO, payment processing tab","Advance percentage or amount"],["Paid","₹40,000 on 12.12.2026","Before the goods arrive"],["Shown as","Advance to supplier","An asset, not a cost"],["Final bill","₹1,41,600","Full invoice"],["Still to pay","₹1,01,600","Bill minus advance"]]],
+ park:["Parked invoice (MIR7)","5105600820 / 2026",[["Status","Parked","Saved, not posted"],["Accounting document","None","The books do not change"],["Reason","PO number missing on the bill","Neha asked the supplier"],["Later","Change, then post","From MIR7 or MIR4"],["Difference from hold","More complete data is saved","A held document can be very rough"]]],
+ ers:["Evaluated receipt settlement (MRRL)","PO 4500000150",[["AutoEvalGRSetmt","☑ on the supplier","Supplier agreed to this method"],["Quantity","From the goods receipt","500 EA"],["Price","From the PO","₹240"],["Invoice","Created by SAP","A copy goes to the supplier"],["In India","A GST tax invoice is still needed","So it is used with care"]]],
+ cancelinv:["Cancel an invoice (MR8M)","5105600790 / 2026",[["Document","5105600790","Bill entered with the wrong PO"],["Reversal reason","As configured","Why it is cancelled"],["New document","Credit memo 5105600791","The opposite posting"],["Accounting","Mirror of the original","Effect is zero"],["Then","Enter the bill again correctly","With the right PO"]]],
+ payterms:["Payment terms (sample)","Terms Z030",[["Key","Z030","On the supplier, the PO and the invoice"],["Text","Net 30 days","Printed text"],["Baseline date","Invoice date","Start of counting"],["Due date","15.01.2027","For a bill of 16.12.2026"],["Taken from","PO header","Which got it from the supplier"]]],
+ discount:["Terms with cash discount (sample)","Terms Z011",[["Within 10 days","1% discount","Pay ₹1,40,184"],["After that","Net 30 days","Pay ₹1,41,600"],["Saving","₹1,416","1% of ₹1,41,600"],["Decision","Compare with bank interest","1% for 20 days is a good return"]]],
+ msme:["MSME dues list (sample)","Bharat Cycles, January 2027",[["Supplier","1000101 Punjab Tyre Works","Small enterprise (sample)"],["Agreed terms","30 days, in writing","Within the limit"],["Legal maximum","45 days","15 days without an agreement"],["Pay by","15.01.2027","Agreed due date"],["If late","Interest, and a tax disadvantage","So finance watches this list"]]],
+ tds:["Invoice with TDS (sample)","Contractor bill",[["Bill value","₹1,00,000","Before GST"],["TDS rate","1% (sample)","Depends on the kind of payment"],["TDS amount","₹1,000","Paid to the government"],["Paid to supplier","₹99,000 plus GST","The rest"],["Certificate","Given to the supplier","They claim it in their tax return"]]],
+ payrun:["Payment run (F110)","Run 15.01.2027 / BC01",[["Run date / ID","15.01.2027 / BC01","Name of this run"],["Company code","IN00","Whose bills"],["Payment methods","NEFT, RTGS","Allowed ways to pay"],["Next payment date","22.01.2027","Decides what cannot wait"],["Status","Proposal → run → bank file","Three stages"],["Posting","Document type ZP","Payment documents"]]],
+ proposal:["Payment proposal list","Run 15.01.2027 / BC01",[["Punjab Tyre Works","₹1,38,768 · NEFT","Bill minus credit memo"],["Ludhiana Paints","Exception: blocked","Not paid, reason shown"],["Can edit","Yes","Block an item or change the method"],["Accounting","None yet","A proposal posts nothing"],["Approved by","Finance manager","Before the real run"]]],
+ paymethod:["Payment methods in India (sample)","Company code IN00",[["NEFT","Any amount","Bank transfer in batches"],["RTGS","₹2,00,000 and above","Large amounts, at once"],["Cheque","On paper","Slow, used less and less"],["Needs","Account number and IFSC","From the supplier master"],["House bank","State bank account (sample)","Our account that pays"]]],
+ advice:["Payment advice (sample)","Payment doc 1500000012",[["To","Punjab Tyre Works","By email"],["Bill PTW/2026/889","₹1,41,600","What we paid for"],["Credit note","− ₹2,832","10 tyres returned"],["Paid","₹1,38,768","Reaches the supplier's bank"],["UTR","SBIN726015001234","Bank's proof of transfer"],["Date","15.01.2027","Payment date"]]],
+ openitem:["Open items (FBL1N)","1000101 Punjab Tyre Works",[["Status","Open items on 22.12.2026","Not settled yet"],["5100000321","₹1,41,600 due 15.01.2027","Invoice"],["5100000334","− ₹2,832","Credit memo"],["Total open","₹1,38,768","To be paid"],["After payment","Moves to cleared items","Nothing is deleted"]]],
+ clearing:["Clearing at payment","Clearing doc 1500000012",[["Invoice 5100000321","₹1,41,600 Cr","Closed"],["Credit memo 5100000334","₹2,832 Dr","Closed"],["Payment 1500000012","₹1,38,768 Dr","Closed"],["Sum","₹0","That is why all three can clear"],["Clearing date","15.01.2027","Same on all three"]]],
+ mr11:["GR/IR maintenance (MR11)","PO 4500000098 · item 10",[["Received","500 EA","Goods receipt"],["Billed","498 EA","No more bills will come"],["Left on GR/IR","2 × ₹240 = ₹480","Old leftover"],["Action","Write off","Clears the account"],["When","Month or year end","After asking the supplier"]]]
+};
+const docH=k=>{const d=DOCS[k];if(!d)return '';return `<div class="xdoc"><div class="xbar"><span>${esc(d[0])}</span><span>${esc(d[1])}</span></div>${d[2].map(([f,v,m])=>`<div class="xr"><span class="xf">${esc(f)}</span><span class="xv">${esc(v)}</span><span class="xm">${esc(m)}</span></div>`).join('')}</div>`};
+
+/* ---------- glossary ---------- */
+const G=[
+ ["iv","Invoice verification","Basics","Checking a supplier's bill against the order and the receipt before paying it.","Neha checks the ₹1,41,600 bill from Punjab Tyre Works.","Logistics invoice verification, transaction MIRO.","It stops the company paying for things it did not order or receive."],
+ ["invoice","Supplier's tax invoice","Basics","The bill in which the supplier asks for money and shows the GST.","Bill PTW/2026/889 with CGST and SGST.","The paper or PDF that is entered in MIRO.","Without a correct tax invoice the GST cannot be claimed back."],
+ ["miro","MIRO","Basics","The SAP screen for entering supplier bills and credit notes.","Neha types the PO number and the items appear.","Transaction MIRO, or the Fiori app Create Supplier Invoice.","Most supplier bills for purchase orders pass through it."],
+ ["threeway","Three-way match","Basics","Comparing order, goods receipt and invoice. All three must agree.","Ordered 500, received 500, billed 500.","Done by SAP while you enter the invoice.","It is the main protection against wrong and false bills."],
+ ["invdoc","Invoice document","Basics","The record SAP creates when a bill is posted.","5105600789 for the tyre bill.","Display with MIR4; its accounting document has type RE.","It links the paper, the order and the books."],
+ ["refno","Reference and duplicate check","Entering the bill","The supplier's bill number, used by SAP to notice the same bill entered twice.","PTW/2026/889 arrives by email and again by post.","Reference field in MIRO; double invoice check on the supplier.","Paying the same bill twice is a common and costly mistake."],
+ ["baseline","Baseline date","Entering the bill","The day from which the payment days are counted.","16.12.2026 for the tyre bill.","Payment tab in MIRO.","A wrong date means paying early or late."],
+ ["balance","Balance","Entering the bill","The total on the paper minus items and tax. It must be zero before posting.","₹1,41,600 − ₹1,20,000 − ₹21,600 = 0.","Top right in MIRO, with a red or green light.","It shows at once that the bill and the order do not fit."],
+ ["grbased","GR-based invoice verification","Entering the bill","A setting that matches each bill with one particular goods receipt.","Two trucks, two receipts, two bills.","Tick on the PO item's Invoice tab.","Nobody can bill for goods that never came."],
+ ["einvoice","E-invoice (IRN)","GST and tax","A bill registered on the government portal, which gives it a number and a QR code.","Punjab Tyre Works sends a bill with a QR code.","Done by the supplier's system, outside standard MIRO.","A bill that should have an IRN but does not is not a valid tax invoice."],
+ ["itc","Input tax credit (input GST)","GST and tax","GST paid on purchases that is set off against GST collected on sales.","₹21,600 on the tyres reduces the GST paid to the government.","Tax code in MIRO posts it to input tax accounts.","It keeps the tax out of the cost of the tyre."],
+ ["tds","TDS (withholding tax)","GST and tax","Income tax that the buyer cuts from a payment and sends to the government.","₹1,000 cut from a contractor's bill of ₹1,00,000 (sample rate).","Withholding tax data on the supplier.","The buyer is responsible if it is not deducted."],
+ ["msme","MSME supplier rule","GST and tax","Micro and small suppliers must be paid within 45 days at most.","A small tyre maker with 30-day terms.","MSME data on the supplier and a dues report.","Late payment brings interest and a tax disadvantage."],
+ ["grirclear","GR/IR clearing","Accounts","The waiting account between goods receipt and invoice. The bill brings it back to zero.","₹1,20,000 in on 16.12, out the same day.","Transaction key WRX.","A balance that stays shows a missing bill or missing goods."],
+ ["payable","Accounts payable","Accounts","The money we owe to suppliers, kept supplier by supplier.","₹1,38,768 to Punjab Tyre Works after the credit note.","FBL1N, or the Fiori app Manage Supplier Line Items.","It tells finance how much cash will be needed."],
+ ["pricevar","Price variance","Accounts","The difference between the billed price and the PO price.","₹246 billed, ₹240 ordered: ₹3,000 for 500 tyres.","Goes to stock (V) or to price difference (S).","It changes the cost of the goods and may block the bill."],
+ ["openitem","Open item","Accounts","A bill or credit note that has not been settled yet.","The tyre bill until 15 January.","Red light in FBL1N.","The payment run looks only at open items."],
+ ["clearing","Clearing","Accounts","Linking a payment with the bills it settles, so all are closed.","Payment 1500000012 closes the bill and the credit note.","Automatic in F110, manual in F-53 or F-44.","Without clearing, a paid bill still looks unpaid."],
+ ["mr11","GR/IR maintenance","Accounts","Writing off small leftovers when no more goods or bills will come.","2 tyres received but never billed: ₹480.","Transaction MR11, usually at month end.","Old leftovers hide real problems in the account."],
+ ["tolerance","Tolerance limit","Checks","How big a difference SAP accepts before it blocks a bill for payment.","₹242 for a ₹240 tyre passes; ₹246 does not.","Tolerance keys per company code, set in customizing.","Small differences do not stop work, large ones are checked."],
+ ["blocked","Payment block","Checks","A lock on a posted bill that stops the payment.","The bill at ₹246 waits for Priya's answer.","Block key R on the supplier line.","The debt is visible, but no money leaves."],
+ ["release","Releasing a blocked invoice","Checks","Removing the block once the reason has been cleared up.","Priya confirms the new price; the bill can be paid.","Transaction MRBR.","It records who allowed the payment and when."],
+ ["creditmemo","Credit memo","Special cases","A document that reduces what we owe the supplier.","₹2,832 for the 10 damaged tyres.","MIRO, transaction Credit Memo.","Without it we would pay for goods we sent back."],
+ ["subsdebit","Subsequent debit","Special cases","An extra charge for goods that have already been billed.","₹2 more per tyre agreed after the first bill.","MIRO, transaction Subsequent Debit.","The value rises without counting the tyres twice."],
+ ["delcost","Delivery costs","Special cases","Freight, loading, insurance and similar costs of bringing goods in.","₹1,500 for the truck from the supplier.","Conditions in the PO, or the Details tab in MIRO.","They are part of the true cost of the goods."],
+ ["downpay","Down payment","Special cases","An advance paid before the goods arrive.","₹40,000 to start production of a special tyre.","F-48, or a down payment request from the PO.","It must be subtracted later, or the supplier is paid twice."],
+ ["park","Parked invoice","Special cases","A bill saved without posting it.","Neha waits for the missing PO number.","Transaction MIR7.","The typing is safe and the books are not touched."],
+ ["ers","ERS (evaluated receipt settlement)","Special cases","SAP creates the invoice itself from the order and the goods receipt.","A trusted supplier with daily deliveries.","Transaction MRRL; both sides must agree.","No typing, and no differences in price or quantity."],
+ ["cancelinv","Cancelling an invoice","Special cases","Reversing a posted bill with an opposite document.","A bill entered against the wrong PO.","Transaction MR8M.","The mistake and its correction both stay visible."],
+ ["payterms","Payment terms","Payment","The agreed number of days we have to pay, and any discount.","Net 30 days from the bill date.","From the PO; can be changed in MIRO.","They decide when cash leaves the company."],
+ ["discount","Cash discount","Payment","A reduction for paying early.","1% off if paid within 10 days.","Part of the payment terms; taken by the payment run.","Often a better return than leaving money in the bank."],
+ ["payrun","Payment run","Payment","A job that finds all bills that are due and pays them together.","Every Friday at Bharat Cycles.","Transaction F110.","Hundreds of bills are paid on time with little work."],
+ ["proposal","Payment proposal","Payment","The list of payments SAP suggests, checked by a person before paying.","The paint bill appears as an exception: blocked.","Second step of F110.","The last chance to catch a mistake."],
+ ["paymethod","Payment method","Payment","The way the money travels, such as NEFT, RTGS or cheque.","NEFT for the ₹1,38,768 to Punjab Tyre Works.","Key on the supplier and in the payment run.","The bank needs the right method and the right account."],
+ ["advice","Payment advice","Payment","A message to the supplier saying what was paid and for which bills.","An email with the UTR number.","Output of the payment run.","The supplier can match the money without calling us."]
+];
+const GI=Object.fromEntries(G.map(g=>[g[0],g]));
+const pop=$('#pop');let lastKw=null;
+const openKw=(k,btn)=>{const g=GI[k];if(!g)return;lastKw=btn||null;$('#popT').textContent=g[1];$('#popI').innerHTML=ill(k);
+  $('#popB').innerHTML=`<dt>In simple words</dt><dd>${esc(g[3])}</dd><dt>Example document and its fields</dt><dd>${docH(k)}</dd><dt>Indian example</dt><dd>${esc(g[4])}</dd><dt>In GBI / SAP</dt><dd>${esc(g[5])}</dd><dt>Why it matters</dt><dd>${esc(g[6])}</dd>`;
+  pop.hidden=false;$('#popX').focus()};
+const closeKw=()=>{pop.hidden=true;if(lastKw)lastKw.focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('.kw,.kmini');if(b)openKw(b.dataset.k,b)});
+$('#popX').onclick=closeKw;$('#popAll').onclick=()=>{pop.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closeKw()});
+const cats=['All',...new Set(G.map(g=>g[2]))];let gcat='All';
+$('#gcats').innerHTML=cats.map(c=>`<button type="button" class="btn${c==='All'?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+const drawG=()=>{const q=$('#gq').value.trim().toLowerCase();const list=G.filter(g=>(gcat==='All'||g[2]===gcat)&&(!q||g.join(' ').toLowerCase().includes(q)));
+  $('#glist').innerHTML=list.map(g=>`<div class="gcard"><span class="tag">${esc(g[2])}</span><h4>${esc(g[1])}</h4>${ill(g[0])}<p>${esc(g[3])}</p><p class="dlbl">Example document and its fields</p>${docH(g[0])}<p><span class="lbl">Indian example:</span> ${esc(g[4])}</p><p><span class="lbl">In GBI / SAP:</span> ${esc(g[5])}</p><p><span class="lbl">Why it matters:</span> ${esc(g[6])}</p></div>`).join('');
+  $('#gempty').hidden=list.length>0};
+$('#gq').addEventListener('input',drawG);
+$('#gcats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gcat=b.dataset.c;$$('#gcats button').forEach(x=>x.classList.toggle('on',x===b));drawG()});
+drawG();
+$$('[data-ill]').forEach(d=>d.innerHTML=ill(d.dataset.ill));
+
+const form=(F,f,x)=>{const show=i=>{$$(f+' button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});const r=F[i];$(x).innerHTML=`<h4>${r[0]}</h4><ul class="pts"><li><b>What it is:</b> ${r[2]}</li><li><b>Where it comes from:</b> ${r[3]}</li><li><b>If it is wrong or missing:</b> ${r[4]}</li></ul>`};
+ $(f).innerHTML=F.map(r=>`<button type="button"><span>${r[0]}</span><em>${r[1]}</em></button>`).join('');$(f).onclick=e=>{const b=e.target.closest('button');if(b)show([...$(f).children].indexOf(b))};show(0)};
+
+/* ---------- hero: three papers agree, then the money goes ---------- */
+{const c=[['PO','ordered 500','× ₹240','var(--blue)'],['GR','received 500','tyres',GR],['Invoice','billed 500','× ₹240',RD]];
+ const fd=(a,b)=>A(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${a};${b};1" dur="7s" repeatCount="indefinite"/>`);
+ $('#heroSvg').innerHTML=`<svg viewBox="0 0 560 330" style="display:block;width:100%;height:auto" role="img" aria-label="Order, receipt and invoice agree, so ₹1,41,600 is posted and paid on the due date">
+ ${c.map(([a,b,d,k],i)=>`<g>${i?fd((.08+i*.08).toFixed(2),(.13+i*.08).toFixed(2)):''}${page(20+i*184,20,152,116,k)}${tx(94+i*184,54,a,'font-size="24" font-weight="700"')}${tx(96+i*184,86,b,'font-size="17"')}${tx(96+i*184,112,d,'font-size="17"')}</g>`).join('')}
+ ${tx(188,86,'=','font-size="26" font-weight="700"')}${tx(372,86,'=','font-size="26" font-weight="700"')}
+ <g>${fd('.36','.42')}<circle cx="280" cy="166" r="19" fill="${OKC}"/><path d="M270 167l7 8l14-16" fill="none" stroke="#fff" stroke-width="5"/>${tl_(310,172,'match','font-size="18" font-weight="700"')}</g>
+ <rect x="20" y="208" width="196" height="100" rx="14" fill="#fff" stroke="${AM}" stroke-width="3"/>${tl_(38,236,'We owe the supplier','font-size="16" font-weight="700"')}
+ <g>${fd('.46','.5')}${tx(118,282,'₹1,41,600','font-size="32" font-weight="700"')}</g>
+ <g transform="translate(456,300) scale(1.25)">${bank(0,0)}</g>${tx(496,326,'supplier\'s bank','font-size="15"')}
+ ${tx(334,238,'due 15.01.2027','font-size="16" font-weight="700"')}${ar(228,262,440,262)}
+ ${RM?`<g transform="translate(334,262)">${coin}</g>`:`<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.6;.62;.95;1" dur="7s" repeatCount="indefinite"/><g transform="scale(1.4)">${coin}</g><animateMotion dur="7s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.6;.9;1" calcMode="linear" path="M236 262H436"/></g>`}
+ </svg>`}
+
+/* ---------- which paper answers? ---------- */
+const WH=[['What price did we agree?','Purchase order','The price was fixed in the order.'],['How many tyres really came?','Goods receipt','Stores counted them and posted 500.'],['How much does the supplier want?','Invoice','The bill shows ₹1,41,600 with GST.'],['When were the goods accepted?','Goods receipt','The posting date of the GR is 16.12.2026.'],['What is the supplier\'s own bill number?','Invoice','PTW/2026/889 is printed on the bill.'],['Which payment terms did we negotiate?','Purchase order','Z030, net 30 days, is in the PO header.']];
+$('#which').innerHTML=WH.map((w,i)=>`<div><label for="w${i}"><b>${w[0]}</b></label><select class="sel" id="w${i}" data-i="${i}" style="margin-top:8px"><option value="">Choose…</option>${['Purchase order','Goods receipt','Invoice'].map(o=>`<option>${o}</option>`).join('')}</select><p class="res"></p></div>`).join('');
+$('#which').addEventListener('change',e=>{const s=e.target,w=WH[+s.dataset.i],r=s.parentElement.querySelector('.res');if(!s.value){r.textContent='';return}const g=s.value===w[1];r.innerHTML=`<span class="${g?'good':'bad'}">${g?'Right.':'Not quite, try again.'}</span> ${g?w[2]:''}`});
+
+/* ---------- MIRO fields ---------- */
+const GF=[['Basic data','Header: copied from the paper bill',[
+ ['Transaction','Invoice','what kind of document you are entering.','chosen by you.','a credit memo entered as an invoice doubles the debt instead of reducing it.'],
+ ['Invoice date','16.12.2026','the date printed on the bill.','typed from the paper.','the due date is counted from the wrong day.'],
+ ['Posting date','16.12.2026','the date in the books.','SAP proposes today.','the debt falls in the wrong month.'],
+ ['Reference','PTW/2026/889','the supplier\'s bill number.','typed from the paper.','the duplicate check cannot work and the bill may be paid twice.'],
+ ['Amount','1,41,600.00 INR','the total of the bill, with GST.','typed from the paper.','the balance is not zero and SAP will not post.'],
+ ['Calculate tax','☑','SAP works out the GST from the tax code.','ticked by you.','you must type the tax amount by hand.']]],
+ ['PO reference','Items: proposed from the order and the receipt',[
+ ['Purchase order','4500000123','the order this bill belongs to.','typed from the bill.','the bill cannot be matched. Ask the supplier for the PO number.'],
+ ['Quantity','500 EA','the quantity billed.','proposed: received minus already billed.','if the paper says more than the receipt, SAP blocks the payment.'],
+ ['Amount','1,20,000.00','the net value of the line.','proposed: quantity × PO price.','if the paper says more, type the paper\'s value so the variance is visible.'],
+ ['Tax code','GST input tax (as configured)','the kind and rate of GST.','the PO item.','wrong GST account and trouble with the credit.']]],
+ ['Payment','Payment tab: when and how to pay',[
+ ['Baseline date','16.12.2026','day zero for the payment days.','the invoice date, by the terms.','we pay too early or too late.'],
+ ['Payment terms','Z030 net 30 days','how long we may wait.','the PO header.','the due date is wrong.'],
+ ['Due on','15.01.2027','the day the money must go.','calculated by SAP.','not typed: it follows from the two fields above.'],
+ ['Payment block','(blank) free for payment','a lock you can set yourself.','you, or SAP when a limit is broken.','a doubtful bill goes out with the next payment run.'],
+ ['Payment method','NEFT','how the money travels.','the supplier\'s data, or typed.','the payment run chooses from the supplier\'s allowed methods.']]]];
+const drawGF=i=>{$('#gT').innerHTML=GF.map((p,j)=>`<button type="button" role="tab" aria-selected="${i===j}" class="${i===j?'on':''}">${p[0]}</button>`).join('');$('#gH').textContent=GF[i][1];form(GF[i][2],'#gF','#gX')};
+$('#gT').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawGF([...$('#gT').children].indexOf(b))});drawGF(0);
+
+/* ---------- match cases ---------- */
+const boxes=(id,L)=>{$(id).innerHTML=L.map(([a,b])=>`<div><span>${a}</span><strong style="font-size:19px;line-height:1.25">${b}</strong></div>`).join('')};
+const pts=(id,L)=>{$(id).innerHTML=`<ul class="pts">${L.map(l=>`<li>${l}</li>`).join('')}</ul>`};
+const MC=[['Everything is as agreed','500 × ₹240','500','500 × ₹240',['<b>Match.</b> The bill is posted with no block.','It is paid on 15.01.2027.']],
+ ['The bill has more tyres than came','500 × ₹240','480','500 × ₹240',['<b>Quantity does not match:</b> 20 tyres are billed but were never received.','Payment is blocked. Ask Ramesh: did 20 more come, or should the supplier send a credit note?']],
+ ['The bill has a higher price','500 × ₹240','500','500 × ₹246',['<b>Price does not match:</b> ₹6 × 500 = ₹3,000 too much.','Payment is blocked. Ask Priya whether she agreed to ₹246.']],
+ ['The bill came before the truck','500 × ₹240','0','500 × ₹240',['<b>Nothing was received.</b> With GR-based verification MIRO proposes no items, so the bill waits.','It can be parked until the goods arrive.']],
+ ['Two trucks, one bill so far','500 × ₹240','300','300 × ₹240',['<b>Match for the first truck.</b> 300 received and 300 billed.','The PO stays open. The other 200 are billed after the second truck.']],
+ ['The price is a little lower','500 × ₹240','500','500 × ₹239',['<b>In our favour.</b> The bill is posted at the lower amount.','SAP does not block a small difference downwards. Purchase may like to know the new price.']]];
+$('#mSel').innerHTML=MC.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+const drawM=()=>{const m=MC[+$('#mSel').value];boxes('#mC',[['PO: ordered',m[1]],['GR: received',m[2]],['Invoice: billed',m[3]]]);pts('#mO',m[4])};
+$('#mSel').addEventListener('change',drawM);drawM();
+
+/* ---------- posting calculator ---------- */
+const num=s=>Math.max(0,parseFloat($(s).value)||0);
+const lines=L=>L.map(l=>`<tr><td><b>${l[0]}</b></td><td>${l[1]}</td><td class="num">${inr(l[2])}</td></tr>`).join('');
+const post=()=>{const q=num('#pQ'),p=num('#pP'),b=num('#pI'),g=num('#pG'),same=$('#pT').value==='1',S=$('#pC').value==='S',k=num('#pK');
+ const base=q*p,net=q*b,tax=net*g/100,v=net-base,cov=S||!q?0:Math.min(1,k/q),st=v*cov,pd=v-st,sd=x=>x>0?'Dr':'Cr';
+ const L=[['Dr','GR/IR clearing',base]];if(Math.abs(st)>.004)L.push([sd(st),'Stock (price variance)',Math.abs(st)]);if(Math.abs(pd)>.004)L.push([sd(pd),'Price difference',Math.abs(pd)]);
+ if(tax)same?L.push(['Dr',`Input CGST ${g/2}%`,tax/2],['Dr',`Input SGST ${g/2}%`,tax/2]):L.push(['Dr',`Input IGST ${g}%`,tax]);L.push(['Cr',same?'Punjab Tyre Works':'Supplier in another state',net+tax]);
+ const n=!v?'The billed price equals the PO price, so GR/IR takes the whole net value.':S?'With a standard price the stock value never moves. The whole variance goes to price difference.':cov===1?'All billed tyres are still in stock, so the whole variance changes the stock value and the moving average price.':`Only ${Math.min(k,q)} of ${q} tyres are still in stock. Their share goes to stock; the rest goes to price difference, because those tyres are already used.`;
+ $('#pO').innerHTML=`<div class="scroll"><table><thead><tr><th></th><th>Account</th><th class="num">Amount</th></tr></thead><tbody>${lines(L)}</tbody></table></div><ul class="pts" style="margin-top:12px"><li><b>We owe:</b> ${inr(net+tax)}</li><li>${n}</li></ul>`};
+['#pQ','#pP','#pI','#pG','#pT','#pC','#pK'].forEach(s=>$(s).addEventListener('input',post));post();
+
+/* ---------- limits and blocks ---------- */
+const lim=()=>{const q=+$('#tQ').value,p=+$('#tP').value,d=$('#tD').checked;$('#tV').textContent=q+' EA';$('#tU').textContent='₹'+p;
+ const pc=(p-240)/2.4,qb=q>500,pb=pc>1;
+ $('#tL').innerHTML=[[!d,'Bill number new?',d?'No: seen before':'Yes'],[!qb,'Quantity ≤ received?',qb?`${q-500} EA too many`:'Yes'],[!pb,'Price within 1%?',pb?`${pc.toFixed(1)}% above`:p>240?`${pc.toFixed(1)}% above, allowed`:'Yes']].map(([g,a,b])=>`<li class="${g?'hit':'bad2'}">${a} <span>${b}</span></li>`).join('');
+ const why=[qb&&`<b>Quantity:</b> stores must explain ${q-500} extra tyres.`,pb&&`<b>Price:</b> purchase must explain ₹${p-240} per tyre, ${inr((p-240)*q)} in all.`].filter(Boolean);
+ $('#tO').innerHTML=d?'<b>Stop: possible duplicate.</b> SAP warns before posting. Compare the two papers. If it is the same bill, do not enter it.':why.length?`<b>Posted, but blocked for payment.</b><ul class="pts" style="margin-top:8px">${why.map(w=>`<li>${w}</li>`).join('')}<li>Released in MRBR once the answer is clear.</li></ul>`:`<b>Posted and free for payment.</b> We owe ${inr(q*p*1.18)} with 18% GST. ${q<500?`${500-q} received tyres are not billed yet, so GR/IR keeps ${inr((500-q)*240)}.`:''}`};
+['#tQ','#tP','#tD'].forEach(s=>$(s).addEventListener('input',lim));lim();
+
+/* ---------- special cases ---------- */
+const SC=[['10 damaged tyres were returned','Credit memo','MIRO','− ₹2,832',['10 × ₹240 = ₹2,400 plus GST ₹432.','The supplier sends a credit note. The next payment is smaller.']],
+ ['The supplier bills ₹2 more per tyre, agreed later','Subsequent debit','MIRO','+ ₹1,180',['500 × ₹2 = ₹1,000 plus GST ₹180.','The billed quantity stays 500. An ordinary invoice would count the tyres twice.']],
+ ['The bill shows ₹1,500 freight that is not in the PO','Unplanned delivery cost','MIRO, Details tab','+ ₹1,770',['₹1,500 plus GST ₹270 in this example.','SAP adds it to the item value or posts it to a freight account, as configured.']],
+ ['We paid ₹40,000 before delivery','Clear the down payment','F-48, then MIRO','− ₹40,000',['The bill is still entered in full: ₹1,41,600.','The advance is set off, so ₹1,01,600 is left to pay.']],
+ ['The PO number is missing on the bill','Park the invoice','MIR7','No change',['Nothing is posted yet, so the books show no debt.','Ask the supplier, add the number, then post.']],
+ ['The bill was posted against the wrong PO','Cancel the invoice','MR8M','− ₹1,41,600',['SAP posts a credit memo that reverses everything.','Enter the bill again with the right PO, and the debt is back to ₹1,41,600.']]];
+$('#sSel').innerHTML=SC.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+const drawS=()=>{const m=SC[+$('#sSel').value];boxes('#sC',[['Choose',m[1]],['Transaction',m[2]],['What we owe',m[3]]]);pts('#sO',m[4])};
+$('#sSel').addEventListener('change',drawS);drawS();
+
+/* ---------- due date ---------- */
+const dt=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,d+n));return [x.getUTCDate(),x.getUTCMonth()+1].map(v=>String(v).padStart(2,'0')).join('.')+'.'+x.getUTCFullYear()};
+const due=()=>{const b=$('#dB').value,n=+$('#dN').value,a=num('#dA'),d=num('#dD'),m=$('#dM').checked;if(!b){$('#dO').innerHTML='<p class="note">Choose a baseline date.</p>';return}
+ const L=[`<b>Pay ${inr(a)}</b> on ${dt(b,n)}.`];
+ if(d&&n>10)L.push(`<b>Or pay ${inr(a*(1-d/100))}</b> by ${dt(b,10)} and save ${inr(a*d/100)}. That is like earning about ${(d/(100-d)*365/(n-10)*100).toFixed(0)}% interest a year.`);
+ if(m)L.push(n>45?`<b class="bad">Not allowed for this supplier.</b> The latest day is ${dt(b,45)}, 45 days after acceptance. These terms are too long.`:`<b>MSME check:</b> fine. ${n} days is within 45, if the terms are agreed in writing.`);
+ L.push(`<b>GST credit:</b> pay before ${dt(b,180)}, or give the credit back until payment.`);
+ $('#dO').innerHTML=`<div class="big" style="font-size:44px">${dt(b,n)}</div><p class="note">Due date</p><ul class="pts">${L.map(l=>`<li>${l}</li>`).join('')}</ul>`};
+['#dB','#dN','#dA','#dD','#dM'].forEach(s=>$(s).addEventListener('input',due));due();
+
+/* ---------- payment run ---------- */
+const OI=[['Delhi Rubber Co.',12,53100],['Ludhiana Paints',14,35400,'p'],['Punjab Tyre Works, bill',15,141600],['Punjab Tyre Works, credit note',15,-2832],['Chennai Tyres',28,295000]];
+const run=()=>{const r=+$('#rD').value,rel=$('#rB').checked,pay={};
+ $('#rL').innerHTML=OI.map(([n,d,a,p])=>{let s,c='';if(p&&!rel){s=r>d?'Blocked, now late':'Blocked: price';c='bad'}
+  else if(!p&&d<r)s='Paid in an earlier run';
+  else if(d<r+7){s=d<r?`Pay now, ${r-d} day${r-d>1?'s':''} late`:'Pay now';c='good';const k=n.split(',')[0];pay[k]=(pay[k]||0)+a}
+  else s='Can wait';
+  return `<tr><td>${n}</td><td>${String(d).padStart(2,'0')}.01.</td><td class="num">${a<0?'−':''}₹${Math.abs(a).toLocaleString('en-IN')}</td><td class="${c}">${s}</td></tr>`}).join('');
+ const P=Object.entries(pay),t=P.reduce((x,y)=>x+y[1],0);
+ $('#rO').innerHTML=P.length?`<ul class="pts">${P.map(([k,a])=>`<li><b>${k}:</b> ${inr(a)} by ${a>=200000?'RTGS':'NEFT'}${k.startsWith('Punjab')?', bill minus credit note':''}</li>`).join('')}<li><b>Total leaving the bank:</b> ${inr(t)}</li></ul>`:'<b>Nothing to pay in this run.</b>'};
+['#rD','#rB'].forEach(s=>$(s).addEventListener('input',run));run();
+
+/* ---------- follow the money ---------- */
+const JE=[['Goods receipt','16.12.2026',[120000,0,0,0],[['Dr','Raw material stock',120000],['Cr','GR/IR clearing',120000]],'The tyres are in the store. We owe for them, but no bill has come.','Accounting document 5000000789, type WE'],
+ ['Invoice posted','16.12.2026',[0,21600,141600,0],[['Dr','GR/IR clearing',120000],['Dr','Input CGST',10800],['Dr','Input SGST',10800],['Cr','Punjab Tyre Works',141600]],'Neha posts the bill. GR/IR is empty, and we now owe the supplier by name.','Invoice 5105600789, accounting document 5100000321, type RE'],
+ ['10 tyres returned','19.12.2026',[-2400,21600,141600,0],[['Dr','GR/IR clearing',2400],['Cr','Raw material stock',2400]],'The damaged tyres from Lesson 4 go back. GR/IR now says: billed, but no longer here.','Material document 5000000460, movement type 122'],
+ ['Credit memo posted','22.12.2026',[0,21168,138768,0],[['Dr','Punjab Tyre Works',2832],['Cr','GR/IR clearing',2400],['Cr','Input CGST',216],['Cr','Input SGST',216]],'The credit note arrives. GR/IR is empty again, and we owe ₹2,832 less.','Invoice document 5105600801, accounting document 5100000334'],
+ ['Payment','15.01.2027',[0,21168,0,138768],[['Dr','Punjab Tyre Works',138768],['Cr','Bank',138768]],'The payment run pays by NEFT. Bill, credit note and payment clear each other. The circle is closed.','Payment document 1500000012, type ZP']];let ji=0;
+const drawJ=()=>{const e=JE[ji];$('#jD').innerHTML=JE.map((x,i)=>`<button type="button" class="${i===ji?'on':''}" aria-label="Posting ${i+1}: ${x[0]}">${i+1}</button>`).join('');$('#jT').textContent=`${e[1]} · ${e[0]}`;pts('#jO',[e[4]]);
+ $('#jB').innerHTML=[['GR/IR waiting',AM],['Input GST','var(--blue)'],['Owed to supplier',RD],['Paid by bank',OKC]].map(([n,c],i)=>{const v=e[2][i];return `<div class="hbar"><span>${n}</span><div class="t"><span style="width:${(Math.abs(v)/141600*100).toFixed(1)}%;background:${c}"></span></div><span class="num">₹${Math.abs(v).toLocaleString('en-IN')}${i===0&&v?(v>0?' Cr':' Dr'):''}</span></div>`}).join('');
+ $('#jL').innerHTML=lines(e[3]);$('#jR').textContent=e[5]+'.';$('#jP').disabled=ji===0;$('#jN').textContent=ji===JE.length-1?'Start again':'Next posting'};
+$('#jD').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ji=[...$('#jD').children].indexOf(b);drawJ()}});$('#jP').onclick=()=>{if(ji>0){ji--;drawJ()}};$('#jN').onclick=()=>{ji=(ji+1)%JE.length;drawJ()};drawJ();
+
+/* ---------- spot the error ---------- */
+const ER=[['Transaction','Credit memo',1,'This is a bill, so choose Invoice. A credit memo would reduce what we owe.'],['Invoice date','16.12.2026',0,'Correct: the date on the bill.'],['Reference','(empty)',1,'Type PTW/2026/889. Without it SAP cannot notice a duplicate.'],['Amount','₹1,20,000',1,'That is the net value. The header needs the total with GST: ₹1,41,600.'],['Tax amount','₹21,600',0,'Correct: 18% of ₹1,20,000.'],['Purchase order','4500000123',0,'Correct order.'],['Quantity','500 EA',0,'Correct: received and billed.'],['Payment terms','Due at once',1,'The agreed terms are net 30 days. This would send the money a month early.']];
+let flags=new Set(),checked=false;
+const drawE=()=>{$('#err').innerHTML=ER.map(([f,v,bad,ex],i)=>{let c=flags.has(i)?'flag':'';if(checked)c=(!!bad===flags.has(i))?'right':'wrong';return `<button type="button" class="${c}" data-i="${i}" aria-pressed="${flags.has(i)}"><b>${f}</b><span>${esc(v)}</span>${checked&&(bad||flags.has(i))?`<small>${bad?'❌ Error: ':'✓ This one was fine: '}${ex}</small>`:''}</button>`}).join('');
+ if(checked){const right=ER.filter((e,i)=>!!e[2]===flags.has(i)).length;$('#eOut').innerHTML=`<b>${right} of ${ER.length}</b> fields judged correctly. There were ${ER.filter(e=>e[2]).length} errors.`}else $('#eOut').textContent=`${flags.size} field${flags.size===1?'':'s'} flagged.`};
+$('#err').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||checked)return;const i=+b.dataset.i;flags.has(i)?flags.delete(i):flags.add(i);drawE()});
+$('#eChk').onclick=()=>{checked=true;drawE()};$('#eRst').onclick=()=>{checked=false;flags=new Set();drawE()};drawE();
+
+/* ---------- SAP walkthrough ---------- */
+const STP=[
+ {t:'ME23N',h:'PO History before the bill',f:[['Purchase order','4500xxxxxx',1],['PO history tab','WE 101 · your quantity'],['Invoice (RE)','not there yet']],x:'Open your PO and look at the <b>PO history</b>. The goods receipt from Lesson 4 is there. The invoice is missing: that is today\'s job.'},
+ {t:'MIRO',h:'Enter Company Code',f:[['Company code','US00',1]],x:'Start MIRO. The first time, SAP asks for the company code. Type <b>US00</b> for GBI US.'},
+ {t:'MIRO',h:'Basic Data',f:[['Transaction','Invoice'],['Invoice date','today',1],['Posting date','today'],['Reference','as per sheet']],x:'Leave the transaction as <b>Invoice</b>. Enter the invoice date and the supplier\'s bill number.'},
+ {t:'MIRO',h:'PO Reference tab',f:[['Purchase order/scheduling agreement','4500xxxxxx',1],['Quantity','proposed'],['Amount','proposed']],x:'Type your PO number at the bottom and press <b>Enter</b>. The items, quantities and amounts come from the PO and the goods receipt.'},
+ {t:'MIRO',h:'Amount and tax',f:[['Amount','total of the bill',1],['Tax code','as per sheet'],['Balance','0.00']],x:'Type the total from the bill in <b>Amount</b>. Watch the balance on the top right: it must become zero and the light green.'},
+ {t:'MIRO',h:'Payment tab',f:[['Baseline date','invoice date'],['Payment terms','from the PO',1],['Due on','calculated']],x:'Open the <b>Payment</b> tab. The terms came from the PO. Check the due date yourself: baseline date plus days.'},
+ {t:'MIRO',h:'Simulate',f:[['Supplier','Credit · total'],['GR/IR clearing','Debit · net value',1],['Difference','0.00']],x:'Press <b>Simulate</b>. SAP shows the accounting entry before posting. Find the GR/IR line: it is the opposite of the one in Lesson 4.'},
+ {t:'MIRO',h:'Post',f:[['Post','button',1]],x:'Post. Write down the invoice document number.',m:'Document no. 51056xxxxx created'},
+ {t:'MIR4',h:'Display Invoice Document',f:[['Invoice document no.','51056xxxxx',1],['Fiscal year','this year'],['Follow-on documents','button']],x:'Display your invoice. Press <b>Follow-On Documents</b> to see the accounting document.'},
+ {t:'ME23N',h:'PO History after the bill',f:[['WE (goods receipt)','your quantity'],['RE-L (invoice receipt)','your quantity',1]],x:'Open the PO again. Goods receipt and invoice now stand together, with the same quantity. That is the three-way match in one table.'},
+ {t:'FBL1N',h:'Supplier Line Items',f:[['Supplier','your BP number',1],['Company code','US00'],['Status','Open items']],x:'Look at the supplier\'s account. Your invoice is an <b>open item</b> with a red light: posted, not paid.'},
+ {t:'F-53',h:'Post Outgoing Payment',f:[['Document date','today'],['Bank account','as per sheet',1],['Amount','total of the bill'],['Supplier','your BP number']],x:'Pay this one bill by hand. Enter the bank account and the amount, then choose <b>Process Open Items</b>.'},
+ {t:'F-53',h:'Process Open Items',f:[['Your invoice','selected (blue)',1],['Not assigned','0.00']],x:'Only your invoice should be active. When <b>Not assigned</b> is zero, post.',m:'Document 15000xxxxx was posted in company code US00'},
+ {t:'FBL1N',h:'Check that it is cleared',f:[['Status','All items'],['Your invoice','green light',1],['Clearing document','15000xxxxx']],x:'Show all items. The invoice has a green light and carries the payment number. You have finished the whole cycle, from need to paid bill.'}];
+let si=0;
+const drawSt=()=>{const s=STP[si];$('#stDots').innerHTML=STP.map((x,i)=>`<button type="button" class="${i===si?'on':''}" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+ $('#stWin').innerHTML=`<div class="sapbar"><span>${esc(s.h)}</span><span>${esc(s.t)}</span></div><div class="sapbody">${s.f.map(([l,v,h])=>`<div class="sf ${h?'hl':''}"><span>${esc(l)}</span><em>${esc(v)}</em></div>`).join('')}</div>${s.m?`<div class="sapmsg">✓ ${esc(s.m)}</div>`:''}`;
+ $('#stTxt').innerHTML=`<p class="tag">Step ${si+1} of ${STP.length} · <kbd>${s.t}</kbd></p><h4>${esc(s.h)}</h4><p>${s.x}</p>`;$('#stPrev').disabled=si===0;$('#stNext').textContent=si===STP.length-1?'Start again':'Next step'};
+$('#stDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;drawSt()}});
+$('#stPrev').onclick=()=>{if(si>0){si--;drawSt()}};$('#stNext').onclick=()=>{si=si<STP.length-1?si+1:0;drawSt()};drawSt();
+
+/* ---------- quiz ---------- */
+const Q=[
+ ["Which three documents are compared in a three-way match?",["PR, PO, payment","PO, goods receipt, invoice","Invoice, credit memo, payment","PO, info record, invoice"],1,"Ordered, received and billed must agree."],
+ ["Which transaction is used to enter a supplier's bill for a PO?",["MIGO","ME21N","MIRO","F110"],2,"MIRO is for invoices; MIGO is for goods."],
+ ["What happens to GR/IR when the matching invoice is posted?",["It is credited again","It is debited and goes back to zero","Nothing","It moves to stock"],1,"The GR credited it; the invoice debits it by the same amount."],
+ ["The bill is ₹1,20,000 plus 18% GST. Which total goes in the Amount field?",["₹1,20,000","₹21,600","₹1,41,600","₹98,400"],2,"The header amount is the total on the paper, tax included."],
+ ["Received 480, billed 500, limit 0. What does SAP do?",["Refuses to save anything","Posts the bill and blocks the payment","Pays 480 at once","Changes the goods receipt"],1,"The debt is recorded, but no money leaves until someone releases it."],
+ ["Which transaction releases blocked invoices?",["MRBR","MR8M","MB51","ME29N"],0,"MRBR lists blocked invoices and removes the block."],
+ ["10 tyres were returned after the bill was posted. What does the supplier send?",["A second invoice","A credit note","A new PO","A delivery note"],1,"It is entered in MIRO as a credit memo and reduces what we owe."],
+ ["Baseline date 16.12.2026, net 30 days. When is the bill due?",["31.12.2026","15.01.2027","16.01.2027","30.01.2027"],1,"15 days remain in December and 15 more run in January."],
+ ["Why is the supplier's bill number typed in the Reference field?",["To calculate GST","So SAP can notice the same bill entered twice","To find the plant","To choose the bank"],1,"The duplicate check compares the reference, among other fields."],
+ ["Billed ₹246, ordered ₹240, price control S. Where does the ₹6 go?",["Stock value","Price difference account","Input GST","The supplier's discount"],1,"With a standard price the stock value does not move."],
+ ["GST that can be claimed back is…",["part of the stock value","an input tax credit, not a cost","paid by the supplier's bank","added to the PO price"],1,"It is set off against the GST collected on sales."],
+ ["Which transaction pays all due bills together?",["F110","MIRO","FBL1N","MMBE"],0,"F110 is the automatic payment run."],
+ ["What does the payment proposal post in accounts?",["The payment","Nothing yet","The GST","A credit memo"],1,"It is only a list to check. The payment run posts."],
+ ["A posted invoice was entered against the wrong PO. What do you do?",["Delete it","Change the PO number in it","Cancel it with MR8M and enter it again","Pay it anyway"],2,"Posted documents are reversed, never deleted."],
+ ["After payment, the bill in FBL1N is…",["deleted","still open","cleared, with the payment number","blocked"],2,"Payment and bill are linked by the clearing document."]];
+let ans={};
+const drawQ=()=>{$('#qs').innerHTML=Q.map(([q,o,a,ex],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>{const d=ans[i]!==undefined;const cls=d?(j===a?'right':(j===ans[i]?'wrong':'')):'';return `<button type="button" class="${cls}" data-q="${i}" data-o="${j}" ${d?'aria-disabled="true"':''}>${t}</button>`}).join('')}</div>${ans[i]!==undefined?`<p class="fb"><b>${ans[i]===a?'Correct.':'Not quite.'}</b> ${ex}</p>`:''}</div>`).join('');
+ const n=Object.keys(ans).length,r=Object.keys(ans).filter(i=>ans[i]===Q[i][2]).length;$('#score').textContent=`${r} correct · ${n} / ${Q.length} answered`};
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(ans[i]!==undefined)return;ans[i]=+b.dataset.o;drawQ()});
+$('#qReset').onclick=()=>{ans={};drawQ()};drawQ();
+
+
+/* ---------- animated picture cards beside key words ---------- */
+{const seen=new Set($$('[data-ill]').map(d=>d.dataset.ill));
+ $$('section:not(#words):not(#quiz) .kw').forEach(b=>{const k=b.dataset.k;if(seen.has(k)||!GI[k]||!IL[k]||b.closest('.tabs,.sapwin,#p2pTxt,.detail,.err,.lvls'))return;seen.add(k);
+  const g=GI[k],h=`<button type="button" class="kmini" data-k="${k}">${ill(k)}<b>${esc(g[1])}</b><span>${esc(g[3].split('. ')[0].replace(/\.$/,''))}.</span><em>Tap to see the example document</em></button>`;
+  const card=b.closest('.card');let st;
+  if(card){st=card.querySelector('.kstrip');if(!st){st=document.createElement('div');st.className='kstrip';card.append(st)}}
+  else{const blk=b.closest('.grid2')||b.closest('.scroll')||b.closest('.explain')||b.closest('ul,ol')||b.closest('p,.out')||b.parentElement;st=blk.nextElementSibling;if(!st||!st.classList.contains('kstrip')){st=document.createElement('div');st.className='kstrip';blk.after(st)}}
+  st.insertAdjacentHTML('beforeend',h)})}
+/* ---------- nav ---------- */
+const links=$$('nav a');
+const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+$$('section[id]').forEach(s=>io.observe(s));
+}
+</script>
+<script>
+/* inside an embedded viewer, lesson links must open in a new tab */
+if(window.self!==window.top)document.querySelectorAll('a[href^="https://slxnjdhv.github.io"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
+</script>
+</body>
+</html>
