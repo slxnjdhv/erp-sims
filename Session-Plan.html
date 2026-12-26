@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session plan: ERP Modules and their Integration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#121417;--muted:#545b67;--blue:#1747d1;--red:#d9362b;--tint:#eef2fc;--line:#d5dae3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,56px)}h2{font-size:clamp(28px,4vw,38px)}
+p{margin:0 0 1em;max-width:72ch}a{color:var(--blue)}
+.band{padding:clamp(32px,4.5vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.alt{background:var(--tint)}
+.hero{background:linear-gradient(180deg,#e8f0ff,#f7faff)}.hero p{font-size:18px;color:#2a3140;margin-bottom:.6em}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(26em,100%),1fr));gap:clamp(28px,4vw,48px)}
+.note{color:var(--muted);margin-top:1em}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td a[href*=".html"]{white-space:nowrap}
+tr:target{background:#fff4d6}
+kbd{display:inline-block;font:600 14px ui-monospace,Menlo,monospace;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:1px 0;white-space:nowrap}
+.ty{font-weight:600}.lecture{color:var(--blue)}.lab{color:#b3261c}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lbar{display:flex;flex-wrap:wrap;gap:4px 6px;padding:8px max(5vw,16px);background:#fff;border-bottom:1px solid #d5dae3}
+.lbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;font-size:15px;text-underline-offset:3px}
+.lbar a:hover{background:#e8f0ff}.lbar a[aria-current]{background:#1747d1;color:#fff;text-decoration:none}
+@media(max-width:700px){
+.lbar{gap:2px;padding:6px 8px}.lbar a{padding:0 9px}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table,tbody{display:block}
+tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}
+td::before{content:attr(data-l);color:var(--muted);font-size:14px;font-weight:600}
+td>*{grid-column:2}
+}
+@media print{.lbar{display:none}.band{padding:12px 0}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="lbar" role="navigation" aria-label="Lessons"><a href="https://slxnjdhv.github.io/erp-sims/">All lessons</a><a href="https://slxnjdhv.github.io/erp-sims/Session-Plan.html" aria-current="page">Session plan</a><a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Lesson 1</a><a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Lesson 2</a><a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a><a href="https://slxnjdhv.github.io/erp-sims/L4-MM-Goods-Receipt-Inventory.html">Lesson 4</a><a href="https://slxnjdhv.github.io/erp-sims/L5-MM-Invoice-Payment.html">Lesson 5</a></div>
+<main>
+<header class="band hero"><div class="wrap">
+<h1>Session plan: ERP Modules and their Integration</h1>
+<p>Course T3130, 2 credits, 30 hours: 20 sessions of 1.5 hours, with 8 lectures (12 hours) and 12 separate SAP labs (18 hours).</p>
+<p>The course covers materials management (MM), then sales and distribution (SD), then warehouse management (WM).</p>
+</div></header>
+<section class="band" id="schedule"><div class="wrap"><h2>The 20 sessions in order</h2>
+<table><thead><tr><th scope="col">Session</th><th scope="col">Type</th><th scope="col">Module</th><th scope="col">Topic</th><th scope="col">Hours so far</th></tr></thead><tbody>
+<tr><td data-l="Session"><div>1</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#l1">L1</a>: Syllabus, ERP basics, MM organization structure</div></td><td data-l="Hours so far"><div>1.5</div></td></tr>
+<tr><td data-l="Session"><div>2</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#l2">L2</a>: Vendor and material master, P2P documents</div></td><td data-l="Hours so far"><div>3.0</div></td></tr>
+<tr><td data-l="Session"><div>3</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#lab1">Lab 1</a>: Navigation, create vendor and material</div></td><td data-l="Hours so far"><div>4.5</div></td></tr>
+<tr><td data-l="Session"><div>4</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#lab2">Lab 2</a>: Full P2P cycle</div></td><td data-l="Hours so far"><div>6.0</div></td></tr>
+<tr><td data-l="Session"><div>5</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#l3">L3</a>: RFQ and outline agreements</div></td><td data-l="Hours so far"><div>7.5</div></td></tr>
+<tr><td data-l="Session"><div>6</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#lab3">Lab 3</a>: RFQ, contract, scheduling agreement</div></td><td data-l="Hours so far"><div>9.0</div></td></tr>
+<tr><td data-l="Session"><div>7</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#lab4">Lab 4</a>: MM case study, part 1</div></td><td data-l="Hours so far"><div>10.5</div></td></tr>
+<tr><td data-l="Session"><div>8</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topic"><div><a href="#lab5">Lab 5</a>: MM case study, part 2</div></td><td data-l="Hours so far"><div>12.0</div></td></tr>
+<tr><td data-l="Session"><div>9</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topic"><div><a href="#l4">L4</a>: SD organization structure and master data</div></td><td data-l="Hours so far"><div>13.5</div></td></tr>
+<tr><td data-l="Session"><div>10</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topic"><div><a href="#lab6">Lab 6</a>: Customer master and conditions</div></td><td data-l="Hours so far"><div>15.0</div></td></tr>
+<tr><td data-l="Session"><div>11</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topic"><div><a href="#l5">L5</a>: Order-to-cash process</div></td><td data-l="Hours so far"><div>16.5</div></td></tr>
+<tr><td data-l="Session"><div>12</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topic"><div><a href="#lab7">Lab 7</a>: Basic O2C cycle</div></td><td data-l="Hours so far"><div>18.0</div></td></tr>
+<tr><td data-l="Session"><div>13</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topic"><div><a href="#l6">L6</a>: Full sales cycle</div></td><td data-l="Hours so far"><div>19.5</div></td></tr>
+<tr><td data-l="Session"><div>14</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topic"><div><a href="#lab8">Lab 8</a>: Inquiry to payment</div></td><td data-l="Hours so far"><div>21.0</div></td></tr>
+<tr><td data-l="Session"><div>15</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topic"><div><a href="#lab9">Lab 9</a>: O2C mini case and quiz</div></td><td data-l="Hours so far"><div>22.5</div></td></tr>
+<tr><td data-l="Session"><div>16</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>WM</div></td><td data-l="Topic"><div><a href="#l7">L7</a>: WM components</div></td><td data-l="Hours so far"><div>24.0</div></td></tr>
+<tr><td data-l="Session"><div>17</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>WM</div></td><td data-l="Topic"><div><a href="#lab10">Lab 10</a>: WM structure and PO-triggered putaway</div></td><td data-l="Hours so far"><div>25.5</div></td></tr>
+<tr><td data-l="Session"><div>18</div></td><td data-l="Type"><div><span class="ty lecture">Lecture</span></div></td><td data-l="Module"><div>WM</div></td><td data-l="Topic"><div><a href="#l8">L8</a>: Integrated WM processes and recap</div></td><td data-l="Hours so far"><div>27.0</div></td></tr>
+<tr><td data-l="Session"><div>19</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>WM</div></td><td data-l="Topic"><div><a href="#lab11">Lab 11</a>: STO-triggered WM process</div></td><td data-l="Hours so far"><div>28.5</div></td></tr>
+<tr><td data-l="Session"><div>20</div></td><td data-l="Type"><div><span class="ty lab">Lab</span></div></td><td data-l="Module"><div>WM</div></td><td data-l="Topic"><div><a href="#lab12">Lab 12</a>: Sales order from a WM location</div></td><td data-l="Hours so far"><div>30.0</div></td></tr>
+</tbody></table>
+</div></section>
+<section class="band alt" id="lectures"><div class="wrap"><h2>Lectures: 8 sessions, 12 hours</h2>
+<table><thead><tr><th scope="col">Lecture</th><th scope="col">Module</th><th scope="col">Topics</th><th scope="col">Syllabus items</th><th scope="col">Read online</th></tr></thead><tbody>
+<tr id="l1"><td data-l="Lecture"><div><b>L1</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topics"><div><b>Syllabus, ERP basics, MM organization structure.</b> Syllabus discussion and evaluation scheme. ERP basics and the GBI company story. Client, company code, plant, storage location, purchasing organization, purchasing group.</div></td><td data-l="Syllabus items"><div>1, 2</div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Lesson 1</a></div></td></tr>
+<tr id="l2"><td data-l="Lecture"><div><b>L2</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topics"><div><b>Vendor and material master, P2P documents.</b> Vendor master (general, company-code, purchasing data). Material master (views, material types, valuation classes). Purchase order, goods receipt, invoice receipt, payment, vendor balances and their accounting entries.</div></td><td data-l="Syllabus items"><div>3, 4</div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Lesson 2</a> · <a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a> · <a href="https://slxnjdhv.github.io/erp-sims/L4-MM-Goods-Receipt-Inventory.html">Lesson 4</a> · <a href="https://slxnjdhv.github.io/erp-sims/L5-MM-Invoice-Payment.html">Lesson 5</a></div></td></tr>
+<tr id="l3"><td data-l="Lecture"><div><b>L3</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Topics"><div><b>RFQ and outline agreements.</b> Purchase requisition, RFQ, quotation, price comparison. Contracts and scheduling agreements, release orders. MM case study briefing.</div></td><td data-l="Syllabus items"><div>6</div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a></div></td></tr>
+<tr id="l4"><td data-l="Lecture"><div><b>L4</b></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topics"><div><b>SD organization structure and master data.</b> Sales organization, distribution channel, division, sales area, shipping point. Customer master, sales views of the material master, condition master and pricing basics.</div></td><td data-l="Syllabus items"><div>8, 9</div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="l5"><td data-l="Lecture"><div><b>L5</b></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topics"><div><b>Order-to-cash process.</b> Sales order, delivery, picking, post goods issue (PGI), billing, payment receipt, and the accounting entries along the way.</div></td><td data-l="Syllabus items"><div>10</div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="l6"><td data-l="Lecture"><div><b>L6</b></div></td><td data-l="Module"><div>SD</div></td><td data-l="Topics"><div><b>Full sales cycle.</b> Inquiry, quotation, order. Copy control, document flow, order fulfilment.</div></td><td data-l="Syllabus items"><div>12</div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="l7"><td data-l="Lecture"><div><b>L7</b></div></td><td data-l="Module"><div>WM</div></td><td data-l="Topics"><div><b>WM components.</b> Warehouse number, storage types, sections, bins, quants. Transfer requirements and transfer orders. Putaway and picking strategies. How inventory management links to WM.</div></td><td data-l="Syllabus items"><div>13</div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="l8"><td data-l="Lecture"><div><b>L8</b></div></td><td data-l="Module"><div>WM</div></td><td data-l="Topics"><div><b>Integrated WM processes and recap.</b> Receiving against a PO, receiving a stock transport order (STO) from a plant, delivering a sales order from the warehouse. MM, SD and WM integration, and course recap.</div></td><td data-l="Syllabus items"><div>14, 15, 16</div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+</tbody></table>
+</div></section>
+<section class="band" id="labs"><div class="wrap"><h2>Labs: 12 sessions, 18 hours</h2>
+<p>Labs use the Global Bike (GBI) data in SAP. The T-codes are for SAP ECC. In S/4HANA, use <kbd>BP</kbd> to create suppliers and customers in place of <kbd>XK01</kbd> and <kbd>XD01</kbd>.</p>
+<table><thead><tr><th scope="col">Lab</th><th scope="col">Module</th><th scope="col">Exercise</th><th scope="col">T-codes</th><th scope="col">Read online</th></tr></thead><tbody>
+<tr id="lab1"><td data-l="Lab"><div><b>Lab 1</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Exercise"><div><b>Navigation, create vendor and material.</b> Log in and find your way around SAP. Display the org structure. Create a vendor and a material.</div></td><td data-l="T-codes"><div><kbd>XK01</kbd> <kbd>XK03</kbd> <kbd>MM01</kbd> <kbd>MM03</kbd></div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L1-MM-Intro.html">Lesson 1</a> · <a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Lesson 2</a></div></td></tr>
+<tr id="lab2"><td data-l="Lab"><div><b>Lab 2</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Exercise"><div><b>Full P2P cycle.</b> PO, goods receipt, invoice, payment, vendor balance.</div></td><td data-l="T-codes"><div><kbd>ME21N</kbd> <kbd>MIGO</kbd> <kbd>MIRO</kbd> <kbd>F-53</kbd> <kbd>FK10N</kbd></div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a> · <a href="https://slxnjdhv.github.io/erp-sims/L4-MM-Goods-Receipt-Inventory.html">Lesson 4</a> · <a href="https://slxnjdhv.github.io/erp-sims/L5-MM-Invoice-Payment.html">Lesson 5</a></div></td></tr>
+<tr id="lab3"><td data-l="Lab"><div><b>Lab 3</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Exercise"><div><b>RFQ, contract, scheduling agreement.</b> Procurement with an RFQ, then a contract and a scheduling agreement.</div></td><td data-l="T-codes"><div><kbd>ME51N</kbd> <kbd>ME41</kbd> <kbd>ME47</kbd> <kbd>ME49</kbd> <kbd>ME31K</kbd> <kbd>ME31L</kbd></div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a></div></td></tr>
+<tr id="lab4"><td data-l="Lab"><div><b>Lab 4</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Exercise"><div><b>MM case study, part 1.</b> Master data, then requisition through to PO.</div></td><td data-l="T-codes"><div>Case-based</div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L2-MM-Master-Data.html">Lesson 2</a> · <a href="https://slxnjdhv.github.io/erp-sims/L3-MM-Requisition-Order.html">Lesson 3</a></div></td></tr>
+<tr id="lab5"><td data-l="Lab"><div><b>Lab 5</b></div></td><td data-l="Module"><div>MM</div></td><td data-l="Exercise"><div><b>MM case study, part 2.</b> Goods receipt, invoice, payment, then review. <b>MM assignment due.</b></div></td><td data-l="T-codes"><div>Case-based</div></td><td data-l="Read online"><div><a href="https://slxnjdhv.github.io/erp-sims/L4-MM-Goods-Receipt-Inventory.html">Lesson 4</a> · <a href="https://slxnjdhv.github.io/erp-sims/L5-MM-Invoice-Payment.html">Lesson 5</a></div></td></tr>
+<tr id="lab6"><td data-l="Lab"><div><b>Lab 6</b></div></td><td data-l="Module"><div>SD</div></td><td data-l="Exercise"><div><b>Customer master and conditions.</b> Create a customer. Display and maintain pricing conditions.</div></td><td data-l="T-codes"><div><kbd>XD01</kbd> <kbd>XD03</kbd> <kbd>VK11</kbd> <kbd>VK13</kbd></div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="lab7"><td data-l="Lab"><div><b>Lab 7</b></div></td><td data-l="Module"><div>SD</div></td><td data-l="Exercise"><div><b>Basic O2C cycle.</b> Sales order, delivery, picking and PGI, billing, payment.</div></td><td data-l="T-codes"><div><kbd>VA01</kbd> <kbd>VL01N</kbd> <kbd>VL02N</kbd> <kbd>VF01</kbd> <kbd>F-28</kbd></div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="lab8"><td data-l="Lab"><div><b>Lab 8</b></div></td><td data-l="Module"><div>SD</div></td><td data-l="Exercise"><div><b>Inquiry to payment.</b> Inquiry, quotation, order, through to payment. Check the document flow.</div></td><td data-l="T-codes"><div><kbd>VA11</kbd> <kbd>VA21</kbd> <kbd>VA01</kbd> <kbd>VA03</kbd></div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="lab9"><td data-l="Lab"><div><b>Lab 9</b></div></td><td data-l="Module"><div>SD</div></td><td data-l="Exercise"><div><b>O2C mini case and quiz.</b> One end-to-end order-to-cash case, then a quiz. <b>SD assignment due.</b></div></td><td data-l="T-codes"><div>Case-based</div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="lab10"><td data-l="Lab"><div><b>Lab 10</b></div></td><td data-l="Module"><div>WM</div></td><td data-l="Exercise"><div><b>WM structure and PO-triggered putaway.</b> Display the warehouse structure and bins. Receive goods against a PO into a WM-managed location and put them away.</div></td><td data-l="T-codes"><div><kbd>LS03N</kbd> <kbd>LX03</kbd> <kbd>ME21N</kbd> <kbd>MIGO</kbd> <kbd>LB10</kbd> <kbd>LT06</kbd> <kbd>LT12</kbd></div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="lab11"><td data-l="Lab"><div><b>Lab 11</b></div></td><td data-l="Module"><div>WM</div></td><td data-l="Exercise"><div><b>STO-triggered WM process.</b> STO from the plant to the warehouse: outbound delivery, goods issue, goods receipt, putaway.</div></td><td data-l="T-codes"><div><kbd>ME21N</kbd> <kbd>VL10B</kbd> <kbd>VL02N</kbd> <kbd>MIGO</kbd> <kbd>LT06</kbd> <kbd>LT12</kbd></div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+<tr id="lab12"><td data-l="Lab"><div><b>Lab 12</b></div></td><td data-l="Module"><div>WM</div></td><td data-l="Exercise"><div><b>Sales order from a WM location.</b> Delivery, picking, goods issue, billing. <b>Lab exam briefing.</b></div></td><td data-l="T-codes"><div><kbd>VA01</kbd> <kbd>VL01N</kbd> <kbd>LT03</kbd> <kbd>LT12</kbd> <kbd>VL02N</kbd> <kbd>VF01</kbd></div></td><td data-l="Read online"><div>Not online yet</div></td></tr>
+</tbody></table>
+<p class="note">In Lab 11, choose order type UB in <kbd>ME21N</kbd>.</p>
+</div></section>
+<section class="band alt"><div class="wrap two">
+<div><h2>How each 90 minutes is used</h2><table><thead><tr><th scope="col">Part</th><th scope="col">Lecture</th><th scope="col">Lab</th></tr></thead><tbody>
+<tr><td data-l="Part"><div>Opening</div></td><td data-l="Lecture"><div>10 min recap of the last session</div></td><td data-l="Lab"><div>10 min exercise briefing</div></td></tr>
+<tr><td data-l="Part"><div>Core</div></td><td data-l="Lecture"><div>50 min concepts and process flow</div></td><td data-l="Lab"><div>15 min instructor demo in SAP</div></td></tr>
+<tr><td data-l="Part"><div>Application</div></td><td data-l="Lecture"><div>20 min case discussion or real example</div></td><td data-l="Lab"><div>55 min students do the exercise</div></td></tr>
+<tr><td data-l="Part"><div>Close</div></td><td data-l="Lecture"><div>10 min questions and preview</div></td><td data-l="Lab"><div>10 min check of documents and screenshots</div></td></tr>
+</tbody></table></div>
+<div><h2>Assessment</h2><table><thead><tr><th scope="col">Component</th><th scope="col">When</th></tr></thead><tbody>
+<tr><td data-l="Component"><div>Assignments</div></td><td data-l="When"><div>MM (Lab 5), SD (Lab 9), WM exercise (Lab 12)</div></td></tr>
+<tr><td data-l="Component"><div>Case studies</div></td><td data-l="When"><div>MM case (Labs 4 and 5), O2C mini case (Lab 9)</div></td></tr>
+<tr><td data-l="Component"><div>Lab examination</div></td><td data-l="When"><div>After Lab 12: one scenario across P2P, O2C and WM</div></td></tr>
+<tr><td data-l="Component"><div>Class participation</div></td><td data-l="When"><div>Every session</div></td></tr>
+</tbody></table><p class="note">The course outline does not set weightings.</p></div>
+</div></section>
+<section class="band"><div class="wrap"><h2>Hours by module</h2><table><thead><tr><th scope="col">Module</th><th scope="col">Lectures</th><th scope="col">Labs</th><th scope="col">Hours</th><th scope="col">Syllabus hours</th></tr></thead><tbody>
+<tr><td data-l="Module"><div>MM</div></td><td data-l="Lectures"><div>3</div></td><td data-l="Labs"><div>5</div></td><td data-l="Hours"><div>12.0</div></td><td data-l="Syllabus hours"><div>12</div></td></tr>
+<tr><td data-l="Module"><div>SD</div></td><td data-l="Lectures"><div>3</div></td><td data-l="Labs"><div>4</div></td><td data-l="Hours"><div>10.5</div></td><td data-l="Syllabus hours"><div>10</div></td></tr>
+<tr><td data-l="Module"><div>WM</div></td><td data-l="Lectures"><div>2</div></td><td data-l="Labs"><div>3</div></td><td data-l="Hours"><div>7.5</div></td><td data-l="Syllabus hours"><div>8</div></td></tr>
+<tr><td data-l="Module"><div><b>Total</b></div></td><td data-l="Lectures"><div>8</div></td><td data-l="Labs"><div>12</div></td><td data-l="Hours"><div>30.0</div></td><td data-l="Syllabus hours"><div>30</div></td></tr>
+</tbody></table>
+<p class="note">With 1.5-hour sessions, SD runs half an hour over the syllabus and WM half an hour under.</p></div></section>
+</main>
+</body></html>

@@ -2,6 +2,8 @@
 
 Interactive teaching pages for an SAP MM (Materials Management) course.
 
+- `Session-Plan.html` — Session plan for the 30-hour course (T3130): 20 sessions of 1.5 hours, with 8 lectures and 12 separate SAP labs across MM, SD and WM.
+
 - `L1-MM-Intro.html` — Lesson 1: syllabus and grading (CIA + end-semester exam, 10-point scale), ERP basics, the Global Bike Inc. (GBI) story, and the MM organizational structure (client, company code, plant, storage location, purchasing organization, purchasing group), with Indian examples (fictional "Bharat Cycles") and a clickable glossary.
 
 - `L2-MM-Master-Data.html` — Lesson 2: master data. Material master (views, org levels, material types, units, valuation and price control), business partner (roles, data levels, reconciliation account, GSTIN/PAN/MSME/TDS), purchasing info record (categories, conditions, tolerances), source list and quota arrangement, a spot-the-error exercise and a step-by-step SAP walkthrough.
